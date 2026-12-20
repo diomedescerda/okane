@@ -10,7 +10,7 @@ const files = [
   "manifest.webmanifest",
   "favicon-32.png",
   "apple-touch-icon.png",
-  ...["assets", "brand", "icons"].flatMap((dir) =>
+  ...["assets", "icons"].flatMap((dir) =>
     readdirSync(join(dist, dir))
       .filter((file) => /\.(js|css|webp|png)$/.test(file))
       .map((file) => `${dir}/${file}`),

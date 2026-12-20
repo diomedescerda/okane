@@ -6,19 +6,9 @@ import { financeApi, type Account } from "../api/finance";
 import { AccountModal } from "../components/AccountModal";
 import { ImportModal } from "../components/ImportModal";
 import { AppLayout } from "../components/AppLayout";
-import { InstitutionIcon } from "../components/InstitutionIcon";
+import { PixelCard } from "../components/PixelCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
-import { formatMoney } from "../lib/format";
-
-const TYPE_ICONS: Record<string, string> = {
-  checking: "🏦",
-  savings: "🐖",
-  credit_card: "💳",
-  loan: "🏛️",
-  investment: "📈",
-  other: "💼",
-};
 
 export function AccountsPage() {
   const queryClient = useQueryClient();
@@ -76,98 +66,42 @@ export function AccountsPage() {
             </button>
           </EmptyState>
         ) : (
-          <div className="surface-card overflow-x-auto rounded-2xl">
-            <table role="table" className="responsive-table text-sm">
-              <thead className="bg-slate-900/80 text-left text-xs uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-4 py-3 font-medium">{t("accounts.colAccount")}</th>
-                  <th className="px-4 py-3 font-medium">{t("accounts.colType")}</th>
-                  <th className="px-4 py-3 text-right font-medium">{t("accounts.colBalance")}</th>
-                  <th className="px-4 py-3 text-right font-medium">
-                    {t("accounts.colTransactions")}
-                  </th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/80">
-                {accounts.map((account) => (
-                  <tr key={account.id} className={account.is_active ? "" : "opacity-50"}>
-                    <td
-                      data-col="account"
-                      data-label={t("accounts.colAccount")}
-                      className="px-4 py-3"
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {accounts.map((account) => (
+              <li key={account.id} className="flex min-w-0 flex-col gap-3">
+                <button
+                  type="button"
+                  className="block text-left transition-transform duration-75 hover:-translate-x-0.5 hover:-translate-y-0.5"
+                  onClick={() => setModal({ account })}
+                  aria-label={`${t("common.edit")}: ${account.name}`}
+                >
+                  <PixelCard account={account} />
+                </button>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-xs text-slate-400">
+                  <span>
+                    {tAccountType(account.type)} · {account.transaction_count}{" "}
+                    {t("accounts.colTransactions").toLowerCase()}
+                    {!account.is_active && ` · ${t("accounts.inactive")}`}
+                  </span>
+                  <span className="flex gap-1">
+                    <button className="btn-ghost min-h-9 px-2" onClick={() => setImportModal({ account })}>
+                      {t("accounts.import")}
+                    </button>
+                    <button className="btn-ghost min-h-9 px-2" onClick={() => setModal({ account })}>
+                      {t("common.edit")}
+                    </button>
+                    <button
+                      className="btn-ghost min-h-9 px-2 text-rose-300 hover:text-rose-200"
+                      onClick={() => onDelete(account)}
+                      disabled={deleteMutation.isPending}
                     >
-                      <div className="flex items-center gap-2 font-medium">
-                        {account.link_id ? (
-                          <InstitutionIcon
-                            name={account.institution_name || account.name}
-                            logoUrl={account.institution_logo_url}
-                            icon={account.institution_icon}
-                            color={account.institution_color}
-                            size="sm"
-                          />
-                        ) : (
-                          <span aria-hidden>{TYPE_ICONS[account.type] ?? "💼"}</span>
-                        )}
-                        <span className="min-w-0 break-words">{account.name}</span>
-                        {!account.is_active && (
-                          <span className="text-xs text-slate-500">{t("accounts.inactive")}</span>
-                        )}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        {account.institution_name || t("accounts.manual")}
-                        {account.link_id ? ` · ${t("accounts.linked")}` : ""}
-                      </div>
-                    </td>
-                    <td
-                      data-col="type"
-                      data-label={t("accounts.colType")}
-                      className="px-4 py-3 text-slate-400"
-                    >
-                      {tAccountType(account.type)}
-                    </td>
-                    <td
-                      data-col="balance"
-                      data-label={t("accounts.colBalance")}
-                      className={`px-4 py-3 text-right tabular-nums ${
-                        Number(account.balance_current) < 0 ? "text-rose-400" : "text-slate-100"
-                      }`}
-                    >
-                      {formatMoney(account.balance_current, account.currency)}
-                    </td>
-                    <td
-                      data-col="transactions"
-                      data-label={t("accounts.colTransactions")}
-                      className="px-4 py-3 text-right tabular-nums text-slate-400"
-                    >
-                      {account.transaction_count}
-                    </td>
-                    <td
-                      data-col="actions"
-                      data-label={t("accounts.colActions")}
-                      className="px-4 py-3"
-                    >
-                      <div className="flex justify-end gap-1">
-                        <button className="btn-ghost" onClick={() => setImportModal({ account })}>
-                          {t("accounts.import")}
-                        </button>
-                        <button className="btn-ghost" onClick={() => setModal({ account })}>
-                          {t("common.edit")}
-                        </button>
-                        <button
-                          className="btn-ghost text-rose-400 hover:text-rose-300"
-                          onClick={() => onDelete(account)}
-                          disabled={deleteMutation.isPending}
-                        >
-                          {t("common.delete")}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      {t("common.delete")}
+                    </button>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
 
         {accounts.length > 0 && (

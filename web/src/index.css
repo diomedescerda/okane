@@ -1,69 +1,118 @@
 @import "tailwindcss";
 
+/*
+ * Pixel-art theme. Palette "mix": NES console greys and red chrome, with
+ * 16-bit controller-button accents (green, yellow, blue, purple).
+ * Tailwind's color scales are remapped so every screen picks it up:
+ *   slate   → console greys     emerald → 16-bit green (income, positive)
+ *   rose    → NES red (primary, expenses)
+ *   amber   → button yellow     sky → button blue     violet → purple
+ */
 @theme {
-  --color-slate-50: #faf9f2;
-  --color-slate-100: #f1f0e8;
-  --color-slate-200: #dce3d9;
-  --color-slate-300: #c2cfc2;
-  --color-slate-400: #a7b8a9;
-  --color-slate-500: #8c9f90;
-  --color-slate-600: #718676;
-  --color-slate-700: #405747;
-  --color-slate-800: #293c30;
-  --color-slate-900: #14251c;
-  --color-slate-950: #0c1812;
-  --color-emerald-50: #f1f8ec;
-  --color-emerald-100: #e3f0da;
-  --color-emerald-200: #cfe5c2;
-  --color-emerald-300: #bdddab;
-  --color-emerald-400: #afd39b;
-  --color-emerald-500: #9bc386;
-  --color-emerald-600: #75a361;
-  --color-emerald-700: #4a7540;
-  --color-emerald-800: #31562d;
-  --color-emerald-900: #234025;
-  --color-emerald-950: #122b19;
+  --font-sans: "DotGothic16", "Hiragino Kaku Gothic ProN", "Noto Sans JP", ui-monospace, monospace;
+  --font-mono: "DotGothic16", ui-monospace, monospace;
+  --font-display: "Press Start 2P", "DotGothic16", ui-monospace, monospace;
+
+  --color-slate-50: #f7f4ea;
+  --color-slate-100: #ebe7dc;
+  --color-slate-200: #d6d2c6;
+  --color-slate-300: #bcb8ad;
+  --color-slate-400: #a29e95;
+  --color-slate-500: #85827c;
+  --color-slate-600: #66646a;
+  --color-slate-700: #4a4855;
+  --color-slate-800: #35333f;
+  --color-slate-900: #25242e;
+  --color-slate-950: #17161d;
+
+  --color-emerald-50: #eafbe6;
+  --color-emerald-100: #d2f5c9;
+  --color-emerald-200: #a9eb98;
+  --color-emerald-300: #8ae276;
+  --color-emerald-400: #58c947;
+  --color-emerald-500: #38ad2c;
+  --color-emerald-600: #268a1f;
+  --color-emerald-700: #1c6a18;
+  --color-emerald-800: #164f14;
+  --color-emerald-900: #113a10;
+  --color-emerald-950: #0a240b;
+
+  --color-rose-50: #ffeceb;
+  --color-rose-100: #ffd3cf;
+  --color-rose-200: #ffaca3;
+  --color-rose-300: #ff8676;
+  --color-rose-400: #f8583f;
+  --color-rose-500: #d82800;
+  --color-rose-600: #b02000;
+  --color-rose-700: #861a04;
+  --color-rose-800: #621507;
+  --color-rose-900: #451208;
+  --color-rose-950: #2a0904;
+
+  --color-amber-200: #ffe7a0;
+  --color-amber-300: #ffd75e;
+  --color-amber-400: #f8b800;
+  --color-amber-500: #d89a00;
+  --color-amber-600: #a87600;
+  --color-amber-700: #7a5500;
+  --color-amber-800: #4f3800;
+  --color-amber-900: #3a2900;
+  --color-amber-950: #241900;
+
+  --color-sky-200: #b9d6ff;
+  --color-sky-300: #84b6ff;
+  --color-sky-400: #4f90ff;
+  --color-sky-500: #0058f8;
+  --color-sky-600: #0046c4;
+  --color-sky-700: #063591;
+  --color-sky-800: #0a2864;
+  --color-sky-900: #0a1d45;
+  --color-sky-950: #06122c;
+
+  --color-violet-300: #c9a3f0;
+  --color-violet-400: #a874e0;
+  --color-violet-500: #8a4fd0;
+
+  /* Pixel geometry: no rounded corners anywhere. */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
 }
 
 :root {
   color-scheme: dark;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  font-family: var(--font-sans);
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: none;
   -webkit-tap-highlight-color: transparent;
-  --brand-paper: #f8f3e7;
+  --px: 3px; /* one "pixel" of UI chrome */
+  --px-ink: #0b0a0f; /* outline / shadow black */
+  --px-cream: #ebe7dc;
+  --px-red: #d82800;
+  --px-yellow: #f8b800;
+  --px-green: #38ad2c;
+  --px-blue: #0058f8;
+  --brand-paper: #ebe7dc;
 }
 
 body {
-  @apply m-0 bg-slate-950 text-slate-100 antialiased;
+  @apply m-0 bg-slate-950 text-slate-100;
   min-width: 320px;
   overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.55;
+  /* A faint 2×2 dither, like a CRT behind the UI. */
   background-color: var(--color-slate-950);
   background-image:
-    radial-gradient(ellipse 80% 55% at 12% -10%, rgba(117, 163, 97, 0.16), transparent 65%),
-    radial-gradient(ellipse 65% 50% at 92% 8%, rgba(74, 117, 64, 0.12), transparent 60%),
-    radial-gradient(ellipse 70% 55% at 50% 105%, rgba(248, 243, 231, 0.05), transparent 65%),
-    linear-gradient(180deg, rgba(12, 24, 18, 0.92) 0%, rgba(10, 20, 15, 0.98) 100%);
-  background-attachment: fixed;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    linear-gradient(to right, rgba(175, 211, 155, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(175, 211, 155, 0.035) 1px, transparent 1px);
-  background-size: 3.25rem 3.25rem;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 30%, transparent 85%);
+    linear-gradient(45deg, rgba(255, 255, 255, 0.018) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.018) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.018) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.018) 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 3px 3px;
 }
 
 #root {
@@ -83,12 +132,12 @@ a {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 2px solid var(--color-emerald-400);
-  outline-offset: 4px;
+  outline: var(--px) solid var(--px-yellow);
+  outline-offset: 3px;
 }
 ::selection {
-  background: var(--color-emerald-700);
-  color: var(--color-slate-50);
+  background: var(--px-yellow);
+  color: var(--px-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -101,100 +150,247 @@ a {
   }
 }
 
+/* Steps instead of easing: motion moves in whole frames, like sprites. */
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-
 @keyframes bar-grow-y {
   from {
     transform: scaleY(0.04);
-    opacity: 0.4;
   }
   to {
     transform: scaleY(1);
-    opacity: 1;
   }
 }
-
 @keyframes bar-grow-x {
   from {
     transform: scaleX(0.02);
-    opacity: 0.4;
   }
   to {
     transform: scaleX(1);
-    opacity: 1;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }
 
+/*
+ * Unlayered element rules: they win over utilities on purpose, so every
+ * page heading turns into the pixel display face without touching markup.
+ */
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 4.6vw, 1.5rem);
+  line-height: 1.5;
+  letter-spacing: 0;
+  font-weight: 400;
+  text-shadow: 3px 3px 0 var(--px-ink);
+}
+h2,
+h3,
+th,
+.label,
+.font-medium,
+.font-semibold,
+.font-bold {
+  font-weight: 400;
+}
+.rounded-full {
+  border-radius: 0;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--px-red);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
 @layer components {
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+  }
+  .pixelated {
+    image-rendering: pixelated;
+  }
+  /* A window: thick outline, hard drop shadow, faint top highlight. */
   .surface-card {
-    background: linear-gradient(
-      165deg,
-      rgba(24, 44, 33, 0.72) 0%,
-      rgba(15, 29, 22, 0.78) 100%
-    );
-    border: 1px solid rgba(64, 87, 71, 0.55);
+    position: relative;
+    background: var(--color-slate-900);
+    border: var(--px) solid var(--color-slate-700);
     box-shadow:
-      inset 0 1px 0 0 rgba(250, 249, 242, 0.055),
-      0 12px 32px -12px rgba(4, 10, 7, 0.65);
-    backdrop-filter: blur(12px);
+      inset 0 var(--px) 0 0 rgba(255, 255, 255, 0.05),
+      4px 4px 0 0 var(--px-ink);
     transition:
-      border-color 220ms ease,
-      box-shadow 220ms ease,
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      border-color 80ms steps(2),
+      transform 80ms steps(2);
   }
   .surface-card:hover {
-    border-color: rgba(117, 163, 97, 0.42);
+    border-color: var(--color-slate-600);
+  }
+  /* Classic RPG dialog box: cream frame on a dark screen. */
+  .pixel-window {
+    background: var(--color-slate-950);
+    border: var(--px) solid var(--px-cream);
     box-shadow:
-      inset 0 1px 0 0 rgba(250, 249, 242, 0.08),
-      0 18px 40px -14px rgba(4, 10, 7, 0.8);
+      0 0 0 var(--px) var(--px-ink),
+      6px 6px 0 var(--px) var(--px-ink);
   }
   .animate-fade-up {
-    animation: fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fade-up 240ms steps(4) both;
   }
+  /* Bars grow in frames and are cut into blocks, like an HP gauge. */
   .animate-bar-y {
     transform-origin: bottom;
-    animation: bar-grow-y 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: bar-grow-y 480ms steps(8) both;
+    mask: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 8px);
   }
   .animate-bar-x {
     transform-origin: left;
-    animation: bar-grow-x 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: bar-grow-x 480ms steps(8) both;
+    mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
   }
   .stagger-1 {
-    animation-delay: 50ms;
+    animation-delay: 40ms;
   }
   .stagger-2 {
-    animation-delay: 100ms;
+    animation-delay: 80ms;
   }
   .stagger-3 {
-    animation-delay: 150ms;
+    animation-delay: 120ms;
   }
   .stagger-4 {
-    animation-delay: 200ms;
+    animation-delay: 160ms;
   }
+  .blink {
+    animation: blink 1s steps(1) infinite;
+  }
+
   .input {
-    @apply min-h-11 min-w-0 w-full rounded-xl border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-base text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 sm:text-sm;
+    @apply min-h-11 min-w-0 w-full bg-slate-950 px-3 py-2 text-base text-slate-100 placeholder:text-slate-600 focus:outline-none;
+    border: var(--px) solid var(--color-slate-600);
+    box-shadow: inset 3px 3px 0 0 #000;
+  }
+  .input:focus {
+    border-color: var(--px-yellow);
+  }
+  .input:disabled {
+    opacity: 0.6;
+  }
+  select.input {
+    appearance: none;
+    padding-right: 2.25rem;
+    /* Pixel down-arrow. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ebe7dc' d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 14px 8px;
   }
   .label {
-    @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-400;
+    @apply mb-1.5 block text-xs uppercase tracking-wider text-slate-400;
+  }
+
+  /* NES buttons: dark outline, bevel highlight and shade, press = move down. */
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm whitespace-nowrap select-none;
+    position: relative;
+    border: var(--px) solid var(--px-ink);
+    transition: transform 40ms steps(1);
   }
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-sm shadow-emerald-950/50 transition hover:bg-emerald-300 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+    background: var(--px-red);
+    color: #fff7ee;
+    text-shadow: 2px 2px 0 #5a1000;
+    box-shadow:
+      inset -3px -3px 0 0 #8a1a00,
+      inset 3px 3px 0 0 #ff7b5c,
+      3px 3px 0 0 var(--px-ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #ea3a10;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/85 px-3.5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    background: var(--color-slate-200);
+    color: #1b1a22;
+    box-shadow:
+      inset -3px -3px 0 0 var(--color-slate-400),
+      inset 3px 3px 0 0 #fffdf6,
+      3px 3px 0 0 var(--px-ink);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-slate-100);
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+  .btn-primary:disabled,
+  .btn-secondary:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.7);
+    opacity: 0.55;
   }
   .btn-ghost {
-    @apply inline-flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:bg-slate-800/80 hover:text-slate-100 disabled:opacity-50;
+    @apply inline-flex min-h-10 items-center justify-center px-3 py-2 text-sm text-slate-300 disabled:opacity-50;
+    border: var(--px) solid transparent;
   }
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--color-slate-50);
+    background: var(--color-slate-800);
+    border-color: var(--color-slate-700);
+  }
+
+  /* A tiny tag, like an item label in an inventory. */
+  .pixel-tag {
+    @apply inline-flex items-center px-1.5 py-0.5 text-[11px] uppercase tracking-wider leading-none;
+    border: 2px solid currentColor;
+  }
+
+
+  /* Pixel bank card: stepped corners, bevel, diagonal shine. The drop shadow
+     sits on the wrapper so it follows the clipped outline. */
+  .pixel-card {
+    filter: drop-shadow(4px 4px 0 var(--px-ink));
+    container-type: inline-size;
+  }
+  .pixel-card-face {
+    background:
+      linear-gradient(
+        118deg,
+        transparent 0 52%,
+        rgba(255, 255, 255, 0.14) 52% 59%,
+        transparent 59% 63%,
+        rgba(255, 255, 255, 0.09) 63% 66%,
+        transparent 66%
+      ),
+      var(--card);
+    box-shadow:
+      inset 0 0 0 3px var(--px-ink),
+      inset 6px 6px 0 0 var(--card-hi),
+      inset -6px -6px 0 0 var(--card-lo);
+    clip-path: polygon(
+      0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0,
+      calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+      100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px),
+      calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%,
+      6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)
+    );
+  }
+  .pixel-card-face > * {
+    position: relative;
+  }
+
   .page-header {
     @apply flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center;
   }
@@ -205,29 +401,24 @@ a {
   form label {
     min-width: 0;
   }
-  .brand-mark {
-    display: block;
-    background: currentColor;
-    mask: url("/brand/seal.webp") center / contain no-repeat;
-  }
-  .brand-wordmark {
-    display: block;
-    background: currentColor;
-    mask: url("/brand/wordmark.webp") center / contain no-repeat;
-  }
   .app-shell {
     min-height: 100dvh;
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
   .app-header {
     padding-top: calc(0.75rem + env(safe-area-inset-top));
+    background: var(--color-slate-900);
+    border-bottom: var(--px) solid var(--px-ink);
+    box-shadow: 0 var(--px) 0 0 var(--px-red);
   }
   .app-main {
-    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
   }
   .mobile-nav {
-    padding: 0.5rem max(0.5rem, env(safe-area-inset-right))
-      max(0.5rem, env(safe-area-inset-bottom))
+    background: var(--color-slate-900);
+    border-top: var(--px) solid var(--px-ink);
+    box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--color-slate-700);
+    padding: 0.4rem max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom))
       max(0.5rem, env(safe-area-inset-left));
   }
   .responsive-table {
@@ -240,35 +431,29 @@ a {
   .app-dialog {
     position: fixed;
     inset: auto 0;
-    top: calc(
-      var(--dialog-offset-top, 0px) + var(--dialog-viewport-height, 100dvh) / 2
-    );
+    top: calc(var(--dialog-offset-top, 0px) + var(--dialog-viewport-height, 100dvh) / 2);
     transform: translateY(-50%);
     margin: 0 auto;
     padding: 0;
-    width: min(
-      34rem,
-      calc(100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right))
-    );
+    width: min(34rem, calc(100% - 2.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
     max-width: none;
     max-height: calc(
-      var(--dialog-viewport-height, 100dvh) - 2rem - env(safe-area-inset-top) -
-        env(safe-area-inset-bottom)
+      var(--dialog-viewport-height, 100dvh) - 2.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
     );
     overflow: hidden;
     color: var(--color-slate-100);
     background: var(--color-slate-900);
-    border: 1px solid var(--color-slate-700);
-    border-radius: 1.5rem;
-    box-shadow: 0 24px 80px #0008;
+    border: var(--px) solid var(--px-cream);
+    box-shadow:
+      0 0 0 var(--px) var(--px-ink),
+      6px 6px 0 var(--px) var(--px-ink);
   }
   .app-dialog[open] {
     display: flex;
     flex-direction: column;
   }
   .app-dialog::backdrop {
-    background: #06100cd9;
-    backdrop-filter: blur(6px);
+    background: rgba(11, 10, 15, 0.82);
   }
   @media (min-width: 1024px) {
     .app-main {
@@ -322,7 +507,7 @@ a {
     grid-column: 1 / -1;
   }
   .responsive-table td:last-child {
-    border-top: 1px solid rgba(41, 60, 48, 0.65);
+    border-top: 2px dashed var(--color-slate-700);
     padding-top: 0.65rem;
   }
   .responsive-table td:last-child::before {

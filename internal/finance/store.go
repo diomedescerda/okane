@@ -38,7 +38,17 @@ const accountSelect = `
 		COALESCE(i.logo_url, ''), COALESCE(i.primary_color, ''), COALESCE(i.icon, ''), COALESCE(i.type, '')
 	FROM accounts a
 	LEFT JOIN links l ON l.id = a.link_id
-	LEFT JOIN institutions i ON i.id = l.institution_id`
+	-- The connected institution; for hand-made accounts, a system
+	-- institution whose name matches the account's bank or name ("Nequi"),
+	-- so they still get the bank's logo and color.
+	LEFT JOIN LATERAL (
+		SELECT i2.* FROM institutions i2
+		WHERE i2.id = l.institution_id
+		   OR (l.institution_id IS NULL AND i2.is_system
+		       AND lower(i2.display_name) IN (lower(a.institution_name), lower(a.name)))
+		ORDER BY i2.id = l.institution_id DESC NULLS LAST
+		LIMIT 1
+	) i ON true`
 
 func scanAccountView(row pgx.Row) (AccountView, error) {
 	var (

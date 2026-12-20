@@ -6,6 +6,8 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { AuthProvider } from "./auth/AuthContext";
 import { I18nProvider } from "./i18n/I18nContext";
+import "@fontsource/dotgothic16/400.css";
+import "@fontsource/press-start-2p/400.css";
 import "./index.css";
 
 const queryClient = new QueryClient({

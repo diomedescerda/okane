@@ -23,6 +23,7 @@ type Service struct {
 	// layer (see ai.go).
 	categorizer Categorizer
 	importHook  ReclassifyHook
+	inboxHook   InboxHook
 }
 
 func NewService(store *Store, loc *time.Location) *Service {
@@ -41,6 +42,8 @@ type NewAccount struct {
 	InstitutionName string
 	// LinkID attaches the account to a bank connection when set.
 	LinkID *uuid.UUID
+	// Mask is the last digits of the card or account number (optional).
+	Mask string
 }
 
 // AccountPatch is a partial account update; nil fields are left unchanged.
@@ -55,6 +58,7 @@ type AccountPatch struct {
 	InstitutionName *string
 	IsActive        *bool
 	LinkID          **uuid.UUID
+	Mask            *string
 }
 
 // NewTransaction is the input for CreateTransaction. Amount is the positive
@@ -70,6 +74,9 @@ type NewTransaction struct {
 	Status      domain.TransactionStatus
 	OccurredAt  *time.Time
 	Notes       *string
+	// Source records where the transaction came from ("manual" when empty;
+	// "email" or "sms" for confirmed inbox alerts).
+	Source string
 }
 
 // TransactionPatch is a partial transaction update. CategoryID, Merchant and
@@ -120,7 +127,13 @@ func (s *Service) CreateAccount(ctx context.Context, userID uuid.UUID, in NewAcc
 		currency = "COP"
 	}
 
+	mask, err := normalizeMask(in.Mask)
+	if err != nil {
+		return AccountView{}, err
+	}
+
 	params := CreateAccountParams{
+		Mask:            mask,
 		UserID:          userID,
 		Name:            name,
 		Type:            accType,
@@ -194,6 +207,13 @@ func (s *Service) UpdateAccount(ctx context.Context, userID, accountID uuid.UUID
 		params.InstitutionName = &institution
 	}
 	params.IsActive = in.IsActive
+	if in.Mask != nil {
+		mask, err := normalizeMask(*in.Mask)
+		if err != nil {
+			return AccountView{}, err
+		}
+		params.Mask = &mask
+	}
 
 	if in.LinkID != nil {
 		if *in.LinkID == nil {
@@ -234,27 +254,37 @@ func (s *Service) GetTransaction(ctx context.Context, userID, transactionID uuid
 }
 
 func (s *Service) CreateTransaction(ctx context.Context, userID uuid.UUID, in NewTransaction) (TransactionView, error) {
-	account, err := s.store.GetAccount(ctx, userID, in.AccountID)
+	params, err := s.prepareTransaction(ctx, userID, in)
 	if err != nil {
 		return TransactionView{}, err
+	}
+	return s.store.CreateTransaction(ctx, params)
+}
+
+// prepareTransaction validates a new transaction and resolves its defaults:
+// currency from the account, the signed amount and a rule category.
+func (s *Service) prepareTransaction(ctx context.Context, userID uuid.UUID, in NewTransaction) (CreateTransactionParams, error) {
+	account, err := s.store.GetAccount(ctx, userID, in.AccountID)
+	if err != nil {
+		return CreateTransactionParams{}, err
 	}
 
 	description := strings.TrimSpace(in.Description)
 	if description == "" {
-		return TransactionView{}, Invalid("description is required")
+		return CreateTransactionParams{}, Invalid("description is required")
 	}
 	if utf8.RuneCountInString(description) > 200 {
-		return TransactionView{}, Invalid("description must be at most 200 characters")
+		return CreateTransactionParams{}, Invalid("description must be at most 200 characters")
 	}
 	if err := validateAmount(in.Amount, true); err != nil {
-		return TransactionView{}, err
+		return CreateTransactionParams{}, err
 	}
 	if !validDirection(in.Direction) {
-		return TransactionView{}, Invalid(`direction must be "in" or "out"`)
+		return CreateTransactionParams{}, Invalid(`direction must be "in" or "out"`)
 	}
 	if in.CategoryID != nil {
 		if err := s.requireCategory(ctx, userID, *in.CategoryID); err != nil {
-			return TransactionView{}, err
+			return CreateTransactionParams{}, err
 		}
 	}
 	status := in.Status
@@ -262,11 +292,11 @@ func (s *Service) CreateTransaction(ctx context.Context, userID uuid.UUID, in Ne
 		status = domain.StatusPosted
 	}
 	if !validStatus(status) {
-		return TransactionView{}, Invalid("invalid status %q", in.Status)
+		return CreateTransactionParams{}, Invalid("invalid status %q", in.Status)
 	}
 	currency, err := normalizeCurrency(in.Currency)
 	if err != nil {
-		return TransactionView{}, err
+		return CreateTransactionParams{}, err
 	}
 	if currency == "" {
 		currency = account.Currency
@@ -291,13 +321,13 @@ func (s *Service) CreateTransaction(ctx context.Context, userID uuid.UUID, in Ne
 		Merchant:    merchant,
 		Amount:      amount,
 	}); err != nil {
-		return TransactionView{}, err
+		return CreateTransactionParams{}, err
 	} else if cat != nil {
 		categoryID = cat
 		source = domain.CategorySourceRule
 	}
 
-	return s.store.CreateTransaction(ctx, CreateTransactionParams{
+	return CreateTransactionParams{
 		UserID:         userID,
 		AccountID:      in.AccountID,
 		CategoryID:     categoryID,
@@ -310,7 +340,8 @@ func (s *Service) CreateTransaction(ctx context.Context, userID uuid.UUID, in Ne
 		CategorySource: source,
 		OccurredAt:     occurredAt,
 		Notes:          cleanOptional(in.Notes),
-	})
+		Source:         in.Source,
+	}, nil
 }
 
 func (s *Service) UpdateTransaction(ctx context.Context, userID, transactionID uuid.UUID, in TransactionPatch) (TransactionView, error) {
@@ -525,6 +556,26 @@ func (s *Service) requireCategory(ctx context.Context, userID, categoryID uuid.U
 		return ErrNotFound
 	}
 	return nil
+}
+
+// normalizeMask accepts the last 4–6 digits of a card or account number,
+// tolerating the "*1234" or "•••• 1234" forms people copy from alerts.
+func normalizeMask(raw string) (string, error) {
+	var b strings.Builder
+	for _, r := range raw {
+		switch {
+		case r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r == '*' || r == '•' || r == ' ' || r == '-' || r == '#':
+		default:
+			return "", Invalid("mask must contain only digits")
+		}
+	}
+	mask := b.String()
+	if mask != "" && (len(mask) < 4 || len(mask) > 6) {
+		return "", Invalid("mask must be the last 4 to 6 digits")
+	}
+	return mask, nil
 }
 
 func validAccountType(t domain.AccountType) bool {

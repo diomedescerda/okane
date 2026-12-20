@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { financeApi, monthRange, type MonthTotal } from "../api/finance";
 import { AppLayout } from "../components/AppLayout";
+import { PixelCard } from "../components/PixelCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
 import {
@@ -185,12 +186,36 @@ export function DashboardPage() {
           )}
         </header>
 
+        {/* Wallet: the accounts as pixel cards, swipeable on phones */}
+        <section aria-labelledby="wallet-title" className="animate-fade-up">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 id="wallet-title" className="text-xs uppercase tracking-wider text-slate-400">
+              {t("dashboard.wallet")}
+            </h2>
+            <Link to="/accounts" className="btn-ghost min-h-9 px-2 text-sm">
+              {t("dashboard.manageCards")} ▸
+            </Link>
+          </div>
+          <ul className="-mx-3.5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-3.5 pt-1 pb-4 [scrollbar-width:none] sm:-mx-1 sm:px-1">
+            {accounts
+              .filter((account) => account.is_active)
+              .map((account) => (
+                <li key={account.id} className="w-[80%] max-w-[19rem] shrink-0 snap-start sm:w-72">
+                  <Link to="/accounts" aria-label={account.name} className="block">
+                    <PixelCard account={account} />
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </section>
+
         {/* Primary KPI Strip */}
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 animate-fade-up stagger-1">
           <MetricCard
             label={t("dashboard.expenses")}
             value={`−${formatMoney(Math.abs(Number(totalExpenses)), currency)}`}
             tone="negative"
+            accent="red"
             badge={
               pareto.items.length > 0
                 ? (() => {
@@ -206,11 +231,13 @@ export function DashboardPage() {
             label={t("dashboard.income")}
             value={`+${formatMoney(Math.abs(Number(totalIncome)), currency)}`}
             tone="positive"
+            accent="green"
           />
           <MetricCard
             label={t("dashboard.net")}
             value={formatMoney(netNumber, currency)}
             tone={netNumber > 0 ? "positive" : netNumber < 0 ? "negative" : "neutral"}
+            accent="yellow"
             badge={
               savingsInfo.ratePct !== null
                 ? savingsInfo.ratePct >= 0
@@ -225,6 +252,7 @@ export function DashboardPage() {
             label={t("dashboard.netWorth")}
             value={formatMoney(Math.abs(Number(netWorth)), currency)}
             tone="neutral"
+            accent="blue"
             badge={`${accounts.filter((a) => a.is_active).length} ${t("nav.accounts").toLowerCase()}`}
           />
         </section>
@@ -925,50 +953,49 @@ export function DashboardPage() {
   );
 }
 
+const METRIC_ACCENTS = {
+  red: "#d82800",
+  green: "#38ad2c",
+  yellow: "#f8b800",
+  blue: "#0058f8",
+} as const;
+
+/** A status window: controller-button color tag, label, big pixel number. */
 function MetricCard({
   label,
   value,
   tone,
   badge,
+  accent,
 }: {
   label: string;
   value: string;
   tone: "positive" | "negative" | "neutral";
   badge?: string;
+  accent: keyof typeof METRIC_ACCENTS;
 }) {
   const toneClass =
-    tone === "positive"
-      ? "text-emerald-300"
-      : tone === "negative"
-        ? "text-rose-300"
-        : "text-slate-100";
-
-  const glowColor =
-    tone === "positive"
-      ? "from-emerald-400/12"
-      : tone === "negative"
-        ? "from-rose-400/12"
-        : "from-emerald-400/8";
+    tone === "positive" ? "text-emerald-300" : tone === "negative" ? "text-rose-300" : "text-slate-50";
 
   return (
-    <div
-      className={`surface-card relative min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br ${glowColor} via-transparent to-transparent p-4 sm:p-5`}
-    >
+    <div className="surface-card min-w-0 p-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="truncate text-xs font-medium uppercase tracking-wide text-slate-400">
-          {label}
+        <div className="flex min-w-0 items-center gap-2 text-xs uppercase tracking-wider text-slate-300">
+          <span
+            aria-hidden="true"
+            className="size-3 shrink-0 shadow-[2px_2px_0_#0b0a0f]"
+            style={{ background: METRIC_ACCENTS[accent] }}
+          />
+          <span className="truncate">{label}</span>
         </div>
-        {badge && (
-          <span className="shrink-0 rounded-full border border-slate-700/80 bg-slate-950/70 px-2 py-0.5 text-[10px] font-medium text-slate-300">
-            {badge}
-          </span>
-        )}
+        {badge && <span className="pixel-tag shrink-0 text-slate-400">{badge}</span>}
       </div>
       <div
-        className={`mt-2.5 truncate text-xl font-semibold tracking-tight tabular-nums sm:text-2xl ${toneClass}`}
+        className={`font-display mt-3 truncate text-[clamp(0.95rem,4.4vw,1.2rem)] leading-normal tabular-nums [text-shadow:3px_3px_0_#0b0a0f] ${toneClass}`}
         title={value}
       >
-        {value}
+        {/* The pixel face has no U+2212 minus; use the ASCII hyphen it does have. */}
+        {value.replace("\u2212", "-")}
       </div>
     </div>
   );

@@ -23,6 +23,9 @@ const paths = {
       <circle cx="9" cy="18" r="2" />
     </>
   ),
+  inbox: (
+    <path d="M3 13h5l1.5 3h5l1.5-3h5M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5l2.5-8Z" />
+  ),
   logout: (
     <path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m5-12 4 4-4 4m-6-4h12" />
   ),
@@ -37,9 +40,10 @@ export function NavIcon({ name }: { name: keyof typeof paths }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth="2.2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      shapeRendering="crispEdges"
     >
       {paths[name]}
     </svg>

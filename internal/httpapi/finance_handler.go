@@ -33,6 +33,8 @@ func (h *financeHandler) fail(w http.ResponseWriter, r *http.Request, err error)
 		writeError(w, http.StatusNotFound, "not_found", "resource not found")
 	case errors.Is(err, finance.ErrAlreadyExists):
 		writeError(w, http.StatusConflict, "conflict", "resource already exists")
+	case errors.Is(err, finance.ErrInboxResolved):
+		writeError(w, http.StatusConflict, "already_resolved", "this item was already confirmed or dismissed")
 	default:
 		h.log.ErrorContext(r.Context(), "finance_request_failed",
 			"error", err, "method", r.Method, "path", r.URL.Path)
@@ -131,6 +133,7 @@ type accountRequest struct {
 	OpeningBalance  *money.Amount `json:"opening_balance"`
 	InstitutionName string        `json:"institution_name"`
 	LinkID          *string       `json:"link_id"`
+	Mask            string        `json:"mask"`
 }
 
 type accountPatchRequest struct {
@@ -142,6 +145,7 @@ type accountPatchRequest struct {
 	InstitutionName *string        `json:"institution_name"`
 	IsActive        *bool          `json:"is_active"`
 	LinkID          nullableString `json:"link_id"`
+	Mask            *string        `json:"mask"`
 }
 
 func (h *financeHandler) ListAccounts(w http.ResponseWriter, r *http.Request) {
@@ -185,6 +189,7 @@ func (h *financeHandler) CreateAccount(w http.ResponseWriter, r *http.Request) {
 		OpeningBalance:  opening,
 		InstitutionName: req.InstitutionName,
 		LinkID:          linkID,
+		Mask:            req.Mask,
 	})
 	if err != nil {
 		h.fail(w, r, err)
@@ -247,6 +252,7 @@ func (h *financeHandler) UpdateAccount(w http.ResponseWriter, r *http.Request) {
 		InstitutionName: req.InstitutionName,
 		IsActive:        req.IsActive,
 		LinkID:          linkID,
+		Mask:            req.Mask,
 	})
 	if err != nil {
 		h.fail(w, r, err)

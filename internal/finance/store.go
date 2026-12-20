@@ -32,13 +32,23 @@ const accountSelect = `
 		     THEN a.balance_current + COALESCE((SELECT sum(t.amount) FROM transactions t WHERE t.account_id = a.id), 0)
 		     ELSE a.balance_current
 		END AS current_balance,
-		a.balance_current, a.balance_available, a.credit_limit, a.institution_name, a.is_active,
+		a.balance_current, a.balance_available, a.credit_limit, a.institution_name, a.mask, a.is_active,
 		a.last_synced_at, a.created_at, a.updated_at,
 		(SELECT count(*) FROM transactions t WHERE t.account_id = a.id) AS transaction_count,
 		COALESCE(i.logo_url, ''), COALESCE(i.primary_color, ''), COALESCE(i.icon, ''), COALESCE(i.type, '')
 	FROM accounts a
 	LEFT JOIN links l ON l.id = a.link_id
-	LEFT JOIN institutions i ON i.id = l.institution_id`
+	-- The connected institution; for hand-made accounts, a system
+	-- institution whose name matches the account's bank or name ("Nequi"),
+	-- so they still get the bank's logo and color.
+	LEFT JOIN LATERAL (
+		SELECT i2.* FROM institutions i2
+		WHERE i2.id = l.institution_id
+		   OR (l.institution_id IS NULL AND i2.is_system
+		       AND lower(i2.display_name) IN (lower(a.institution_name), lower(a.name)))
+		ORDER BY i2.id = l.institution_id DESC NULLS LAST
+		LIMIT 1
+	) i ON true`
 
 func scanAccountView(row pgx.Row) (AccountView, error) {
 	var (
@@ -48,7 +58,7 @@ func scanAccountView(row pgx.Row) (AccountView, error) {
 	)
 	err := row.Scan(
 		&v.ID, &v.UserID, &v.LinkID, &v.Provider, &v.ProviderAccount, &v.Name, &v.Type, &v.Subtype,
-		&v.Currency, &current, &v.OpeningBalance, &available, &creditLimit, &v.InstitutionName,
+		&v.Currency, &current, &v.OpeningBalance, &available, &creditLimit, &v.InstitutionName, &v.Mask,
 		&v.IsActive, &v.LastSyncedAt, &v.CreatedAt, &v.UpdatedAt, &v.TransactionCount,
 		&v.InstitutionLogoURL, &v.InstitutionColor, &v.InstitutionIcon, &v.InstitutionType,
 	)
@@ -95,13 +105,13 @@ func (s *Store) GetAccount(ctx context.Context, userID, accountID uuid.UUID) (Ac
 
 func (s *Store) CreateAccount(ctx context.Context, p CreateAccountParams) (AccountView, error) {
 	const q = `
-		INSERT INTO accounts (user_id, link_id, provider, name, type, subtype, currency, balance_current, institution_name)
-		VALUES ($1, $2, 'manual', $3, $4, $5, $6, $7, $8)
+		INSERT INTO accounts (user_id, link_id, provider, name, type, subtype, currency, balance_current, institution_name, mask)
+		VALUES ($1, $2, 'manual', $3, $4, $5, $6, $7, $8, $9)
 		RETURNING id`
 
 	var id uuid.UUID
 	err := s.pool.QueryRow(ctx, q,
-		p.UserID, p.LinkID, p.Name, p.Type, p.Subtype, p.Currency, p.OpeningBalance, p.InstitutionName,
+		p.UserID, p.LinkID, p.Name, p.Type, p.Subtype, p.Currency, p.OpeningBalance, p.InstitutionName, p.Mask,
 	).Scan(&id)
 	if err != nil {
 		return AccountView{}, fmt.Errorf("insert account: %w", err)
@@ -119,12 +129,13 @@ func (s *Store) UpdateAccount(ctx context.Context, p UpdateAccountParams) (Accou
 			balance_current = COALESCE($7, balance_current),
 			institution_name = COALESCE($8, institution_name),
 			is_active = COALESCE($9, is_active),
-			link_id = CASE WHEN $10 THEN $11::uuid ELSE link_id END
+			link_id = CASE WHEN $10 THEN $11::uuid ELSE link_id END,
+			mask = COALESCE($12, mask)
 		WHERE user_id = $1 AND id = $2`
 
 	tag, err := s.pool.Exec(ctx, q,
 		p.UserID, p.AccountID, p.Name, p.Type, p.Subtype, p.Currency,
-		p.OpeningBalance, p.InstitutionName, p.IsActive, p.SetLink, p.LinkID,
+		p.OpeningBalance, p.InstitutionName, p.IsActive, p.SetLink, p.LinkID, p.Mask,
 	)
 	if err != nil {
 		return AccountView{}, fmt.Errorf("update account: %w", err)
@@ -227,22 +238,36 @@ func (s *Store) GetTransaction(ctx context.Context, userID, transactionID uuid.U
 }
 
 func (s *Store) CreateTransaction(ctx context.Context, p CreateTransactionParams) (TransactionView, error) {
-	const q = `
+	id, err := insertTransaction(ctx, s.pool, p)
+	if err != nil {
+		return TransactionView{}, err
+	}
+	return s.GetTransaction(ctx, p.UserID, id)
+}
+
+// querier is satisfied by both the pool and a pgx.Tx.
+type querier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+}
+
+func insertTransaction(ctx context.Context, q querier, p CreateTransactionParams) (uuid.UUID, error) {
+	const sql = `
 		INSERT INTO transactions
 			(user_id, account_id, category_id, provider, description, merchant, amount, direction,
-			 currency, status, category_source, occurred_at, notes)
-		VALUES ($1, $2, $3, 'manual', $4, $5, $6, $7, $8, $9, $10, $11, $12)
+			 currency, status, category_source, occurred_at, notes, source)
+		VALUES ($1, $2, $3, 'manual', $4, $5, $6, $7, $8, $9, $10, $11, $12, COALESCE(NULLIF($13, ''), 'manual'))
 		RETURNING id`
 
 	var id uuid.UUID
-	err := s.pool.QueryRow(ctx, q,
+	err := q.QueryRow(ctx, sql,
 		p.UserID, p.AccountID, p.CategoryID, p.Description, p.Merchant, p.Amount, p.Direction,
-		p.Currency, p.Status, p.CategorySource, p.OccurredAt, p.Notes,
+		p.Currency, p.Status, p.CategorySource, p.OccurredAt, p.Notes, p.Source,
 	).Scan(&id)
 	if err != nil {
-		return TransactionView{}, fmt.Errorf("insert transaction: %w", err)
+		return uuid.Nil, fmt.Errorf("insert transaction: %w", err)
 	}
-	return s.GetTransaction(ctx, p.UserID, id)
+	return id, nil
 }
 
 func (s *Store) UpdateTransaction(ctx context.Context, p UpdateTransactionParams) (TransactionView, error) {

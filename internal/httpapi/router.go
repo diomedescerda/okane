@@ -11,11 +11,12 @@ import (
 	"github.com/kenma/okane/internal/auth"
 	"github.com/kenma/okane/internal/config"
 	"github.com/kenma/okane/internal/finance"
+	"github.com/kenma/okane/internal/push"
 	"github.com/kenma/okane/internal/webui"
 )
 
 // NewRouter builds the application HTTP handler.
-func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, financeSvc *finance.Service, log *slog.Logger) http.Handler {
+func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, financeSvc *finance.Service, pushSvc *push.Service, log *slog.Logger) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(chimw.RequestID)
@@ -37,8 +38,13 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, fi
 
 	ah := &authHandler{svc: authSvc, cfg: cfg}
 	fh := &financeHandler{svc: financeSvc, log: log}
+	ph := &pushHandler{svc: pushSvc, log: log}
 
 	r.Route("/api/v1", func(r chi.Router) {
+		// Forwarders (Gmail Apps Script, iPhone Shortcuts) authenticate with
+		// an ingest token, not a session, so this sits outside the auth group.
+		r.Post("/ingest", fh.Ingest)
+
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/register", ah.Register)
 			r.Post("/login", ah.Login)
@@ -93,6 +99,29 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, fi
 				r.Get("/", fh.ListLinks)
 				r.Post("/", fh.CreateLink)
 				r.Delete("/{linkID}", fh.DeleteLink)
+			})
+
+			r.Route("/inbox", func(r chi.Router) {
+				r.Get("/", fh.ListInbox)
+				r.Get("/count", fh.InboxCount)
+				r.Patch("/{itemID}", fh.UpdateInboxItem)
+				r.Post("/{itemID}/confirm", fh.ConfirmInboxItem)
+				r.Post("/{itemID}/dismiss", fh.DismissInboxItem)
+				r.Post("/{itemID}/restore", fh.RestoreInboxItem)
+			})
+
+			r.Route("/ingest-tokens", func(r chi.Router) {
+				r.Get("/", fh.ListIngestTokens)
+				r.Post("/", fh.CreateIngestToken)
+				r.Delete("/{tokenID}", fh.DeleteIngestToken)
+			})
+
+			r.Route("/push", func(r chi.Router) {
+				r.Get("/config", ph.Config)
+				r.Post("/subscribe", ph.Subscribe)
+				r.Post("/unsubscribe", ph.Unsubscribe)
+				r.Post("/status", ph.Status)
+				r.Post("/test", ph.Test)
 			})
 
 			r.Get("/summary", fh.Summary)

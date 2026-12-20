@@ -37,6 +37,12 @@ type Config struct {
 	AIBaseURL string
 	AIAPIKey  string
 	AIModel   string
+
+	// Web Push (VAPID). Generate a pair with `okane vapid`. Subject is a
+	// mailto: or https: contact for push services; Apple requires a real one.
+	VAPIDPublicKey  string
+	VAPIDPrivateKey string
+	VAPIDSubject    string
 }
 
 func (c *Config) IsDev() bool { return c.Env != "prod" }
@@ -76,6 +82,13 @@ func Load() (*Config, error) {
 		AIBaseURL: strings.TrimRight(env("OKANE_AI_BASE_URL", "https://opencode.ai/inference/openai/v1"), "/"),
 		AIAPIKey:  env("OKANE_AI_API_KEY", ""),
 		AIModel:   env("OKANE_AI_MODEL", "glm-5.1"),
+
+		VAPIDPublicKey:  env("OKANE_VAPID_PUBLIC_KEY", ""),
+		VAPIDPrivateKey: env("OKANE_VAPID_PRIVATE_KEY", ""),
+		VAPIDSubject:    env("OKANE_VAPID_SUBJECT", ""),
+	}
+	if cfg.VAPIDSubject == "" && strings.HasPrefix(cfg.AppURL, "https://") {
+		cfg.VAPIDSubject = cfg.AppURL
 	}
 
 	if cfg.DatabaseURL == "" {

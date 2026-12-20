@@ -41,6 +41,8 @@ Verified vendor terms (Oct 2026):
    | `OKANE_TIMEZONE` | `America/Bogota` |
    | `OKANE_JOBS_POLL` | `15m` — keeps Neon's free compute mostly asleep between queue checks; import-triggered jobs still run instantly via the in-process kick |
    | `OKANE_AI_API_KEY` | optional; enables AI categorization |
+   | `OKANE_VAPID_PUBLIC_KEY` / `OKANE_VAPID_PRIVATE_KEY` | from `go run ./cmd/okane vapid` (once; keep them); enables push notifications |
+   | `OKANE_VAPID_SUBJECT` | `mailto:<your e-mail>` (Apple rejects pushes without a real contact) |
 
    `OKANE_SESSION_COOKIE_SECURE` defaults to `true` in prod — don't set it.
 

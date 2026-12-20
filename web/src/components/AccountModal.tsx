@@ -31,6 +31,7 @@ export function AccountModal({
     account ? String(Number(account.opening_balance)) : "0",
   );
   const [isActive, setIsActive] = useState(account?.is_active ?? true);
+  const [mask, setMask] = useState(account?.mask ?? "");
 
   const manual = linkId === "";
 
@@ -45,6 +46,7 @@ export function AccountModal({
           patch.opening_balance = openingBalance;
         }
         if (isActive !== account.is_active) patch.is_active = isActive;
+        if (mask.trim() !== (account.mask ?? "")) patch.mask = mask.trim();
         return financeApi.updateAccount(account.id, patch);
       }
       return financeApi.createAccount({
@@ -53,6 +55,7 @@ export function AccountModal({
         link_id: link?.id,
         institution_name: link?.institution_name,
         opening_balance: manual ? openingBalance : undefined,
+        mask: mask.trim() || undefined,
       });
     },
     onSuccess: () => {
@@ -126,6 +129,22 @@ export function AccountModal({
               ))}
             </select>
           </div>
+        </div>
+
+        <div>
+          <label className="label" htmlFor="account-mask">
+            {t("accountModal.maskLabel")}
+          </label>
+          <input
+            id="account-mask"
+            className="input tabular-nums"
+            value={mask}
+            onChange={(e) => setMask(e.target.value.replace(/[^0-9*• ]/g, ""))}
+            inputMode="numeric"
+            placeholder="1234"
+            maxLength={8}
+          />
+          <p className="mt-1 text-xs text-slate-500">{t("accountModal.maskHint")}</p>
         </div>
 
         {manual ? (

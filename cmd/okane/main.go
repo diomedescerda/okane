@@ -5,6 +5,7 @@
 //	okane serve             start the HTTP API (applies migrations in dev)
 //	okane migrate [up|down|status|version]
 //	okane seed              create the demo@okane.dev dataset (idempotent)
+//	okane vapid             print a new Web Push (VAPID) key pair
 //	okane version
 package main
 
@@ -31,6 +32,7 @@ import (
 	"github.com/kenma/okane/internal/finance"
 	"github.com/kenma/okane/internal/httpapi"
 	"github.com/kenma/okane/internal/jobs"
+	"github.com/kenma/okane/internal/push"
 )
 
 const version = "0.1.0-dev"
@@ -44,7 +46,16 @@ func main() {
 
 func run() error {
 	if len(os.Args) < 2 {
-		return errors.New("usage: okane <serve|migrate|seed|version>")
+		return errors.New("usage: okane <serve|migrate|seed|vapid|version>")
+	}
+	if os.Args[1] == "vapid" {
+		// Needs no configuration or database.
+		private, public, err := push.GenerateKeys()
+		if err != nil {
+			return err
+		}
+		fmt.Printf("OKANE_VAPID_PUBLIC_KEY=%s\nOKANE_VAPID_PRIVATE_KEY=%s\n", public, private)
+		return nil
 	}
 
 	cfg, err := config.Load()
@@ -91,7 +102,7 @@ func run() error {
 		return nil
 
 	default:
-		return fmt.Errorf("unknown command %q (want serve, migrate, seed or version)", os.Args[1])
+		return fmt.Errorf("unknown command %q (want serve, migrate, seed, vapid or version)", os.Args[1])
 	}
 }
 
@@ -103,12 +114,19 @@ func serve(ctx context.Context, cfg *config.Config, pool *pgxpool.Pool, log *slo
 
 	authSvc := auth.NewService(pool, cfg.SessionTTL)
 	financeSvc := finance.NewService(finance.NewStore(pool), loc)
+	pushSvc := push.NewService(pool, push.Config{
+		PublicKey:  cfg.VAPIDPublicKey,
+		PrivateKey: cfg.VAPIDPrivateKey,
+		Subject:    cfg.VAPIDSubject,
+	})
 	jobStore := jobs.NewStore(pool)
 	manager := jobs.NewManager(jobStore, jobs.Config{Poll: cfg.JobsPoll}, map[string]jobs.Handler{
 		finance.JobReclassify: reclassifyHandler(financeSvc),
+		jobInboxPush:          inboxPushHandler(financeSvc, pushSvc),
 	})
 	wireAI(cfg, financeSvc, jobStore, manager)
-	handler := httpapi.NewRouter(cfg, pool, authSvc, financeSvc, log)
+	wirePush(log, pushSvc, financeSvc, jobStore, manager)
+	handler := httpapi.NewRouter(cfg, pool, authSvc, financeSvc, pushSvc, log)
 
 	// The background worker blocks on ctx, so shutdown stops it before the
 	// server drain; draining jobs are re-claimed after the lease expires.
@@ -198,5 +216,65 @@ func reclassifyHandler(financeSvc *finance.Service) jobs.Handler {
 		}
 		slog.InfoContext(ctx, "reclassification_finished", "account_id", p.AccountID, "reclassified", count)
 		return nil
+	}
+}
+
+const jobInboxPush = "push.inbox"
+
+type inboxPushPayload struct {
+	UserID uuid.UUID `json:"user_id"`
+	ItemID uuid.UUID `json:"item_id"`
+}
+
+// wirePush notifies the user's devices when an alert is queued. Sending runs
+// as a background job so the forwarder's webhook call returns immediately.
+func wirePush(log *slog.Logger, pushSvc *push.Service, financeSvc *finance.Service, jobStore *jobs.Store, manager *jobs.Manager) {
+	if !pushSvc.Enabled() {
+		log.Info("push_disabled", "hint", "run `okane vapid` and set OKANE_VAPID_PUBLIC_KEY / OKANE_VAPID_PRIVATE_KEY")
+		return
+	}
+	financeSvc.SetInboxHook(func(ctx context.Context, item finance.InboxItem, _ int) {
+		if _, err := jobStore.Enqueue(ctx, jobInboxPush, inboxPushPayload{UserID: item.UserID, ItemID: item.ID}); err != nil {
+			slog.WarnContext(ctx, "push_enqueue_failed", "error", err)
+			return
+		}
+		manager.Kick()
+	})
+}
+
+// inboxPushHandler sends the "transaction to confirm" notification. An item
+// confirmed or dismissed before the job ran needs no notification.
+func inboxPushHandler(financeSvc *finance.Service, pushSvc *push.Service) jobs.Handler {
+	return func(ctx context.Context, payload json.RawMessage) error {
+		var p inboxPushPayload
+		if err := json.Unmarshal(payload, &p); err != nil {
+			return fmt.Errorf("decode inbox push payload: %w", err)
+		}
+		item, err := financeSvc.GetInboxItem(ctx, p.UserID, p.ItemID)
+		if errors.Is(err, finance.ErrNotFound) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if item.Status != finance.InboxPending {
+			return nil
+		}
+		pending, err := financeSvc.CountPendingInbox(ctx, p.UserID)
+		if err != nil {
+			return err
+		}
+		alert := push.InboxAlert{Description: item.Description, Pending: pending}
+		if item.Amount != nil {
+			alert.Amount = &item.Amount.Decimal
+		}
+		if item.Direction != nil {
+			alert.Direction = string(*item.Direction)
+		}
+		// Delivery failures are handled per device inside Notify; retrying
+		// the job would only risk duplicate notifications.
+		sent, err := pushSvc.Notify(ctx, p.UserID, push.InboxMessage(pushSvc.UserLanguage(ctx, p.UserID), alert))
+		slog.InfoContext(ctx, "inbox_push_sent", "item_id", item.ID, "devices", sent)
+		return err
 	}
 }

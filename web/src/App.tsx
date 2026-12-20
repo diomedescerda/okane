@@ -7,6 +7,7 @@ import { useI18n } from "./i18n/I18nContext";
 import { AccountsPage } from "./pages/AccountsPage";
 import { BanksPage } from "./pages/BanksPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { InboxPage } from "./pages/InboxPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RulesPage } from "./pages/RulesPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
@@ -35,6 +36,14 @@ export function App() {
         element={
           <Protected>
             <DashboardPage />
+          </Protected>
+        }
+      />
+      <Route
+        path="/inbox"
+        element={
+          <Protected>
+            <InboxPage />
           </Protected>
         }
       />

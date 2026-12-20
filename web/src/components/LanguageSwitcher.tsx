@@ -8,7 +8,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
     <div
       role="group"
       aria-label={t("common.language")}
-      className={`inline-flex items-center rounded-xl border border-slate-800/90 bg-slate-900/75 p-0.5 text-xs backdrop-blur-sm sm:p-1 ${className}`.trim()}
+      className={`inline-flex items-center border-[3px] border-[#0b0a0f] bg-slate-950 p-0.5 text-xs ${className}`.trim()}
     >
       {SUPPORTED_LANGUAGES.map((lang) => {
         const info = LANGUAGE_LABELS[lang];
@@ -21,10 +21,10 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
             aria-label={info.native}
             aria-pressed={active}
             onClick={() => setLanguage(lang)}
-            className={`min-h-8 rounded-lg px-2 py-1 font-medium transition sm:px-2.5 ${
+            className={`min-h-8 px-2 py-1 sm:px-2.5 ${
               active
-                ? "bg-emerald-400/15 text-emerald-300 shadow-xs shadow-black/30"
-                : "text-slate-400 hover:bg-slate-800/70 hover:text-slate-100"
+                ? "bg-slate-200 text-[#17161d] shadow-[inset_-2px_-2px_0_var(--color-slate-400),inset_2px_2px_0_#fffdf6]"
+                : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
             }`}
           >
             <span className="sm:hidden">{info.short}</span>

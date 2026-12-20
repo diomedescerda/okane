@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { financeApi } from "../api/finance";
 import { useAuth } from "../auth/AuthContext";
+import { resyncPush, setAppBadge } from "../lib/push";
 import { useI18n } from "../i18n/I18nContext";
 import type { TranslationKey } from "../lib/i18n";
 import { Brand } from "./Brand";
@@ -49,6 +50,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
     refetchInterval: 60_000,
   });
   const pending = inboxCount.data?.pending ?? 0;
+
+  useEffect(() => {
+    if (inboxCount.data) setAppBadge(pending);
+  }, [inboxCount.data, pending]);
+
+  useEffect(() => {
+    void resyncPush();
+  }, []);
 
   useEffect(() => {
     const active = NAV.find((item) => item.to === pathname);

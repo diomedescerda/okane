@@ -11,11 +11,12 @@ import (
 	"github.com/kenma/okane/internal/auth"
 	"github.com/kenma/okane/internal/config"
 	"github.com/kenma/okane/internal/finance"
+	"github.com/kenma/okane/internal/push"
 	"github.com/kenma/okane/internal/webui"
 )
 
 // NewRouter builds the application HTTP handler.
-func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, financeSvc *finance.Service, log *slog.Logger) http.Handler {
+func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, financeSvc *finance.Service, pushSvc *push.Service, log *slog.Logger) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(chimw.RequestID)
@@ -37,6 +38,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, fi
 
 	ah := &authHandler{svc: authSvc, cfg: cfg}
 	fh := &financeHandler{svc: financeSvc, log: log}
+	ph := &pushHandler{svc: pushSvc, log: log}
 
 	r.Route("/api/v1", func(r chi.Router) {
 		// Forwarders (Gmail Apps Script, iPhone Shortcuts) authenticate with
@@ -112,6 +114,14 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, fi
 				r.Get("/", fh.ListIngestTokens)
 				r.Post("/", fh.CreateIngestToken)
 				r.Delete("/{tokenID}", fh.DeleteIngestToken)
+			})
+
+			r.Route("/push", func(r chi.Router) {
+				r.Get("/config", ph.Config)
+				r.Post("/subscribe", ph.Subscribe)
+				r.Post("/unsubscribe", ph.Unsubscribe)
+				r.Post("/status", ph.Status)
+				r.Post("/test", ph.Test)
 			})
 
 			r.Get("/summary", fh.Summary)

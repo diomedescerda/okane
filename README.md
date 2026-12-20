@@ -108,6 +108,9 @@ The API returns a session token (for the iOS app) and sets an HttpOnly cookie
 | POST   | `/api/v1/inbox/{id}/confirm` | Book it as a transaction (optional last edits in the body) |
 | POST   | `/api/v1/inbox/{id}/dismiss` | Dismiss (`/restore` undoes)         |
 | GET/POST/DELETE | `/api/v1/ingest-tokens` | Manage forwarder tokens (secret shown once) |
+| GET    | `/api/v1/push/config`       | Whether push is enabled + the VAPID public key |
+| POST   | `/api/v1/push/subscribe`    | Register this device (`PushSubscription.toJSON()`); `/unsubscribe`, `/status` take `{endpoint}` |
+| POST   | `/api/v1/push/test`         | Send a test notification to all of your devices |
 | GET    | `/api/v1/summary`           | Income/expenses/net/net worth + by category for a period |
 | GET    | `/api/v1/summary/months`    | Monthly totals (`?months=6`, 1–24)   |
 
@@ -128,6 +131,8 @@ Highlights:
 | `OKANE_SESSION_COOKIE_SECURE` | `false`                                             | Set `true` behind HTTPS            |
 | `OKANE_TIMEZONE`              | `America/Bogota`                                    | IANA timezone for month boundaries |
 | `OKANE_BELVO_ENV`             | `sandbox`                                           | `sandbox` or `production`          |
+| `OKANE_VAPID_PUBLIC_KEY` / `OKANE_VAPID_PRIVATE_KEY` | — | Web Push keys from `okane vapid`; enable notifications |
+| `OKANE_VAPID_SUBJECT`         | `OKANE_APP_URL` when https                          | `mailto:` contact for push services |
 | `OKANE_AI_BASE_URL`           | `https://opencode.ai/inference/openai/v1`           | OpenAI-compatible endpoint         |
 | `OKANE_AI_API_KEY`            | —                                                   | OpenCode Console service key       |
 | `OKANE_AI_MODEL`              | `glm-5.1`                                           | Model used for categorization      |

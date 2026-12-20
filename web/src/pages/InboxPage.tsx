@@ -12,6 +12,7 @@ import {
 } from "../api/finance";
 import { AppLayout } from "../components/AppLayout";
 import { ConnectModal } from "../components/ConnectModal";
+import { NotificationsCard } from "../components/NotificationsCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
 import { dateInputToISO, formatDate, formatMoney, isoToDateInput } from "../lib/format";
@@ -103,6 +104,8 @@ export function InboxPage() {
             {t("inbox.connect")}
           </button>
         </div>
+
+        <NotificationsCard />
 
         {flash && (
           <div

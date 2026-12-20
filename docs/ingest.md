@@ -75,6 +75,22 @@ same way.
 - Messages with an amount but no recognizable verb are queued as **partial**
   so you can fill them in.
 
+## Notifications
+
+When an alert is queued, okane sends a push notification ("Movimiento por
+confirmar · −$25.000 · TIENDA D1") to every device that turned notifications
+on in **Inbox → Notifications**. Newer alerts replace the previous
+notification instead of piling up, and the home-screen icon shows how many
+are waiting.
+
+- Server: set `OKANE_VAPID_PUBLIC_KEY` / `OKANE_VAPID_PRIVATE_KEY` (generate
+  with `okane vapid`) and `OKANE_VAPID_SUBJECT=mailto:you@…`.
+- iPhone (iOS 16.4+): open okane in Safari, **Share → Add to Home Screen**,
+  open it from the Home Screen, then tap **Turn on**. Safari tabs cannot
+  receive push on iOS.
+- Because the Gmail script and the Shortcut wake the server when they post,
+  notifications arrive even on Render's free tier.
+
 ## API
 
 `POST /api/v1/ingest` with `Authorization: Bearer <ingest token>`. JSON body

@@ -101,6 +101,13 @@ The API returns a session token (for the iOS app) and sets an HttpOnly cookie
 | POST   | `/api/v1/rules`             | Create rule (`field` + `match_type` + `pattern` → `category_id`) |
 | PATCH  | `/api/v1/rules/{id}`        | Update rule (toggle `enabled` or change priority) |
 | DELETE | `/api/v1/rules/{id}`        | Delete rule                   |
+| POST   | `/api/v1/ingest`            | Webhook for forwarded bank e-mails / SMS (`Authorization: Bearer <ingest token>`); see [docs/ingest.md](docs/ingest.md) |
+| GET    | `/api/v1/inbox`             | Confirmation queue (`status=pending|confirmed|dismissed`) + pending count |
+| GET    | `/api/v1/inbox/count`       | Pending count (badge)                |
+| PATCH  | `/api/v1/inbox/{id}`        | Edit a pending item (account, category, amount, direction, date…) |
+| POST   | `/api/v1/inbox/{id}/confirm` | Book it as a transaction (optional last edits in the body) |
+| POST   | `/api/v1/inbox/{id}/dismiss` | Dismiss (`/restore` undoes)         |
+| GET/POST/DELETE | `/api/v1/ingest-tokens` | Manage forwarder tokens (secret shown once) |
 | GET    | `/api/v1/summary`           | Income/expenses/net/net worth + by category for a period |
 | GET    | `/api/v1/summary/months`    | Monthly totals (`?months=6`, 1–24)   |
 

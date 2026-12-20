@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
+import { financeApi } from "../api/finance";
 import { useAuth } from "../auth/AuthContext";
 import { useI18n } from "../i18n/I18nContext";
 import type { TranslationKey } from "../lib/i18n";
@@ -13,9 +15,13 @@ const NAV: ReadonlyArray<{
   to: string;
   labelKey: TranslationKey;
   mobileLabelKey: TranslationKey;
-  icon: "overview" | "transactions" | "accounts" | "banks" | "rules";
+  icon: "overview" | "inbox" | "transactions" | "accounts" | "banks" | "rules";
+  desktopOnly?: boolean;
 }> = [
   { to: "/", labelKey: "nav.overview", mobileLabelKey: "nav.overview", icon: "overview" },
+  // On phones the inbox lives in the header (with its badge) so the bottom
+  // bar keeps five comfortable targets.
+  { to: "/inbox", labelKey: "nav.inbox", mobileLabelKey: "nav.inbox", icon: "inbox", desktopOnly: true },
   {
     to: "/transactions",
     labelKey: "nav.transactions",
@@ -37,6 +43,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { language, t } = useI18n();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const inboxCount = useQuery({
+    queryKey: ["inbox-count"],
+    queryFn: financeApi.inboxCount,
+    refetchInterval: 60_000,
+  });
+  const pending = inboxCount.data?.pending ?? 0;
 
   useEffect(() => {
     const active = NAV.find((item) => item.to === pathname);
@@ -80,6 +92,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
             >
               <NavIcon name={item.icon} />
               {t(item.labelKey)}
+              {item.icon === "inbox" && pending > 0 && (
+                <span
+                  className="ml-auto rounded-full bg-rose-500 px-2 py-0.5 text-xs font-semibold tabular-nums text-white"
+                  aria-label={t("inbox.badgeLabel", { count: pending })}
+                >
+                  {pending}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -116,6 +136,22 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <NavLink
+              to="/inbox"
+              className={({ isActive }) =>
+                `btn-ghost relative shrink-0 px-2.5 lg:hidden ${isActive ? "text-emerald-300" : ""}`
+              }
+              aria-label={
+                pending > 0 ? t("inbox.badgeLabel", { count: pending }) : t("nav.inbox")
+              }
+            >
+              <NavIcon name="inbox" />
+              {pending > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-rose-500 px-1 text-center text-[11px] font-semibold leading-5 tabular-nums text-white">
+                  {pending > 99 ? "99+" : pending}
+                </span>
+              )}
+            </NavLink>
             <LanguageSwitcher />
             <button
               onClick={onLogout}
@@ -141,7 +177,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         className="mobile-nav fixed inset-x-0 bottom-0 z-30 border-t border-slate-800/90 bg-slate-950/90 backdrop-blur-xl lg:hidden"
       >
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-0.5 sm:gap-1">
-          {NAV.map((item) => (
+          {NAV.filter((item) => !item.desktopOnly).map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

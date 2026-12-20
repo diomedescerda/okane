@@ -1,0 +1,88 @@
+/**
+ * okane — Gmail bank-alert forwarder (Google Apps Script).
+ *
+ * Runs inside your own Google account every few minutes, finds new bank alert
+ * e-mails and posts them to your okane inbox. Nothing is deleted or changed in
+ * your mailbox. Setup: see docs/ingest.md (or the "Connect" screen in okane).
+ *
+ *  1. script.google.com → New project → paste this file.
+ *  2. Project Settings → Script properties:
+ *       OKANE_URL    https://<your-okane>/api/v1/ingest
+ *       OKANE_TOKEN  okin_...   (okane → Inbox → Connect → New token)
+ *  3. Run `install` once and accept the permissions.
+ */
+
+// Senders whose mail is forwarded. Gmail matches these against the From
+// address; add the exact address your bank uses if one is missing.
+const SENDERS = [
+  'notificacionesbancolombia.com',
+  'bancolombia.com.co',
+  'davivienda.com',
+  'daviplata.com',
+  'nequi.com.co',
+  'bbva.com.co',
+  'nu.com.co',
+  'bancodebogota.com.co',
+  'bancodeoccidente.com.co',
+  'bancopopular.com.co',
+  'scotiabankcolpatria.com',
+  'avvillas.com.co',
+  'bancocajasocial.com',
+  'bancofalabella.com.co',
+  'itau.co',
+  'lulobank.com',
+  'rappipay.co',
+];
+
+const EVERY_MINUTES = 5;
+const OVERLAP_MS = 15 * 60 * 1000; // re-check a margin; okane ignores repeats
+
+function install() {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === 'forwardBankAlerts')
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('forwardBankAlerts').timeBased().everyMinutes(EVERY_MINUTES).create();
+  forwardBankAlerts();
+}
+
+function forwardBankAlerts() {
+  const props = PropertiesService.getScriptProperties();
+  const url = props.getProperty('OKANE_URL');
+  const token = props.getProperty('OKANE_TOKEN');
+  if (!url || !token) throw new Error('Set OKANE_URL and OKANE_TOKEN in Script properties');
+
+  // First run: only the last day, so installing does not flood the queue.
+  const since = Number(props.getProperty('LAST_SEEN') || Date.now() - 24 * 3600 * 1000);
+  const query = '{' + SENDERS.map((s) => 'from:' + s).join(' ') + '} newer_than:2d';
+
+  const messages = [];
+  GmailApp.search(query, 0, 100).forEach((thread) => {
+    thread.getMessages().forEach((m) => {
+      if (m.getDate().getTime() > since - OVERLAP_MS) messages.push(m);
+    });
+  });
+  messages.sort((a, b) => a.getDate() - b.getDate());
+
+  let lastSeen = since;
+  for (const m of messages) {
+    const res = UrlFetchApp.fetch(url, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + token },
+      muteHttpExceptions: true,
+      payload: JSON.stringify({
+        channel: 'email',
+        message_id: m.getId(),
+        sender: m.getFrom(),
+        subject: m.getSubject(),
+        body: m.getPlainBody() || m.getBody(),
+        received_at: m.getDate().toISOString(),
+      }),
+    });
+    const code = res.getResponseCode();
+    if (code === 401) throw new Error('okane rejected the token: create a new one');
+    if (code >= 500 || code === 429) break; // server waking up: retry next run
+    lastSeen = Math.max(lastSeen, m.getDate().getTime());
+  }
+  props.setProperty('LAST_SEEN', String(lastSeen));
+}

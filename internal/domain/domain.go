@@ -135,6 +135,7 @@ type Account struct {
 	BalanceAvailable *money.Amount `json:"balance_available,omitempty"`
 	CreditLimit      *money.Amount `json:"credit_limit,omitempty"`
 	InstitutionName  string        `json:"institution_name"`
+	Mask             string        `json:"mask"`
 	IsActive         bool          `json:"is_active"`
 	LastSyncedAt     *time.Time    `json:"last_synced_at,omitempty"`
 	CreatedAt        time.Time     `json:"created_at"`

@@ -39,6 +39,10 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, fi
 	fh := &financeHandler{svc: financeSvc, log: log}
 
 	r.Route("/api/v1", func(r chi.Router) {
+		// Forwarders (Gmail Apps Script, iPhone Shortcuts) authenticate with
+		// an ingest token, not a session, so this sits outside the auth group.
+		r.Post("/ingest", fh.Ingest)
+
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/register", ah.Register)
 			r.Post("/login", ah.Login)
@@ -93,6 +97,21 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, fi
 				r.Get("/", fh.ListLinks)
 				r.Post("/", fh.CreateLink)
 				r.Delete("/{linkID}", fh.DeleteLink)
+			})
+
+			r.Route("/inbox", func(r chi.Router) {
+				r.Get("/", fh.ListInbox)
+				r.Get("/count", fh.InboxCount)
+				r.Patch("/{itemID}", fh.UpdateInboxItem)
+				r.Post("/{itemID}/confirm", fh.ConfirmInboxItem)
+				r.Post("/{itemID}/dismiss", fh.DismissInboxItem)
+				r.Post("/{itemID}/restore", fh.RestoreInboxItem)
+			})
+
+			r.Route("/ingest-tokens", func(r chi.Router) {
+				r.Get("/", fh.ListIngestTokens)
+				r.Post("/", fh.CreateIngestToken)
+				r.Delete("/{tokenID}", fh.DeleteIngestToken)
 			})
 
 			r.Get("/summary", fh.Summary)

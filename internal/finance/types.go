@@ -156,6 +156,7 @@ type CreateAccountParams struct {
 	Currency        string
 	OpeningBalance  money.Amount
 	InstitutionName string
+	Mask            string
 }
 
 // UpdateAccountParams is a partial update; nil fields are left unchanged.
@@ -173,6 +174,7 @@ type UpdateAccountParams struct {
 	IsActive        *bool
 	SetLink         bool
 	LinkID          *uuid.UUID
+	Mask            *string
 }
 
 // CreateTransactionParams is the store input for creating a transaction.
@@ -190,6 +192,7 @@ type CreateTransactionParams struct {
 	CategorySource domain.CategorySource
 	OccurredAt     time.Time
 	Notes          *string
+	Source         string
 }
 
 // UpdateTransactionParams is a partial update; nil fields are left unchanged.

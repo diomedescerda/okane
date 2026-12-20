@@ -24,6 +24,7 @@ export interface Account {
   institution_color?: string;
   institution_icon?: string;
   institution_type?: InstitutionType;
+  mask: string;
   is_active: boolean;
   transaction_count: number;
   created_at: string;
@@ -176,6 +177,7 @@ export interface NewAccount {
   opening_balance?: string;
   institution_name?: string;
   link_id?: string;
+  mask?: string;
 }
 
 export interface AccountPatch {
@@ -185,6 +187,57 @@ export interface AccountPatch {
   institution_name?: string;
   is_active?: boolean;
   link_id?: string | null;
+  mask?: string;
+}
+
+export type InboxStatus = "pending" | "confirmed" | "dismissed";
+export type InboxChannel = "email" | "sms" | "manual";
+
+export interface InboxItem {
+  id: string;
+  status: InboxStatus;
+  channel: InboxChannel;
+  sender: string;
+  subject: string;
+  body: string;
+  received_at: string;
+  parser: "alert" | "partial" | "";
+  institution_id?: string;
+  account_id?: string;
+  category_id?: string;
+  description: string;
+  merchant?: string;
+  amount?: string;
+  direction?: Direction;
+  mask?: string;
+  occurred_at?: string;
+  duplicate_of?: string;
+  transaction_id?: string;
+  institution_name?: string;
+  institution_color?: string;
+  institution_logo_url?: string;
+  account_name?: string;
+  category_name?: string;
+  category_icon?: string;
+  category_color?: string;
+  ready: boolean;
+}
+
+export interface InboxPatch {
+  account_id?: string | null;
+  category_id?: string | null;
+  description?: string;
+  merchant?: string | null;
+  amount?: string;
+  direction?: Direction;
+  occurred_at?: string;
+}
+
+export interface IngestToken {
+  id: string;
+  label: string;
+  created_at: string;
+  last_used_at?: string;
 }
 
 export interface NewTransaction {
@@ -346,6 +399,20 @@ export const financeApi = {
     const qs = params.toString();
     return api.get<Summary>(`/api/v1/summary${qs ? `?${qs}` : ""}`);
   },
+  inbox: (status: InboxStatus = "pending") =>
+    api.get<{ items: InboxItem[]; pending: number }>(`/api/v1/inbox?status=${status}`),
+  inboxCount: () => api.get<{ pending: number }>("/api/v1/inbox/count"),
+  updateInboxItem: (id: string, body: InboxPatch) => api.patch<InboxItem>(`/api/v1/inbox/${id}`, body),
+  confirmInboxItem: (id: string, body?: InboxPatch) =>
+    api.post<Transaction>(`/api/v1/inbox/${id}/confirm`, body),
+  dismissInboxItem: (id: string) => api.post<void>(`/api/v1/inbox/${id}/dismiss`),
+  restoreInboxItem: (id: string) => api.post<void>(`/api/v1/inbox/${id}/restore`),
+
+  ingestTokens: () => api.get<IngestToken[]>("/api/v1/ingest-tokens"),
+  createIngestToken: (label: string) =>
+    api.post<{ token: string; ingest_token: IngestToken }>("/api/v1/ingest-tokens", { label }),
+  deleteIngestToken: (id: string) => api.delete<void>(`/api/v1/ingest-tokens/${id}`),
+
   months: (months = 6) => api.get<{ months: MonthTotal[] }>(`/api/v1/summary/months?months=${months}`),
 
   // Statement import is multipart, so it bypasses the JSON api client.

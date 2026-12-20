@@ -28,9 +28,6 @@ func TestInboxFlow(t *testing.T) {
 		t.Fatalf("open database: %v", err)
 	}
 	defer pool.Close()
-	if err := db.Migrate(ctx, pool, "up"); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
 
 	bogota, _ := time.LoadLocation("America/Bogota")
 	svc := finance.NewService(finance.NewStore(pool), bogota)

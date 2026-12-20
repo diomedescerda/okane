@@ -32,9 +32,6 @@ func TestNotify(t *testing.T) {
 		t.Fatalf("open: %v", err)
 	}
 	defer pool.Close()
-	if err := db.Migrate(ctx, pool, "up"); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
 
 	var userID uuid.UUID
 	if err := pool.QueryRow(ctx, `INSERT INTO users (email, password_hash, language) VALUES ($1, 'x', 'es') RETURNING id`,

@@ -35,6 +35,10 @@ jobs:
         run: go vet ./...
       - name: Build
         run: go build ./...
+      # Integration tests expect a migrated schema. Migrate once here: test
+      # packages run in parallel, so migrating inside tests would race.
+      - name: Migrate
+        run: go run ./cmd/okane migrate up
       - name: Test
         run: go test ./...
 

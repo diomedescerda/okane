@@ -2,6 +2,8 @@ import type { Account } from "../api/finance";
 import { useI18n } from "../i18n/I18nContext";
 import type { TranslationKey } from "../lib/i18n";
 import { formatMoney } from "../lib/format";
+import { SEAL_COLORS } from "../lib/seal";
+import { Seal } from "./Seal";
 
 /** Draws a small bitmap ("." = empty) as crisp SVG rectangles. */
 export function Sprite({
@@ -224,6 +226,97 @@ export function PixelCard({ account, className }: { account: Account; className?
             {formatMoney(account.balance_current, account.currency)}
           </span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One card that sums up every active account: total balance (net worth), the
+ * cash / investment / debt split, and a swatch per bank. Uses the seal red.
+ */
+export function TotalCard({
+  accounts,
+  netWorth,
+  currency,
+  liquidCash,
+  investments,
+  debt,
+  className,
+}: {
+  accounts: Account[];
+  netWorth: number;
+  currency: string;
+  liquidCash: number;
+  investments: number;
+  debt: number;
+  className?: string;
+}) {
+  const { t } = useI18n();
+  const active = accounts.filter((a) => a.is_active);
+  const base = SEAL_COLORS.red;
+  const inkShadow = "#4a0008";
+  const stats: { label: string; value: number; negative?: boolean }[] = [
+    { label: t("dashboard.liquidCash"), value: liquidCash },
+    ...(investments !== 0 ? [{ label: t("dashboard.investments"), value: investments }] : []),
+    { label: t("dashboard.liabilitiesDebt"), value: debt, negative: true },
+  ];
+
+  return (
+    <div
+      className={`pixel-card relative aspect-[1.586] w-full select-none ${className ?? ""}`}
+      style={
+        {
+          "--card": base,
+          "--card-hi": SEAL_COLORS.light,
+          "--card-lo": SEAL_COLORS.shade,
+          color: "#fffaf0",
+        } as React.CSSProperties
+      }
+    >
+      <div className="pixel-card-face absolute inset-0 flex flex-col justify-between p-[7%]">
+        <div className="flex items-center justify-between gap-2">
+          <Seal className="h-[11cqw] w-auto shrink-0 drop-shadow-[2px_2px_0_#4a0008]" />
+          <span className="flex shrink-0 items-center gap-1" aria-label={t("card.accounts", { count: active.length })}>
+            {active.slice(0, 6).map((a) => (
+              <span
+                key={a.id}
+                title={a.name}
+                className="size-[3.4cqw] border-2 border-[#0b0a0f]"
+                style={{ background: hexToRgb(a.institution_color ?? "") ? a.institution_color! : KIND_COLOR[cardKind(a)] }}
+              />
+            ))}
+            <span className="pixel-tag ml-1 bg-[#0b0a0f]/25" style={{ textShadow: `1px 1px 0 ${inkShadow}` }}>
+              {t("card.accounts", { count: active.length })}
+            </span>
+          </span>
+        </div>
+
+        <div>
+          <div className="text-[3.6cqw] uppercase tracking-wider opacity-85">{t("dashboard.netWorth")}</div>
+          <div
+            className="font-display mt-[1.5cqw] truncate text-[7.2cqw] leading-tight tabular-nums"
+            style={{ textShadow: `3px 3px 0 ${inkShadow}` }}
+            title={formatMoney(netWorth, currency)}
+          >
+            {formatMoney(netWorth, currency).replace("\u2212", "-")}
+          </div>
+        </div>
+
+        <dl className="grid gap-[3cqw]" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+          {stats.map((s) => (
+            <div key={s.label} className="min-w-0">
+              <dt className="truncate text-[3.2cqw] leading-tight opacity-85">{s.label}</dt>
+              <dd
+                className="truncate text-[4.2cqw] leading-tight tabular-nums"
+                style={{ textShadow: `2px 2px 0 ${inkShadow}` }}
+              >
+                {s.negative && s.value > 0 ? "-" : ""}
+                {formatMoney(Math.abs(s.value), currency)}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </div>
   );

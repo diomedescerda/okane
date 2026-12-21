@@ -55,7 +55,7 @@ func (s *Service) Register(ctx context.Context, email, password, name string, la
 		return domain.User{}, "", fmt.Errorf("unsupported language %q", rawLang)
 	}
 
-	if _, err := mail.ParseAddress(email); err != nil || !strings.Contains(email, "@") {
+	if !validEmail(email) {
 		return domain.User{}, "", fmt.Errorf("enter a valid email address")
 	}
 	if len(password) < minPasswordLen {
@@ -133,6 +133,20 @@ func (s *Service) Authenticate(ctx context.Context, token string) (domain.User, 
 		}
 	}
 	return user, nil
+}
+
+// PurgeExpiredSessions deletes sessions that have already expired and returns
+// how many were removed.
+func (s *Service) PurgeExpiredSessions(ctx context.Context) (int64, error) {
+	return s.Store().DeleteExpiredSessions(ctx, time.Now())
+}
+
+// validEmail accepts a bare address only. mail.ParseAddress also takes the
+// display-name form ("Ana <ana@example.com>"), which would be stored verbatim
+// as the account's email.
+func validEmail(email string) bool {
+	addr, err := mail.ParseAddress(email)
+	return err == nil && addr.Address == email && strings.Contains(email, "@")
 }
 
 func (s *Service) Logout(ctx context.Context, token string) error {

@@ -131,6 +131,7 @@ func serve(ctx context.Context, cfg *config.Config, pool *pgxpool.Pool, log *slo
 	// The background worker blocks on ctx, so shutdown stops it before the
 	// server drain; draining jobs are re-claimed after the lease expires.
 	go manager.Run(ctx, log)
+	go purgeSessions(ctx, authSvc, log)
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
@@ -163,6 +164,29 @@ func serve(ctx context.Context, cfg *config.Config, pool *pgxpool.Pool, log *slo
 	}
 	log.Info("server_stopped")
 	return nil
+}
+
+// purgeSessions deletes expired sessions at startup and then once a day. A
+// daily interval keeps serverless databases (Neon free tier) asleep between
+// checks. Authentication already ignores expired rows, so this only reclaims
+// space.
+func purgeSessions(ctx context.Context, authSvc *auth.Service, log *slog.Logger) {
+	ticker := time.NewTicker(24 * time.Hour)
+	defer ticker.Stop()
+	for {
+		purged, err := authSvc.PurgeExpiredSessions(ctx)
+		switch {
+		case err != nil && ctx.Err() == nil:
+			log.Warn("session_purge_failed", "error", err)
+		case purged > 0:
+			log.Info("sessions_purged", "count", purged)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
 }
 
 func newLogger(cfg *config.Config) *slog.Logger {
@@ -232,6 +256,10 @@ func wirePush(log *slog.Logger, pushSvc *push.Service, financeSvc *finance.Servi
 	if !pushSvc.Enabled() {
 		log.Info("push_disabled", "hint", "run `okane vapid` and set OKANE_VAPID_PUBLIC_KEY / OKANE_VAPID_PRIVATE_KEY")
 		return
+	}
+	if !push.ValidSubject(pushSvc.Subject()) {
+		log.Warn("push_subject_invalid",
+			"hint", "set OKANE_VAPID_SUBJECT=mailto:you@yourdomain or an https URL; with an empty or non-https subject Apple rejects pushes")
 	}
 	financeSvc.SetInboxHook(func(ctx context.Context, item finance.InboxItem, _ int) {
 		if _, err := jobStore.Enqueue(ctx, jobInboxPush, inboxPushPayload{UserID: item.UserID, ItemID: item.ID}); err != nil {

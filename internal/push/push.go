@@ -64,6 +64,22 @@ func (s *Service) Enabled() bool { return s.cfg.PublicKey != "" && s.cfg.Private
 // PublicKey is the application server key the browser subscribes with.
 func (s *Service) PublicKey() string { return s.cfg.PublicKey }
 
+// Subject is the VAPID contact, without a "mailto:" prefix.
+func (s *Service) Subject() string { return s.cfg.Subject }
+
+// ValidSubject reports whether subject can identify the sender to push
+// services: an e-mail address (with or without "mailto:") or an https URL.
+// Anything else ends up as an invalid VAPID "sub" claim, which Apple rejects.
+func ValidSubject(subject string) bool {
+	subject = strings.TrimPrefix(strings.TrimSpace(subject), "mailto:")
+	if u, err := url.Parse(subject); err == nil && u.Scheme == "https" && u.Hostname() != "" {
+		return true
+	}
+	at := strings.Index(subject, "@")
+	return at > 0 && at < len(subject)-1 &&
+		!strings.Contains(subject, "://") && !strings.ContainsAny(subject, " \t<>")
+}
+
 // GenerateKeys creates a new VAPID key pair (base64url, as browsers expect).
 func GenerateKeys() (privateKey, publicKey string, err error) {
 	return webpush.GenerateVAPIDKeys()

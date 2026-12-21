@@ -41,29 +41,32 @@ const (
 
 // InboxItem is a queued alert with what the parser proposed.
 type InboxItem struct {
-	ID            uuid.UUID         `json:"id"`
-	UserID        uuid.UUID         `json:"user_id"`
-	Status        InboxStatus       `json:"status"`
-	Channel       string            `json:"channel"`
-	Sender        string            `json:"sender"`
-	Subject       string            `json:"subject"`
-	Body          string            `json:"body"`
-	ReceivedAt    time.Time         `json:"received_at"`
-	Parser        string            `json:"parser"`
-	InstitutionID *uuid.UUID        `json:"institution_id,omitempty"`
-	AccountID     *uuid.UUID        `json:"account_id,omitempty"`
-	CategoryID    *uuid.UUID        `json:"category_id,omitempty"`
-	Description   string            `json:"description"`
-	Merchant      *string           `json:"merchant,omitempty"`
-	Amount        *money.Amount     `json:"amount,omitempty"`
-	Direction     *domain.Direction `json:"direction,omitempty"`
-	Mask          string            `json:"mask,omitempty"`
-	OccurredAt    *time.Time        `json:"occurred_at,omitempty"`
-	DuplicateOf   *uuid.UUID        `json:"duplicate_of,omitempty"`
-	TransactionID *uuid.UUID        `json:"transaction_id,omitempty"`
-	ResolvedAt    *time.Time        `json:"resolved_at,omitempty"`
-	CreatedAt     time.Time         `json:"created_at"`
-	UpdatedAt     time.Time         `json:"updated_at"`
+	ID            uuid.UUID   `json:"id"`
+	UserID        uuid.UUID   `json:"user_id"`
+	Status        InboxStatus `json:"status"`
+	Channel       string      `json:"channel"`
+	Sender        string      `json:"sender"`
+	Subject       string      `json:"subject"`
+	Body          string      `json:"body"`
+	ReceivedAt    time.Time   `json:"received_at"`
+	Parser        string      `json:"parser"`
+	InstitutionID *uuid.UUID  `json:"institution_id,omitempty"`
+	AccountID     *uuid.UUID  `json:"account_id,omitempty"`
+	CategoryID    *uuid.UUID  `json:"category_id,omitempty"`
+	// SuggestedCategoryID is the category the user picked last time for the
+	// same merchant. Only set on pending items no rule categorized.
+	SuggestedCategoryID *uuid.UUID        `json:"suggested_category_id,omitempty"`
+	Description         string            `json:"description"`
+	Merchant            *string           `json:"merchant,omitempty"`
+	Amount              *money.Amount     `json:"amount,omitempty"`
+	Direction           *domain.Direction `json:"direction,omitempty"`
+	Mask                string            `json:"mask,omitempty"`
+	OccurredAt          *time.Time        `json:"occurred_at,omitempty"`
+	DuplicateOf         *uuid.UUID        `json:"duplicate_of,omitempty"`
+	TransactionID       *uuid.UUID        `json:"transaction_id,omitempty"`
+	ResolvedAt          *time.Time        `json:"resolved_at,omitempty"`
+	CreatedAt           time.Time         `json:"created_at"`
+	UpdatedAt           time.Time         `json:"updated_at"`
 
 	InstitutionName    string  `json:"institution_name,omitempty"`
 	InstitutionColor   string  `json:"institution_color,omitempty"`
@@ -330,7 +333,49 @@ func (s *Service) ListInbox(ctx context.Context, userID uuid.UUID, status string
 	if limit <= 0 || limit > 200 {
 		limit = 100
 	}
-	return s.store.ListInbox(ctx, userID, st, limit)
+	items, err := s.store.ListInbox(ctx, userID, st, limit)
+	if err != nil || st != InboxPending {
+		return items, err
+	}
+	s.suggestCategories(ctx, userID, items)
+	return items, nil
+}
+
+// suggestCategories fills SuggestedCategoryID from the user's history: the
+// category used most often for the same merchant (or description, when the
+// alert named no merchant) in the same direction. Rules win, so items a rule
+// already categorized are left alone. A failed lookup only means no suggestion.
+func (s *Service) suggestCategories(ctx context.Context, userID uuid.UUID, items []InboxItem) {
+	type key struct {
+		name      string
+		direction domain.Direction
+	}
+	cache := map[key]*uuid.UUID{}
+	for i := range items {
+		item := &items[i]
+		if item.CategoryID != nil || item.Direction == nil {
+			continue
+		}
+		name := strings.TrimSpace(item.Description)
+		if item.Merchant != nil && strings.TrimSpace(*item.Merchant) != "" {
+			name = strings.TrimSpace(*item.Merchant)
+		} else if item.Parser == "partial" {
+			continue // the "description" is just the first line of the message
+		}
+		if name == "" {
+			continue
+		}
+		k := key{strings.ToLower(name), *item.Direction}
+		suggested, seen := cache[k]
+		if !seen {
+			var err error
+			if suggested, err = s.store.SuggestCategory(ctx, userID, name, *item.Direction); err != nil {
+				slog.WarnContext(ctx, "category_suggestion_failed", "error", err)
+			}
+			cache[k] = suggested
+		}
+		item.SuggestedCategoryID = suggested
+	}
 }
 
 func (s *Service) CountPendingInbox(ctx context.Context, userID uuid.UUID) (int, error) {

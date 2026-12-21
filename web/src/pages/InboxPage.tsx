@@ -239,7 +239,8 @@ function InboxCard({
   const [amount, setAmount] = useState(item.amount ? String(Number(item.amount)) : "");
   const [description, setDescription] = useState(item.description);
   const [accountId, setAccountId] = useState(item.account_id ?? "");
-  const [categoryId, setCategoryId] = useState(item.category_id ?? "");
+  const suggestedId = item.category_id ? "" : (item.suggested_category_id ?? "");
+  const [categoryId, setCategoryId] = useState(item.category_id ?? suggestedId);
   const initialDate = isoToDateInput(item.occurred_at ?? item.received_at);
   const [date, setDate] = useState(initialDate);
 
@@ -393,6 +394,9 @@ function InboxCard({
               );
             })}
           </select>
+          {suggestedId !== "" && categoryId === suggestedId && (
+            <span className="mt-1.5 block text-xs text-amber-300">{t("inbox.suggestedCategory")}</span>
+          )}
         </label>
       </div>
 

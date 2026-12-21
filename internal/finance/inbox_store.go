@@ -78,6 +78,28 @@ func (s *Store) ListInbox(ctx context.Context, userID uuid.UUID, status InboxSta
 	return items, rows.Err()
 }
 
+// SuggestCategory returns the category used most often (ties: most recently)
+// for transactions of the same merchant, or description when a transaction has
+// no merchant, in the same direction. nil when there is no history.
+func (s *Store) SuggestCategory(ctx context.Context, userID uuid.UUID, name string, direction domain.Direction) (*uuid.UUID, error) {
+	var id uuid.UUID
+	err := s.pool.QueryRow(ctx, `
+		SELECT category_id
+		FROM transactions
+		WHERE user_id = $1 AND direction = $2 AND category_id IS NOT NULL
+		  AND lower(btrim(COALESCE(NULLIF(btrim(merchant), ''), description))) = lower(btrim($3))
+		GROUP BY category_id
+		ORDER BY count(*) DESC, max(occurred_at) DESC
+		LIMIT 1`, userID, direction, name).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("suggest category: %w", err)
+	}
+	return &id, nil
+}
+
 func (s *Store) CountPendingInbox(ctx context.Context, userID uuid.UUID) (int, error) {
 	var n int
 	err := s.pool.QueryRow(ctx,

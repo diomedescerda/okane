@@ -205,6 +205,8 @@ export interface InboxItem {
   institution_id?: string;
   account_id?: string;
   category_id?: string;
+  /** Category used most for this merchant before; set when no rule matched. */
+  suggested_category_id?: string;
   description: string;
   merchant?: string;
   amount?: string;

@@ -295,6 +295,20 @@ input[type="radio"] {
     background-position: right 0.75rem center;
     background-size: 14px 8px;
   }
+  /* iOS Safari sizes date inputs to their content and ignores width: 100%,
+     so the field spilled out of its card. Drop the native look and pin the
+     width. */
+  input[type="date"].input {
+    appearance: none;
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+  input[type="date"].input::-webkit-date-and-time-value {
+    text-align: left;
+    min-width: 0;
+  }
   .label {
     @apply mb-1.5 block text-xs uppercase tracking-wider text-slate-400;
   }

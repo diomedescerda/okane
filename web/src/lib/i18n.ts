@@ -45,6 +45,7 @@ export function resolveInitialLanguage(options?: {
 }
 
 const en = {
+  "layout.preferences": "Preferences",
   "privacy.hideAmounts": "Hide amounts",
   "privacy.showAmounts": "Show amounts",
   "app.loadingAccounts": "Loading your accounts…",
@@ -415,6 +416,7 @@ const en = {
 export type TranslationKey = keyof typeof en;
 
 const es: Record<TranslationKey, string> = {
+  "layout.preferences": "Preferencias",
   "privacy.hideAmounts": "Ocultar montos",
   "privacy.showAmounts": "Mostrar montos",
   "app.loadingAccounts": "Cargando tus cuentas…",
@@ -786,6 +788,7 @@ const es: Record<TranslationKey, string> = {
 };
 
 const ja: Record<TranslationKey, string> = {
+  "layout.preferences": "設定",
   "privacy.hideAmounts": "\u91d1\u984d\u3092\u96a0\u3059",
   "privacy.showAmounts": "\u91d1\u984d\u3092\u8868\u793a",
   "app.loadingAccounts": "口座情報を読み込み中…",

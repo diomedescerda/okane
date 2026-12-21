@@ -9,6 +9,7 @@ import { useI18n } from "../i18n/I18nContext";
 import type { TranslationKey } from "../lib/i18n";
 import { Brand } from "./Brand";
 import { ConnectionStatus } from "./ConnectionStatus";
+import { HeaderMenu } from "./HeaderMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NavIcon } from "./NavIcon";
 import { Seal } from "./Seal";
@@ -129,15 +130,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="app-header sticky top-0 z-20 flex min-h-18 flex-wrap items-center justify-between gap-2 px-3.5 pb-3 min-[480px]:flex-nowrap sm:gap-3 sm:px-6 lg:px-8">
+        <header className="app-header sticky top-0 z-20 flex items-center justify-between gap-2 px-3.5 sm:px-6 lg:px-8">
           <Link
             to="/"
             aria-label={t("layout.okaneOverview")}
-            className="shrink-0 lg:hidden"
+            className="header-brand shrink-0 lg:hidden"
           >
             <Brand />
           </Link>
-          <div className="hidden min-w-0 text-sm text-slate-400 sm:block">
+          <div className="hidden min-w-0 text-sm text-slate-400 lg:block">
             <span className="block text-[10px] uppercase tracking-[0.18em] text-slate-500">
               {t("layout.clearerView")}
             </span>
@@ -147,11 +148,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 : t("layout.welcomeBack")}
             </span>
           </div>
-          <div className="ml-auto flex w-full shrink-0 items-center justify-between gap-1.5 min-[480px]:w-auto min-[480px]:justify-start sm:gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 lg:gap-2">
             <NavLink
               to="/inbox"
               className={({ isActive }) =>
-                `btn-ghost relative shrink-0 px-2.5 lg:hidden ${isActive ? "border-rose-500 text-rose-200" : ""}`
+                `btn-ghost header-icon relative shrink-0 lg:hidden ${isActive ? "text-rose-200" : ""}`
               }
               aria-label={
                 pending > 0 ? t("inbox.badgeLabel", { count: pending }) : t("nav.inbox")
@@ -170,14 +171,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
               aria-pressed={amountsHidden}
               aria-label={t(amountsHidden ? "privacy.showAmounts" : "privacy.hideAmounts")}
               title={t(amountsHidden ? "privacy.showAmounts" : "privacy.hideAmounts")}
-              className={`btn-ghost privacy-toggle shrink-0 px-2 ${amountsHidden ? "text-amber-300" : ""}`}
+              className={`btn-ghost header-icon privacy-toggle shrink-0 ${amountsHidden ? "text-amber-300" : ""}`}
             >
               <NavIcon key={String(amountsHidden)} name={amountsHidden ? "eyeOff" : "eye"} />
             </button>
-            <LanguageSwitcher />
+            <div className="hidden lg:block"><LanguageSwitcher /></div>
+            <HeaderMenu onLogout={onLogout} />
             <button
               onClick={onLogout}
-              className="btn-ghost shrink-0 gap-2 px-2.5 sm:px-3"
+              className="btn-ghost hidden shrink-0 gap-2 px-3 lg:inline-flex"
               aria-label={t("layout.signOut")}
             >
               <NavIcon name="logout" />

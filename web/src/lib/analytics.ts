@@ -2,6 +2,8 @@ import type { Account, CategoryTotal, MonthTotal, Transaction } from "../api/fin
 
 export interface CategoryParetoItem {
   key: string;
+  /** Undefined for spending without a category. */
+  categoryId?: string;
   slug?: string;
   name: string;
   icon: string;
@@ -67,6 +69,7 @@ export function computeCategoryPareto(categories: CategoryTotal[]): CategoryPare
 
     return {
       key: c.category_id ?? c.slug ?? `cat-${idx}`,
+      categoryId: c.category_id,
       slug: c.slug,
       name: c.name,
       icon: c.icon || "🏷️",
@@ -199,6 +202,11 @@ export function computeMonthlyBurnPace(
   };
 }
 
+/** 0 = Monday .. 6 = Sunday, in local time (JS getDay() is 0 = Sunday). */
+export function weekdayIndexOf(date: Date): number {
+  return (date.getDay() + 6) % 7;
+}
+
 export interface WeekdayBucket {
   /** 0 = Monday .. 6 = Sunday */
   weekdayIndex: number;
@@ -228,8 +236,7 @@ export function computeWeekdayRhythm(transactions: Transaction[]): WeekdayRhythm
     if (tx.direction !== "out") continue;
     const d = new Date(tx.occurred_at);
     if (Number.isNaN(d.getTime())) continue;
-    // JS getDay(): 0 = Sun, 1 = Mon .. 6 = Sat -> convert to 0 = Mon .. 6 = Sun
-    const monIdx = (d.getDay() + 6) % 7;
+    const monIdx = weekdayIndexOf(d);
     const amt = Math.abs(Number(tx.amount) || 0);
     if (amt > 0) {
       totals[monIdx] += amt;
@@ -269,6 +276,8 @@ export function computeWeekdayRhythm(transactions: Transaction[]): WeekdayRhythm
 }
 
 export interface TopMerchantItem {
+  /** Grouping key: see merchantKey. */
+  key: string;
   name: string;
   total: number;
   count: number;
@@ -288,6 +297,7 @@ export function computeTopMerchants(
   const map = new Map<
     string,
     {
+      key: string;
       displayName: string;
       total: number;
       count: number;
@@ -313,6 +323,7 @@ export function computeTopMerchants(
       existing.count += 1;
     } else {
       map.set(key, {
+        key,
         displayName: rawName,
         total: amt,
         count: 1,
@@ -329,6 +340,7 @@ export function computeTopMerchants(
     .sort((a, b) => b.total - a.total)
     .slice(0, limit)
     .map((item) => ({
+      key: item.key,
       name: item.displayName,
       total: item.total,
       count: item.count,
@@ -415,4 +427,51 @@ export function computeSavingsRate(month?: MonthTotal | { income: string | numbe
     ratePct: rate,
     isOverspent: exp > inc,
   };
+}
+
+// Drill-down filters. Each one selects exactly the outgoing transactions a
+// chart bucket was computed from, so a detail list always adds up to the
+// number on the chart it was opened from.
+
+/** The key computeTopMerchants groups an outgoing transaction under. */
+export function merchantKey(tx: Transaction): string {
+  return (tx.merchant || tx.description || "").trim().toLowerCase();
+}
+
+function outgoing(transactions: Transaction[]): Transaction[] {
+  return transactions.filter((tx) => tx.direction === "out" && Math.abs(Number(tx.amount) || 0) > 0);
+}
+
+export function filterByMerchant(transactions: Transaction[], key: string): Transaction[] {
+  return outgoing(transactions).filter((tx) => merchantKey(tx) === key);
+}
+
+/** weekdayIndex: 0 = Monday .. 6 = Sunday. */
+export function filterByWeekday(transactions: Transaction[], weekdayIndex: number): Transaction[] {
+  return outgoing(transactions).filter((tx) => {
+    const d = new Date(tx.occurred_at);
+    return !Number.isNaN(d.getTime()) && weekdayIndexOf(d) === weekdayIndex;
+  });
+}
+
+/** month: "YYYY-MM"; day: 1-based day of that month. */
+export function filterByDay(transactions: Transaction[], month: string, day: number): Transaction[] {
+  const [y, m] = month.split("-").map(Number);
+  return outgoing(transactions).filter((tx) => {
+    const d = new Date(tx.occurred_at);
+    return (
+      !Number.isNaN(d.getTime()) &&
+      d.getFullYear() === y &&
+      d.getMonth() === m - 1 &&
+      d.getDate() === day
+    );
+  });
+}
+
+/** Net effect of a list: money in positive, money out negative. */
+export function netOf(transactions: Transaction[]): number {
+  return transactions.reduce((sum, tx) => {
+    const amount = Math.abs(Number(tx.amount) || 0);
+    return sum + (tx.direction === "in" ? amount : -amount);
+  }, 0);
 }

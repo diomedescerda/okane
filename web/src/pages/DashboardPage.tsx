@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { financeApi, monthRange, type MonthTotal } from "../api/finance";
 import { AppLayout } from "../components/AppLayout";
+import { ChartDetailModal, type ChartDetailSpec } from "../components/ChartDetailModal";
 import { TotalCard } from "../components/PixelCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
@@ -31,6 +32,11 @@ export function DashboardPage() {
   const { language, t, tCategory, tAccountType, tError } = useI18n();
   const defaultMonth = useMemo(() => currentMonthValue(), []);
   const [selectedMonth, setSelectedMonth] = useState<string>(defaultMonth);
+  // What the user tapped on a chart, shown as a list of the transactions behind it.
+  const [detail, setDetail] = useState<ChartDetailSpec | null>(null);
+  // The day inspected on the burn-pace chart; remembered per month.
+  const [daySelection, setDaySelection] = useState<{ month: string; day: number } | null>(null);
+  const selectedDay = daySelection?.month === selectedMonth ? daySelection.day : null;
 
   const range = useMemo(
     () => (selectedMonth ? monthRange(selectedMonth) : { from: undefined, to: undefined }),
@@ -245,7 +251,10 @@ export function DashboardPage() {
           <div className="surface-card flex flex-col justify-between rounded-2xl p-5 lg:col-span-3">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-medium text-slate-100">{t("dashboard.spendingByCategory")}</h2>
+                <div>
+                  <h2 className="font-medium text-slate-100">{t("dashboard.spendingByCategory")}</h2>
+                  <p className="text-[11px] text-slate-500">{t("dashboard.tapForDetails")}</p>
+                </div>
                 {pareto.vitalFewCount > 0 && pareto.items.length > 1 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
                     <span className="size-1.5 rounded-full bg-emerald-300" />
@@ -286,7 +295,13 @@ export function DashboardPage() {
                     {pareto.items.slice(0, 7).map((cat) => {
                       const displayCategoryName = tCategory(cat.slug, cat.name);
                       return (
-                        <li key={cat.key} className="space-y-1.5">
+                        <li key={cat.key}>
+                          <button
+                            type="button"
+                            onClick={() => setDetail({ kind: "category", item: cat })}
+                            className="-mx-2 block min-h-11 w-[calc(100%+1rem)] space-y-1.5 rounded-lg px-2 py-1.5 text-left transition hover:bg-slate-800/40"
+                            aria-label={`${displayCategoryName}: ${t("dashboard.tapForDetails")}`}
+                          >
                           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
                             <span className="flex min-w-0 items-center gap-2 text-slate-100">
                               <span className="shrink-0 text-base leading-none">{cat.icon}</span>
@@ -325,6 +340,7 @@ export function DashboardPage() {
                               })}
                             </span>
                           </div>
+                          </button>
                         </li>
                       );
                     })}
@@ -388,6 +404,14 @@ export function DashboardPage() {
                       </span>
                     </div>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setDetail({ kind: "month" })}
+                    className="mt-1 min-h-11 w-full px-1 text-right text-xs text-emerald-300 hover:text-emerald-200"
+                  >
+                    {t("dashboard.viewTransactions")} ›
+                  </button>
 
                   {/* Structured Plot Area with Grid Reference Lines */}
                   <div className="relative mt-4 pt-2">
@@ -565,7 +589,14 @@ export function DashboardPage() {
                 </div>
 
                 {/* Cumulative Burn Trajectory SVG */}
-                <BurnPaceChart pace={burnPace} currency={currency} language={language} />
+                <BurnPaceChart
+                  pace={burnPace}
+                  currency={currency}
+                  language={language}
+                  selectedDay={selectedDay}
+                  onSelectDay={(day) => setDaySelection(day === null ? null : { month: selectedMonth, day })}
+                  onOpenDay={(day) => setDetail({ kind: "day", day })}
+                />
               </div>
 
               {/* Legend */}
@@ -628,10 +659,14 @@ export function DashboardPage() {
                         const label = weekdayLabels[b.weekdayIndex];
 
                         return (
-                          <div
+                          <button
+                            type="button"
                             key={b.weekdayIndex}
-                            className="flex h-full min-w-0 flex-col items-center justify-end"
+                            disabled={b.total <= 0}
+                            onClick={() => setDetail({ kind: "weekday", index: b.weekdayIndex })}
+                            className="flex h-full min-w-0 flex-col items-center justify-end rounded-md transition enabled:hover:bg-slate-800/50"
                             title={`${label}: ${formatMoney(b.total, currency)} (${b.sharePct}%)`}
+                            aria-label={`${label}: ${formatMoney(b.total, currency)}`}
                           >
                             <span className="mb-1 font-mono text-[10px] tabular-nums text-slate-400">
                               {b.sharePct > 0 ? `${b.sharePct}%` : ""}
@@ -663,7 +698,7 @@ export function DashboardPage() {
                             >
                               {label}
                             </span>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -715,7 +750,7 @@ export function DashboardPage() {
               <div>
                 <h3 className="font-medium text-slate-100">{t("dashboard.topMerchantsTitle")}</h3>
                 <p className="mt-0.5 text-xs text-slate-400">
-                  {t("dashboard.topMerchantsSubtitle")}
+                  {t("dashboard.topMerchantsSubtitle")} · {t("dashboard.tapForDetails")}
                 </p>
 
                 {topMerchants.length === 0 ? (
@@ -725,10 +760,15 @@ export function DashboardPage() {
                 ) : (
                   <ul className="mt-4 space-y-2.5">
                     {topMerchants.map((merchant) => (
-                      <li
-                        key={merchant.name}
-                        className="rounded-xl border border-slate-800/80 bg-slate-950/55 p-3"
-                      >
+                      <li key={merchant.key}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDetail({ kind: "merchant", key: merchant.key, name: merchant.name })
+                          }
+                          className="block min-h-11 w-full rounded-xl border border-slate-800/80 bg-slate-950/55 p-3 text-left transition hover:border-slate-600"
+                          aria-label={`${merchant.name}: ${t("dashboard.tapForDetails")}`}
+                        >
                         <div className="flex items-center justify-between gap-2 text-sm">
                           <div className="flex min-w-0 items-center gap-2">
                             <span className="shrink-0 text-base">
@@ -759,6 +799,7 @@ export function DashboardPage() {
                             {merchant.sharePct}%
                           </span>
                         </div>
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -931,6 +972,16 @@ export function DashboardPage() {
           )}
         </section>
       </div>
+      {detail && (
+        <ChartDetailModal
+          spec={detail}
+          month={selectedMonth}
+          currency={currency}
+          monthTransactions={monthTransactionsQuery.data?.transactions}
+          monthTotal={monthTransactionsQuery.data?.total}
+          onClose={() => setDetail(null)}
+        />
+      )}
     </AppLayout>
   );
 }
@@ -987,11 +1038,19 @@ function BurnPaceChart({
   pace,
   currency,
   language,
+  selectedDay,
+  onSelectDay,
+  onOpenDay,
 }: {
   pace: ReturnType<typeof computeMonthlyBurnPace>;
   currency: string;
   language: "en" | "es" | "ja";
+  /** The inspected day (1-based), or null when none is. */
+  selectedDay: number | null;
+  onSelectDay: (day: number | null) => void;
+  onOpenDay: (day: number) => void;
 }) {
+  const { t } = useI18n();
   const width = 560;
   const height = 148;
   const padLeft = 8;
@@ -1043,13 +1102,36 @@ function BurnPaceChart({
   const incomeY = pace.income > 0 ? yForValue(pace.income) : null;
   const lastActual = actualPoints[actualPoints.length - 1];
 
+  // Only days that have happened can be inspected.
+  const dayWidth = plotW / Math.max(1, pace.daysInMonth);
+  const selectedPoint = actualPoints.find((p) => p.day === selectedDay) ?? null;
+
+  function stepDay(delta: number) {
+    if (actualPoints.length === 0) return;
+    const current = selectedPoint ? actualPoints.indexOf(selectedPoint) : actualPoints.length;
+    const next = Math.min(actualPoints.length - 1, Math.max(0, current + delta));
+    onSelectDay(actualPoints[next].day);
+  }
+
   return (
     <div className="mt-4 rounded-xl border border-slate-800/80 bg-slate-950/55 p-3">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-36 w-full overflow-visible"
-        role="img"
+        className="h-36 w-full touch-manipulation overflow-visible"
+        role="group"
+        tabIndex={0}
         aria-label="Monthly spending trajectory"
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            stepDay(-1);
+          } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            stepDay(1);
+          } else if (event.key === "Escape") {
+            onSelectDay(null);
+          }
+        }}
       >
         <defs>
           <linearGradient id="burnAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1137,6 +1219,41 @@ function BurnPaceChart({
           </g>
         )}
 
+        {selectedPoint && (
+          <g aria-hidden="true">
+            <line
+              x1={xForDay(selectedPoint.day)}
+              y1={padTop}
+              x2={xForDay(selectedPoint.day)}
+              y2={padTop + plotH}
+              stroke="#ebe7dc"
+              strokeWidth="1"
+              strokeDasharray="2 3"
+              opacity="0.7"
+            />
+            <circle
+              cx={xForDay(selectedPoint.day)}
+              cy={yForValue(selectedPoint.cumulativeSpend ?? 0)}
+              r="4.5"
+              className="fill-amber-300"
+            />
+          </g>
+        )}
+
+        {/* One tap target per elapsed day, the full height of the chart. */}
+        {actualPoints.map((p) => (
+          <rect
+            key={`hit-${p.day}`}
+            x={xForDay(p.day) - dayWidth / 2}
+            y={0}
+            width={dayWidth}
+            height={height}
+            fill="transparent"
+            className="cursor-pointer"
+            onClick={() => onSelectDay(p.day === selectedDay ? null : p.day)}
+          />
+        ))}
+
         <text
           x={xForDay(1)}
           y={height - 4}
@@ -1162,6 +1279,31 @@ function BurnPaceChart({
           {pace.daysInMonth}
         </text>
       </svg>
+
+      <div className="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+        {selectedPoint ? (
+          <>
+            <span className="font-mono tabular-nums text-slate-200" aria-live="polite">
+              {t("dashboard.dayReadout", {
+                day: selectedPoint.day,
+                spent: formatCompactMoney(selectedPoint.dailySpend, currency, language),
+                total: formatCompactMoney(selectedPoint.cumulativeSpend ?? 0, currency, language),
+              })}
+            </span>
+            {selectedPoint.dailySpend > 0 && (
+              <button
+                type="button"
+                onClick={() => onOpenDay(selectedPoint.day)}
+                className="min-h-11 shrink-0 px-1 text-emerald-300 hover:text-emerald-200"
+              >
+                {t("dashboard.viewTransactions")} ›
+              </button>
+            )}
+          </>
+        ) : (
+          <span className="text-slate-500">{t("dashboard.inspectDayHint")}</span>
+        )}
+      </div>
     </div>
   );
 }

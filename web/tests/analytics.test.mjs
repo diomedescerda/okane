@@ -9,6 +9,10 @@ import {
   computeSavingsRate,
   computeTopMerchants,
   computeWeekdayRhythm,
+  filterByDay,
+  filterByMerchant,
+  filterByWeekday,
+  netOf,
 } from "../src/lib/analytics.ts";
 import {
   formatCompactMoney,
@@ -305,4 +309,71 @@ test("computeSavingsRate computes savings rate and overspent state", () => {
     ratePct: -20,
     isOverspent: true,
   });
+});
+
+// The drill-down lists must add up to the chart they were opened from.
+function spend(id, merchant, amount, when, direction = "out") {
+  return {
+    id,
+    account_id: "a",
+    merchant,
+    description: merchant,
+    amount: String(amount),
+    direction,
+    currency: "COP",
+    status: "posted",
+    occurred_at: when.toISOString(),
+    tags: [],
+    account_name: "Cuenta",
+    created_at: "",
+    updated_at: "",
+  };
+}
+
+// Total spent in a list of outgoing transactions (netOf is signed, and -0 !== 0).
+const spentOf = (rows) => Math.abs(netOf(rows));
+
+const october = [
+  spend("1", "Novaventa", 3000, new Date(2026, 9, 5, 10, 0)), // Monday
+  spend("2", "NOVAVENTA", 2000, new Date(2026, 9, 12, 22, 30)), // Monday
+  spend("3", "Rappi", 40000, new Date(2026, 9, 10, 20, 0)), // Saturday
+  spend("4", "Nomina", 900000, new Date(2026, 9, 5, 9, 0), "in"), // income is never a spend
+];
+
+test("filterByMerchant matches the key computeTopMerchants groups by", () => {
+  const top = computeTopMerchants(october, 5);
+  for (const merchant of top) {
+    const rows = filterByMerchant(october, merchant.key);
+    assert.equal(rows.length, merchant.count, merchant.name);
+    assert.equal(spentOf(rows), merchant.total, merchant.name);
+  }
+  assert.deepEqual(filterByMerchant(october, "novaventa").map((t) => t.id), ["1", "2"]);
+});
+
+test("filterByWeekday adds up to each computeWeekdayRhythm bucket", () => {
+  const rhythm = computeWeekdayRhythm(october);
+  for (const bucket of rhythm.buckets) {
+    const rows = filterByWeekday(october, bucket.weekdayIndex);
+    assert.equal(rows.length, bucket.count, `weekday ${bucket.weekdayIndex}`);
+    assert.equal(spentOf(rows), bucket.total, `weekday ${bucket.weekdayIndex}`);
+  }
+});
+
+test("filterByDay adds up to each burn-pace day and ignores other months", () => {
+  const withNovember = [...october, spend("5", "Otro", 999, new Date(2026, 10, 5, 12, 0))];
+  const pace = computeMonthlyBurnPace("2026-10", withNovember, 0, new Date(2026, 10, 1));
+  for (const point of pace.points) {
+    const rows = filterByDay(withNovember, "2026-10", point.day);
+    assert.equal(spentOf(rows), point.dailySpend, `day ${point.day}`);
+  }
+  assert.deepEqual(filterByDay(withNovember, "2026-10", 5).map((t) => t.id), ["1"]);
+});
+
+test("computeCategoryPareto keeps the category id so a row can be fetched", () => {
+  const pareto = computeCategoryPareto([
+    { category_id: "c1", slug: "coffee", name: "Coffee", direction: "out", total: "-5000", count: 2 },
+    { name: "Uncategorized", direction: "out", total: "-1000", count: 1 },
+  ]);
+  assert.equal(pareto.items[0].categoryId, "c1");
+  assert.equal(pareto.items[1].categoryId, undefined);
 });

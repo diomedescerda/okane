@@ -93,11 +93,16 @@ var alertVerbs = []struct {
 	{"deposito", domain.DirectionIn, "abono"},
 	{"reembolso", domain.DirectionIn, "reembolso"},
 	{"devolucion", domain.DirectionIn, "reembolso"},
+	{"anulacion", domain.DirectionIn, "reembolso"},
+	{"reversad", domain.DirectionIn, "reembolso"}, // "Reversada(o)": a prefix on purpose
+	{"reverso", domain.DirectionIn, "reembolso"},
 	{"compraste", domain.DirectionOut, "compra"},
 	{"compra", domain.DirectionOut, "compra"},
 	{"pagaste", domain.DirectionOut, "pago"},
 	{"pago", domain.DirectionOut, "pago"},
 	{"retiraste", domain.DirectionOut, "retiro"},
+	{"sacaste", domain.DirectionOut, "retiro"},
+	{"sacar", domain.DirectionOut, "retiro"}, // "acabas de Sacar $100,000"
 	{"retiro", domain.DirectionOut, "retiro"},
 	{"transferiste", domain.DirectionOut, "transferencia_enviada"},
 	{"enviaste", domain.DirectionOut, "transferencia_enviada"},
@@ -189,7 +194,7 @@ func ParseAlert(msg AlertMessage, loc *time.Location) (ParsedAlert, bool) {
 	}
 
 	parsed := ParsedAlert{
-		InstitutionSlug: detectInstitution(foldAlert(msg.Sender) + "\n" + text),
+		InstitutionSlug: institutionFor(msg.Sender, text),
 		Kind:            kind,
 		Amount:          amount,
 		Direction:       direction,
@@ -208,6 +213,22 @@ func ParseAlert(msg AlertMessage, loc *time.Location) (ParsedAlert, bool) {
 // matching is stable across e-mail HTML, SMS and notification text.
 func foldAlert(s string) string {
 	return strings.TrimSpace(spaceRe.ReplaceAllString(foldAccents(strings.ToLower(s)), " "))
+}
+
+// smsShortCodes maps the sender of an SMS (a short code, not a name) to its
+// institution. Many alerts, such as "Recibiste $24,000.", never name the
+// wallet, so the sender is the only clue.
+var smsShortCodes = map[string]string{
+	"85888": "daviplata",
+}
+
+// institutionFor finds the institution of an alert from its sender and its
+// (already folded) text.
+func institutionFor(sender, text string) string {
+	if slug, ok := smsShortCodes[strings.TrimSpace(sender)]; ok {
+		return slug
+	}
+	return detectInstitution(foldAlert(sender) + "\n" + text)
 }
 
 func detectInstitution(text string) string {

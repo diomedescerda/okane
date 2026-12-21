@@ -279,6 +279,36 @@ func TestParseAlertBBVAReceipt(t *testing.T) {
 	}
 }
 
+// Real DaviPlata SMS, all sent from the short code 85888. Most never name the
+// wallet, so the institution has to come from the sender.
+func TestParseAlertDaviPlataSMS(t *testing.T) {
+	cases := []struct {
+		name, body, amount, kind string
+		direction                domain.Direction
+	}{
+		{"card purchase", "DaviPlata: Pagaste $5,000 con tu Tarjeta Debito Digital. Recuerda tener saldo en tu DaviPlata para seguir comprando cuando quieras.", "5000", "pago", domain.DirectionOut},
+		{"card purchase 14k", "DaviPlata: Pagaste $14,000 con tu Tarjeta Debito Digital. Recuerda tener saldo en tu DaviPlata para seguir comprando cuando quieras.", "14000", "pago", domain.DirectionOut},
+		{"card purchase 2k", "DaviPlata: Pagaste $2,000 con tu Tarjeta Debito Digital. Recuerda tener saldo en tu DaviPlata para seguir comprando cuando quieras.", "2000", "pago", domain.DirectionOut},
+		{"card purchase 990", "DaviPlata: Pagaste $12,990 con tu Tarjeta Debito Digital. Recuerda tener saldo en tu DaviPlata para seguir comprando cuando quieras.", "12990", "pago", domain.DirectionOut},
+		{"received 70k", "Recibiste $70,000. Para saber mas, consulta tus movimientos.", "70000", "transferencia_recibida", domain.DirectionIn},
+		{"reversal", "DaviPlata: Anulacion, Reversada(o) por $2,000, con tu Tarjeta Digital.", "2000", "reembolso", domain.DirectionIn},
+		{"cash out", "DaviPlata: acabas de Sacar $100,000 de tu DaviPlata. Para saber mas, consulta tus movimientos en la app.", "100000", "retiro", domain.DirectionOut},
+		{"received", "Recibiste $24,000. Para saber mas, consulta tus movimientos.", "24000", "transferencia_recibida", domain.DirectionIn},
+		{"received decimals", "Recibiste $18,250. Para saber mas, consulta tus movimientos.", "18250", "transferencia_recibida", domain.DirectionIn},
+	}
+	for _, c := range cases {
+		p, ok := ParseAlert(AlertMessage{Channel: "sms", Sender: "85888", Body: c.body}, time.UTC)
+		if !ok {
+			t.Errorf("%s: not parsed", c.name)
+			continue
+		}
+		if p.Amount.String() != c.amount || p.Direction != c.direction || p.Kind != c.kind || p.InstitutionSlug != "daviplata" {
+			t.Errorf("%s: got %s %s %s inst=%q, want %s %s %s inst=daviplata", c.name,
+				p.Direction, p.Amount.String(), p.Kind, p.InstitutionSlug, c.direction, c.amount, c.kind)
+		}
+	}
+}
+
 func TestFindAlertAmountDoesNotStartInsideANumber(t *testing.T) {
 	for _, text := range []string{
 		"codigo a1.250.000 pesos",      // glued to a word: a reference, not money

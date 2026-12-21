@@ -171,7 +171,7 @@ func (s *Service) Ingest(ctx context.Context, userID uuid.UUID, in IngestInput) 
 
 	slug := parsed.InstitutionSlug
 	if !ok {
-		slug = detectInstitution(foldAlert(sender + "\n" + subject + "\n" + body))
+		slug = institutionFor(sender, foldAlert(subject+"\n"+body))
 	}
 	institutionID, err := s.store.systemInstitutionID(ctx, slug)
 	if err != nil {

@@ -118,6 +118,10 @@ test("translateApiError localizes known backend error messages", () => {
     "Correo electrónico o contraseña incorrectos",
   );
   assert.equal(
+    translateApiError("es", new Error("too many attempts, try again later")),
+    "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+  );
+  assert.equal(
     translateApiError("ja", new Error("an account with this email already exists")),
     "このメールアドレスのアカウントは既に存在します",
   );

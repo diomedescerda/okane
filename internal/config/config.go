@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -37,6 +38,11 @@ type Config struct {
 	AIBaseURL string
 	AIAPIKey  string
 	AIModel   string
+
+	// ProxyHops is how many reverse proxies sit in front of the API and append
+	// to X-Forwarded-For (Caddy, Render's router). It decides which address
+	// the rate limiter sees as the client. 0 ignores forwarding headers.
+	ProxyHops int
 
 	// Web Push (VAPID). Generate a pair with `okane vapid`. Subject is a
 	// mailto: or https: contact for push services; Apple requires a real one.
@@ -87,6 +93,13 @@ func Load() (*Config, error) {
 		VAPIDPrivateKey: env("OKANE_VAPID_PRIVATE_KEY", ""),
 		VAPIDSubject:    env("OKANE_VAPID_SUBJECT", ""),
 	}
+	// Production sits behind one proxy (Caddy, or Render's router); development
+	// is reached directly.
+	defaultHops := 0
+	if !cfg.IsDev() {
+		defaultHops = 1
+	}
+	cfg.ProxyHops = envInt("OKANE_PROXY_HOPS", defaultHops)
 	if cfg.VAPIDSubject == "" && strings.HasPrefix(cfg.AppURL, "https://") {
 		cfg.VAPIDSubject = cfg.AppURL
 	}
@@ -131,6 +144,18 @@ func envBool(key string, fallback bool) bool {
 	default:
 		return fallback
 	}
+}
+
+func envInt(key string, fallback int) int {
+	v, ok := os.LookupEnv(key)
+	if !ok || v == "" {
+		return fallback
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(v))
+	if err != nil || n < 0 {
+		return fallback
+	}
+	return n
 }
 
 func envDuration(key string, fallback time.Duration) time.Duration {

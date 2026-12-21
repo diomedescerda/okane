@@ -44,6 +44,10 @@ Verified vendor terms (Oct 2026):
    | `OKANE_VAPID_PUBLIC_KEY` / `OKANE_VAPID_PRIVATE_KEY` | from `go run ./cmd/okane vapid` (once; keep them); enables push notifications |
    | `OKANE_VAPID_SUBJECT` | `mailto:<your e-mail>` (Apple rejects pushes without a real contact) |
 
+   `OKANE_PROXY_HOPS` defaults to `1` in prod (it assumes one proxy in front);
+   it sets which `X-Forwarded-For` entry the login rate limit sees as the
+   client. If everyone gets rate limited together, raise or lower it.
+
    `OKANE_SESSION_COOKIE_SECURE` defaults to `true` in prod — don't set it.
 
 4. First deploy builds the web front end inside `deploy/Dockerfile.app`, embeds

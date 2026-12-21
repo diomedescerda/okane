@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"log/slog"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -93,6 +94,49 @@ func RequireSameOrigin(cfg *config.Config) func(http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// TrustedProxies sets r.RemoteAddr to the real client address when okane runs
+// behind hops reverse proxies (Caddy, Render's router): the hops-th entry
+// from the right of X-Forwarded-For, which is the one the nearest trusted
+// proxy appended and so cannot be forged by the client. chi's RealIP trusts
+// the leftmost entry, which any client can set, so it would let a rate limit
+// be bypassed by rotating the header. With hops <= 0 headers are ignored and
+// the connection's own address is used.
+func TrustedProxies(hops int) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		if hops <= 0 {
+			return next
+		}
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if ip := forwardedClient(r.Header.Values("X-Forwarded-For"), hops); ip != "" {
+				r.RemoteAddr = ip
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+// forwardedClient returns the hops-th address from the right, or "" when the
+// header is missing, too short or not an IP (the caller then keeps the
+// connection address).
+func forwardedClient(values []string, hops int) string {
+	var chain []string
+	for _, v := range values {
+		for _, part := range strings.Split(v, ",") {
+			if part = strings.TrimSpace(part); part != "" {
+				chain = append(chain, part)
+			}
+		}
+	}
+	if hops <= 0 || len(chain) < hops {
+		return ""
+	}
+	ip := chain[len(chain)-hops]
+	if net.ParseIP(ip) == nil {
+		return ""
+	}
+	return ip
 }
 
 // Logger logs one line per request.

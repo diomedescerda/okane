@@ -130,6 +130,7 @@ Highlights:
 | `OKANE_SESSION_TTL`           | `720h`                                              | Session lifetime                   |
 | `OKANE_SESSION_COOKIE_SECURE` | `false`                                             | Set `true` behind HTTPS            |
 | `OKANE_TIMEZONE`              | `America/Bogota`                                    | IANA timezone for month boundaries |
+| `OKANE_PROXY_HOPS`            | `0` in dev, `1` in prod                             | Reverse proxies in front of the API (Caddy, Render). Picks the `X-Forwarded-For` entry the rate limiter treats as the client |
 | `OKANE_BELVO_ENV`             | `sandbox`                                           | `sandbox` or `production`          |
 | `OKANE_VAPID_PUBLIC_KEY` / `OKANE_VAPID_PRIVATE_KEY` | — | Web Push keys from `okane vapid`; enable notifications |
 | `OKANE_VAPID_SUBJECT`         | `OKANE_APP_URL` when https                          | `mailto:` contact for push services |
@@ -142,6 +143,24 @@ imports enqueue a background job (Postgres-backed queue, `internal/jobs`) that
 batches uncategorized transactions and asks the model to assign categories.
 Rules run first at import time; AI fills only what rules missed. Without the
 key the app stays rules-only.
+
+## Rate limiting
+
+Sign-in and sign-up are throttled in memory (per process, reset on restart):
+
+| Endpoint         | Limit                                                        |
+| ---------------- | ------------------------------------------------------------ |
+| `auth/login`     | 20 attempts / 15 min per client address, and 10 / 15 min per account e-mail (a correct password clears the account counter) |
+| `auth/register`  | 10 attempts / hour per client address                        |
+
+Over the limit the API answers `429` with `Retry-After` and the error code
+`rate_limited`. IPv6 clients are grouped by /64. The client address comes from
+`X-Forwarded-For` counted from the right by `OKANE_PROXY_HOPS`, never from the
+leftmost entry, which a client can forge. If every visitor seems to share one
+address (everyone gets limited together), the proxy count is wrong: set
+`OKANE_PROXY_HOPS` to the number of proxies in front of the API. A determined
+attacker can still lock one account's sign-in for 15 minutes by guessing its
+e-mail; that is the price of the per-account limit.
 
 ## Web branding and PWA
 

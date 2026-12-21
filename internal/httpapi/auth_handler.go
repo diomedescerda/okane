@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"errors"
+	"net"
 	"net/http"
 
 	"github.com/kenma/okane/internal/auth"
@@ -11,6 +12,11 @@ import (
 type authHandler struct {
 	svc *auth.Service
 	cfg *config.Config
+
+	// Optional (nil means unlimited); see NewRouter for the values.
+	loginIP    *rateLimiter
+	loginEmail *rateLimiter
+	registerIP *rateLimiter
 }
 
 type credentialsRequest struct {
@@ -31,6 +37,10 @@ type authResponse struct {
 
 // Register handles POST /api/v1/auth/register.
 func (h *authHandler) Register(w http.ResponseWriter, r *http.Request) {
+	if ok, wait := h.registerIP.allow(ipLimitKey(clientIP(r))); !ok {
+		writeRateLimited(w, wait)
+		return
+	}
 	var req credentialsRequest
 	if err := decodeJSON(w, r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_body", err.Error())
@@ -54,13 +64,23 @@ func (h *authHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 // Login handles POST /api/v1/auth/login.
 func (h *authHandler) Login(w http.ResponseWriter, r *http.Request) {
+	ip := clientIP(r)
+	if ok, wait := h.loginIP.allow(ipLimitKey(ip)); !ok {
+		writeRateLimited(w, wait)
+		return
+	}
 	var req credentialsRequest
 	if err := decodeJSON(w, r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_body", err.Error())
 		return
 	}
+	account := accountLimitKey(req.Email)
+	if ok, wait := h.loginEmail.allow(account); !ok {
+		writeRateLimited(w, wait)
+		return
+	}
 
-	user, token, err := h.svc.Login(r.Context(), req.Email, req.Password, r.UserAgent(), clientIP(r))
+	user, token, err := h.svc.Login(r.Context(), req.Email, req.Password, r.UserAgent(), ip)
 	if err != nil {
 		if errors.Is(err, auth.ErrInvalidCredentials) {
 			writeError(w, http.StatusUnauthorized, "invalid_credentials", err.Error())
@@ -70,6 +90,7 @@ func (h *authHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.loginEmail.reset(account) // a correct password clears the account's failures
 	h.setSessionCookie(w, token)
 	writeJSON(w, http.StatusOK, authResponse{User: user, Token: token})
 }
@@ -134,8 +155,12 @@ func (h *authHandler) setSessionCookie(w http.ResponseWriter, token string) {
 	})
 }
 
-// clientIP returns the request's source address. chi's RealIP middleware has
-// already rewritten RemoteAddr from X-Real-IP/X-Forwarded-For when present.
+// clientIP returns the request's source address without a port. Behind
+// trusted proxies TrustedProxies has already replaced RemoteAddr with the
+// client's address.
 func clientIP(r *http.Request) string {
+	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+		return host
+	}
 	return r.RemoteAddr
 }

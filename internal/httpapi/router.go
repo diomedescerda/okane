@@ -3,6 +3,7 @@ package httpapi
 import (
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	chimw "github.com/go-chi/chi/v5/middleware"
@@ -20,7 +21,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, fi
 	r := chi.NewRouter()
 
 	r.Use(chimw.RequestID)
-	r.Use(chimw.RealIP)
+	r.Use(TrustedProxies(cfg.ProxyHops))
 	r.Use(Logger(log))
 	r.Use(chimw.Recoverer)
 	r.Use(CORS(cfg))
@@ -36,7 +37,16 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, authSvc *auth.Service, fi
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ready"})
 	})
 
-	ah := &authHandler{svc: authSvc, cfg: cfg}
+	ah := &authHandler{
+		svc: authSvc,
+		cfg: cfg,
+		// Brute-force protection. Login is limited per client address and
+		// per account, so one address cannot grind a password and many
+		// addresses cannot grind one account; registration per address.
+		loginIP:    newRateLimiter(20, 15*time.Minute),
+		loginEmail: newRateLimiter(10, 15*time.Minute),
+		registerIP: newRateLimiter(10, time.Hour),
+	}
 	fh := &financeHandler{svc: financeSvc, log: log}
 	ph := &pushHandler{svc: pushSvc, log: log}
 

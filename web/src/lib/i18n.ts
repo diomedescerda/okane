@@ -1503,6 +1503,11 @@ const API_ERROR_TRANSLATIONS: Record<string, Record<Language, string>> = {
     es: "Ingresa un correo electrónico válido",
     ja: "有効なメールアドレスを入力してください",
   },
+  "too many attempts, try again later": {
+    en: "Too many attempts. Please wait a few minutes and try again.",
+    es: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+    ja: "試行回数が多すぎます。数分待ってからもう一度お試しください。",
+  },
   "name is required": {
     en: "Name is required",
     es: "El nombre es obligatorio",

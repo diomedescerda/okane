@@ -180,3 +180,89 @@ func uuidFor(n byte) uuid.UUID {
 	id[15] = n
 	return id
 }
+
+func TestParseAlertIgnoresPromotionalFooters(t *testing.T) {
+	// A real purchase must survive the marketing text banks append to e-mails.
+	cases := []struct {
+		name, subject, body string
+	}{
+		{"footer sentence after the amount", "Notificacion de compra",
+			"Estimado cliente, realizaste una compra por $45.000 en TIENDA D1 con tu tarjeta terminada en 1234. Conoce nuestras promociones y descuentos en bbva.com.co"},
+		{"footer on its own line", "Compra con tarjeta",
+			"Compra por $45.000 en TIENDA D1 con tarjeta *1234.\n\nParticipa en nuestro sorteo de fin de ano\nSorteo vigente hasta el 31/12"},
+		{"footer with its own amount", "Compra con tarjeta",
+			"Compra por $45.000 en TIENDA D1 con tarjeta *1234.\nGana hasta $5.000.000 en nuestro sorteo."},
+	}
+	for _, c := range cases {
+		p, ok := ParseAlert(AlertMessage{Channel: "email", Subject: c.subject, Body: c.body}, time.UTC)
+		if !ok {
+			t.Errorf("%s: a real purchase was dropped as noise", c.name)
+			continue
+		}
+		if p.Amount.String() != "45000" || p.Direction != domain.DirectionOut {
+			t.Errorf("%s: parsed %s %s, want out 45000", c.name, p.Direction, p.Amount.String())
+		}
+		if isAlertNoise(c.subject, c.body) {
+			t.Errorf("%s: isAlertNoise = true, want false", c.name)
+		}
+	}
+}
+
+func TestParseAlertStillIgnoresPromotionsAndDeclines(t *testing.T) {
+	cases := []struct{ name, subject, body string }{
+		{"offer in the amount's sentence", "", "Compra ya y participa en el sorteo de $5.000.000 con tu tarjeta"},
+		{"hook in the sentence before", "", "¡Participa en el sorteo de fin de ano! Compra y gana $5.000.000 con Nequi"},
+		{"offer in the subject", "Promociones de diciembre", "Compra por $45.000 en TIENDA D1"},
+		{"declined, footer far away", "Alerta", "Tu compra por $45.000 en TIENDA D1 fue rechazada.\nConoce nuestras promociones."},
+		{"declined before the amount", "Alerta", "Transaccion rechazada.\nCompra en TIENDA D1 por $45.000"},
+		{"declined line apart from the amount", "Alerta", "Compra en TIENDA D1\nValor $45.000\nEstado: transaccion declinada"},
+	}
+	for _, c := range cases {
+		if p, ok := ParseAlert(AlertMessage{Channel: "email", Subject: c.subject, Body: c.body}, time.UTC); ok {
+			t.Errorf("%s: parsed as a movement: %+v", c.name, p)
+		}
+		if !isAlertNoise(c.subject, c.body) {
+			t.Errorf("%s: isAlertNoise = false, want true", c.name)
+		}
+	}
+}
+
+func TestParseAlertAcceptsPesosAmounts(t *testing.T) {
+	cases := []struct {
+		name, body, amount, merchant string
+		direction                    domain.Direction
+	}{
+		{"pesos suffix", "Nequi: pagaste 25.000 pesos en TIENDA D1", "25000", "TIENDA D1", domain.DirectionOut},
+		{"pesos suffix with decimals", "Bancolombia: Compraste 45.000,50 pesos en EXITO", "45000.5", "EXITO", domain.DirectionOut},
+		{"cop suffix", "Nequi: Juan Perez te envio 20.000 COP", "20000", "JUAN PEREZ", domain.DirectionIn},
+		{"plain digits", "Nequi: pagaste 25000 pesos en RAPPI", "25000", "RAPPI", domain.DirectionOut},
+		{"symbol and unit are one amount", "Nequi: Pagaste $25.000 pesos en RAPPI", "25000", "RAPPI", domain.DirectionOut},
+		{"balance with pesos is skipped", "Nequi: Pagaste 25.000 pesos en RAPPI. Tu saldo disponible es 100.000 pesos", "25000", "RAPPI", domain.DirectionOut},
+	}
+	for _, c := range cases {
+		p, ok := ParseAlert(AlertMessage{Channel: "sms", Body: c.body}, time.UTC)
+		if !ok {
+			t.Errorf("%s: not parsed: %q", c.name, c.body)
+			continue
+		}
+		if p.Amount.String() != c.amount || p.Direction != c.direction || p.Merchant != c.merchant {
+			t.Errorf("%s: got %s %s %q, want %s %s %q", c.name, p.Direction, p.Amount.String(), p.Merchant,
+				c.direction, c.amount, c.merchant)
+		}
+	}
+}
+
+func TestFindAlertAmountDoesNotStartInsideANumber(t *testing.T) {
+	for _, text := range []string{
+		"codigo a1.250.000 pesos",      // glued to a word: a reference, not money
+		"nada que ver con 12 plata",    // no unit
+		"el cop no esta presente aqui", // unit without a number
+	} {
+		if amount, _, ok := findAlertAmount(text); ok {
+			t.Errorf("%q: unexpected amount %s", text, amount.String())
+		}
+	}
+	if amount, _, ok := findAlertAmount("referencia 123456789 pesos"); !ok || amount.String() != "123456789" {
+		t.Errorf("a plain whole number followed by pesos must be read whole, got %v %v", amount.String(), ok)
+	}
+}

@@ -11,6 +11,7 @@ package finance
 
 import (
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -108,13 +109,22 @@ var alertVerbs = []struct {
 	{"avance", domain.DirectionOut, "retiro"},
 }
 
-// alertNoise marks messages that carry an amount but no real movement:
-// marketing, pre-approved credit and declined purchases.
-var alertNoise = []string{
-	"rechazad", "declinad", "no fue exitosa", "no pudimos", "promocion", "gana hasta",
-	"participa", "sorteo", "te ofrecemos", "preaprobado", "pre-aprobado", "pre aprobado",
-	"credito aprobado", "cupo aprobado", "descuento", "cashback de hasta",
+// alertRejectionWords mark a declined purchase. They count anywhere in the
+// message: a declined purchase must never be queued as a movement.
+var alertRejectionWords = []string{"rechazad", "declinad", "no fue exitosa", "no pudimos"}
+
+// alertMarketingWords mark promotions and pre-approved credit. Bank e-mails
+// often end with a footer full of them ("conoce nuestras promociones y
+// descuentos"), so they only count next to the amount; see alertMarketing.
+var alertMarketingWords = []string{
+	"promocion", "gana hasta", "participa", "sorteo", "te ofrecemos", "preaprobado",
+	"pre-aprobado", "pre aprobado", "credito aprobado", "cupo aprobado", "descuento",
+	"cashback de hasta",
 }
+
+// alertSentenceBreakRe splits a message into lines and sentences. A dot only
+// ends a sentence when whitespace follows, so "$45.000,00" stays in one piece.
+var alertSentenceBreakRe = regexp.MustCompile(`\n+|[.!?]+\s+`)
 
 var kindLabels = map[string]string{
 	"compra":                 "Compra",
@@ -129,10 +139,14 @@ var kindLabels = map[string]string{
 var (
 	// "$45.000,00", "$ 50,000", "COP 1.234.567", "$12.50"
 	alertAmountRe = regexp.MustCompile(`(?:\$|cop|col\$)\s?([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)`)
-	alertMaskRe   = regexp.MustCompile(`(?:\*{1,4}\s?|terminad[ao] en\s+|finalizad[ao] en\s+|final\s+|no\.?\s?)([0-9]{4,6})\b`)
-	alertDateRe   = regexp.MustCompile(`\b([0-9]{1,2})[/-]([0-9]{1,2})[/-]([0-9]{2,4})\b`)
-	alertISODate  = regexp.MustCompile(`\b([0-9]{4})[/-]([0-9]{1,2})[/-]([0-9]{1,2})\b`)
-	alertTimeRe   = regexp.MustCompile(`\b([0-9]{1,2}):([0-9]{2})(?::[0-9]{2})?\s?(a\.?\s?m\.?|p\.?\s?m\.?)?`)
+	// "25.000 pesos", "25.000,00 COP": the unit after the number instead of a
+	// symbol before it. The leading class keeps the match from starting in the
+	// middle of a longer number or glued to a word ("ref1.250.000 pesos").
+	alertAmountSuffixRe = regexp.MustCompile(`(?:^|[^0-9a-z.,$])([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)\s?(?:pesos|cop)\b`)
+	alertMaskRe         = regexp.MustCompile(`(?:\*{1,4}\s?|terminad[ao] en\s+|finalizad[ao] en\s+|final\s+|no\.?\s?)([0-9]{4,6})\b`)
+	alertDateRe         = regexp.MustCompile(`\b([0-9]{1,2})[/-]([0-9]{1,2})[/-]([0-9]{2,4})\b`)
+	alertISODate        = regexp.MustCompile(`\b([0-9]{4})[/-]([0-9]{1,2})[/-]([0-9]{1,2})\b`)
+	alertTimeRe         = regexp.MustCompile(`\b([0-9]{1,2}):([0-9]{2})(?::[0-9]{2})?\s?(a\.?\s?m\.?|p\.?\s?m\.?)?`)
 	// A counterparty right after the amount: "... $45.000 en EXITO CALLE 80 ..."
 	alertAfterRe = regexp.MustCompile(`^\s*(?:pesos\s+|cop\s+)?(?:en|a|al|de|del|para)\s+(?:la tienda\s+|el comercio\s+|comercio\s+)?(.+?)(?:\s+(?:con|el|en|desde|hacia|a las|por|tu|su|t\.?\s?cred|t\.?\s?deb|tarjeta|cuenta|producto|ref)\b|[.,;!*\n(]|\s[0-9]{1,2}[/:-]|$)`)
 	// A sender before "te envió": "Juan Perez te envió $20.000"
@@ -154,10 +168,8 @@ func ParseAlert(msg AlertMessage, loc *time.Location) (ParsedAlert, bool) {
 	text := foldAlert(msg.Subject + "\n" + body)
 	bodyText := foldAlert(body)
 
-	for _, noise := range alertNoise {
-		if strings.Contains(text, noise) {
-			return ParsedAlert{}, false
-		}
+	if isAlertNoise(msg.Subject, body) {
+		return ParsedAlert{}, false
 	}
 
 	amount, amountEnd, ok := findAlertAmount(bodyText)
@@ -210,7 +222,7 @@ func detectInstitution(text string) string {
 // findAlertAmount returns the first amount that is not a balance or credit
 // line ("saldo disponible $1.200.000"), and where it ends in text.
 func findAlertAmount(text string) (money.Amount, int, bool) {
-	for _, m := range alertAmountRe.FindAllStringSubmatchIndex(text, -1) {
+	for _, m := range alertAmountMatches(text) {
 		before := text[max(0, m[0]-24):m[0]]
 		if strings.Contains(before, "saldo") || strings.Contains(before, "cupo") || strings.Contains(before, "disponible") {
 			continue
@@ -222,6 +234,67 @@ func findAlertAmount(text string) (money.Amount, int, bool) {
 		return amount, m[1], true
 	}
 	return money.Amount{}, 0, false
+}
+
+// alertAmountMatches returns every amount mention in order of appearance, as
+// FindAllStringSubmatchIndex-style indexes: m[0]:m[1] is the whole mention
+// (symbol or unit included) and m[2]:m[3] the number.
+func alertAmountMatches(text string) [][]int {
+	all := alertAmountRe.FindAllStringSubmatchIndex(text, -1)
+	seen := make(map[int]bool, len(all))
+	for _, m := range all {
+		seen[m[2]] = true
+	}
+	for _, m := range alertAmountSuffixRe.FindAllStringSubmatchIndex(text, -1) {
+		if !seen[m[2]] { // "$25.000 pesos" is one amount, not two
+			all = append(all, m)
+		}
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i][2] < all[j][2] })
+	return all
+}
+
+// isAlertNoise reports whether a message carries an amount without being a
+// real movement: a declined purchase or a promotion. subject and body are the
+// raw message parts.
+func isAlertNoise(subject, body string) bool {
+	if hasAlertWord(foldAlert(subject+"\n"+body), alertRejectionWords) {
+		return true
+	}
+	return alertMarketing(subject, body)
+}
+
+// alertMarketing detects a promotion without being fooled by a footer. A
+// marketing word in the subject always counts. In the body it counts when it
+// sits in the same sentence as the amount ("Gana hasta $5.000.000") or in the
+// sentence just before it ("¡Participa en el sorteo! Gana $5.000.000"), where
+// the hook of an offer usually is; promotional text after the amount is the
+// footer of a real alert and is ignored.
+func alertMarketing(subject, body string) bool {
+	if hasAlertWord(foldAlert(subject), alertMarketingWords) {
+		return true
+	}
+	previous := false
+	for _, sentence := range alertSentenceBreakRe.Split(body, -1) {
+		folded := foldAlert(sentence)
+		if folded == "" {
+			continue
+		}
+		if _, _, found := findAlertAmount(folded); found {
+			return previous || hasAlertWord(folded, alertMarketingWords)
+		}
+		previous = hasAlertWord(folded, alertMarketingWords)
+	}
+	return false
+}
+
+func hasAlertWord(folded string, words []string) bool {
+	for _, w := range words {
+		if strings.Contains(folded, w) {
+			return true
+		}
+	}
+	return false
 }
 
 // parsePesos reads an amount as Colombian alerts print it. Unlike statement

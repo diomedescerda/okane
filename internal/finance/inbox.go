@@ -158,7 +158,7 @@ func (s *Service) Ingest(ctx context.Context, userID uuid.UUID, in IngestInput) 
 			merchant := parsed.Merchant
 			params.Merchant = &merchant
 		}
-	} else if amount, _, found := findAlertAmount(foldAlert(subject + "\n" + body)); found && !isAlertNoise(subject+"\n"+body) {
+	} else if amount, _, found := findAlertAmount(foldAlert(subject + "\n" + body)); found && !isAlertNoise(subject, body) {
 		// A money amount without a recognizable verb: queue it for the user
 		// to fill in rather than silently dropping a possible movement.
 		params.Parser = "partial"
@@ -263,16 +263,6 @@ func matchAccount(candidates []accountCandidate, institutionID *uuid.UUID, slug,
 		return &id
 	}
 	return nil
-}
-
-func isAlertNoise(text string) bool {
-	folded := foldAlert(text)
-	for _, noise := range alertNoise {
-		if strings.Contains(folded, noise) {
-			return true
-		}
-	}
-	return false
 }
 
 func firstLine(subject, body string) string {

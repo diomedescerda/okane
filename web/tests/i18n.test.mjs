@@ -122,8 +122,16 @@ test("translateApiError localizes known backend error messages", () => {
     "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
   );
   assert.equal(
-    translateApiError("ja", new Error("an account with this email already exists")),
+    translateApiError("ja", new Error("email is already registered")),
     "このメールアドレスのアカウントは既に存在します",
+  );
+  assert.equal(
+    translateApiError("es", new Error("Password must be at least 8 characters")),
+    "La contraseña debe tener al menos 8 caracteres",
+  );
+  assert.equal(
+    translateApiError("es", new Error("enter a valid email address")),
+    "Ingresa un correo electrónico válido",
   );
 });
 

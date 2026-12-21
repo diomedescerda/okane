@@ -56,10 +56,10 @@ func (s *Service) Register(ctx context.Context, email, password, name string, la
 	}
 
 	if !validEmail(email) {
-		return domain.User{}, "", fmt.Errorf("enter a valid email address")
+		return domain.User{}, "", ErrInvalidEmail
 	}
 	if len(password) < minPasswordLen {
-		return domain.User{}, "", fmt.Errorf("password must be at least %d characters", minPasswordLen)
+		return domain.User{}, "", ErrPasswordTooShort
 	}
 
 	hash, err := HashPassword(password)

@@ -17,6 +17,8 @@ import (
 
 var (
 	ErrEmailTaken         = errors.New("email is already registered")
+	ErrInvalidEmail       = errors.New("enter a valid email address")
+	ErrPasswordTooShort   = fmt.Errorf("password must be at least %d characters", minPasswordLen)
 	ErrNotFound           = errors.New("not found")
 	ErrInvalidCredentials = errors.New("invalid email or password")
 	ErrInvalidSession     = errors.New("invalid or expired session")

@@ -1488,17 +1488,17 @@ const API_ERROR_TRANSLATIONS: Record<string, Record<Language, string>> = {
     es: "Correo electrónico o contraseña incorrectos",
     ja: "メールアドレスまたはパスワードが正しくありません",
   },
-  "an account with this email already exists": {
+  "email is already registered": {
     en: "An account with this email already exists",
     es: "Ya existe una cuenta con este correo electrónico",
     ja: "このメールアドレスのアカウントは既に存在します",
   },
-  "password must be between 8 and 72 bytes": {
-    en: "Password must be between 8 and 72 characters",
-    es: "La contraseña debe tener entre 8 y 72 caracteres",
-    ja: "パスワードは8〜72文字で入力してください",
+  "password must be at least 8 characters": {
+    en: "Password must be at least 8 characters",
+    es: "La contraseña debe tener al menos 8 caracteres",
+    ja: "パスワードは8文字以上で入力してください",
   },
-  "valid email is required": {
+  "enter a valid email address": {
     en: "Please enter a valid email address",
     es: "Ingresa un correo electrónico válido",
     ja: "有効なメールアドレスを入力してください",

@@ -1,3 +1,4 @@
+import { AmountInput } from "./AmountInput";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
@@ -159,7 +160,7 @@ export function TransactionModal({
         <div className="form-grid">
           <label className="block">
             <span className="label">{t("transactionModal.amountLabel")}</span>
-            <input
+            <AmountInput
               className="input text-lg tabular-nums"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}

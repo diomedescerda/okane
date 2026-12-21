@@ -1,3 +1,4 @@
+import { usePrivateAmounts } from "../privacy/PrivacyContext";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -17,18 +18,10 @@ import {
   computeTopMerchants,
   computeWeekdayRhythm,
 } from "../lib/analytics";
-import {
-  currentMonthValue,
-  formatCompactMoney,
-  formatDate,
-  formatMoney,
-  formatMonthLong,
-  formatMonthShort,
-  formatSigned,
-  getWeekdayLabels,
-} from "../lib/format";
+import { currentMonthValue, formatDate, formatMonthLong, formatMonthShort, getWeekdayLabels } from "../lib/format";
 
 export function DashboardPage() {
+  const { formatMoney, formatSigned, formatCompactMoney } = usePrivateAmounts();
   const { language, t, tCategory, tAccountType, tError } = useI18n();
   const defaultMonth = useMemo(() => currentMonthValue(), []);
   const [selectedMonth, setSelectedMonth] = useState<string>(defaultMonth);
@@ -1050,6 +1043,7 @@ function BurnPaceChart({
   onSelectDay: (day: number | null) => void;
   onOpenDay: (day: number) => void;
 }) {
+  const { formatCompactMoney } = usePrivateAmounts();
   const { t } = useI18n();
   const width = 560;
   const height = 148;
@@ -1183,6 +1177,8 @@ function BurnPaceChart({
         {actualLine && (
           <path
             d={actualLine}
+            pathLength="1"
+            className="chart-line"
             fill="none"
             stroke="#9bc386"
             strokeWidth="2.25"

@@ -1,7 +1,7 @@
+import { usePrivateAmounts } from "../privacy/PrivacyContext";
 import type { Account } from "../api/finance";
 import { useI18n } from "../i18n/I18nContext";
 import type { TranslationKey } from "../lib/i18n";
-import { formatMoney } from "../lib/format";
 import { SEAL_COLORS } from "../lib/seal";
 import { Seal } from "./Seal";
 
@@ -147,6 +147,7 @@ function isLight(hex: string): boolean {
  * (or phone / coin / chart), last digits and balance.
  */
 export function PixelCard({ account, className }: { account: Account; className?: string }) {
+  const { formatMoney } = usePrivateAmounts();
   const { t, tAccountType } = useI18n();
   const kind = cardKind(account);
   const base = hexToRgb(account.institution_color ?? "") ? account.institution_color! : KIND_COLOR[kind];
@@ -252,6 +253,7 @@ export function TotalCard({
   debt: number;
   className?: string;
 }) {
+  const { formatMoney } = usePrivateAmounts();
   const { t } = useI18n();
   const active = accounts.filter((a) => a.is_active);
   const base = SEAL_COLORS.red;

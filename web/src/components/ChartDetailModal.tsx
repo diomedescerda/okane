@@ -1,3 +1,4 @@
+import { usePrivateAmounts } from "../privacy/PrivacyContext";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
@@ -10,7 +11,7 @@ import {
   netOf,
   type CategoryParetoItem,
 } from "../lib/analytics";
-import { formatDate, formatMonthLong, formatSigned, getWeekdayLabels } from "../lib/format";
+import { formatDate, formatMonthLong, getWeekdayLabels } from "../lib/format";
 import { Modal } from "./Modal";
 import { ErrorMessage } from "./State";
 
@@ -48,6 +49,7 @@ export function ChartDetailModal({
   monthTotal,
   onClose,
 }: ChartDetailModalProps) {
+  const { formatSigned } = usePrivateAmounts();
   const { language, t, tCategory, tError } = useI18n();
 
   const categoryKey = spec.kind === "category" ? spec.item.key : null;

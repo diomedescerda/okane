@@ -1,13 +1,14 @@
+import { usePrivateAmounts } from "../privacy/PrivacyContext";
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { financeApi, type Account, type ImportPreview, type ImportResult } from "../api/finance";
 import { useI18n } from "../i18n/I18nContext";
-import { formatSigned } from "../lib/format";
 import { Modal } from "./Modal";
 
 export function ImportModal({ account, onClose }: { account: Account; onClose: () => void }) {
   const queryClient = useQueryClient();
+  const { formatSigned } = usePrivateAmounts();
   const { t, tCategory, tError } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);

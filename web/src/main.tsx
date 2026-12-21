@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { AuthProvider } from "./auth/AuthContext";
 import { I18nProvider } from "./i18n/I18nContext";
+import { PrivacyProvider } from "./privacy/PrivacyContext";
 import "@fontsource/dotgothic16/400.css";
 import "@fontsource/press-start-2p/400.css";
 import "./index.css";
@@ -22,7 +23,9 @@ createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <AuthProvider>
           <I18nProvider>
-            <App />
+            <PrivacyProvider>
+              <App />
+            </PrivacyProvider>
           </I18nProvider>
         </AuthProvider>
       </BrowserRouter>

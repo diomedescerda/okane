@@ -1,3 +1,4 @@
+import { usePrivateAmounts } from "../privacy/PrivacyContext";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -7,12 +8,13 @@ import { AppLayout } from "../components/AppLayout";
 import { TransactionModal } from "../components/TransactionModal";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
-import { currentMonthValue, formatDate, formatSigned } from "../lib/format";
+import { currentMonthValue, formatDate } from "../lib/format";
 
 const PAGE_SIZE = 50;
 
 export function TransactionsPage() {
   const queryClient = useQueryClient();
+  const { formatSigned } = usePrivateAmounts();
   const { t, tCategory, tError } = useI18n();
 
   const [search, setSearch] = useState("");

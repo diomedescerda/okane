@@ -1,3 +1,5 @@
+import { AmountInput } from "../components/AmountInput";
+import { usePrivateAmounts } from "../privacy/PrivacyContext";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
@@ -15,7 +17,7 @@ import { ConnectModal } from "../components/ConnectModal";
 import { NotificationsCard } from "../components/NotificationsCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
-import { dateInputToISO, formatDate, formatMoney, isoToDateInput } from "../lib/format";
+import { dateInputToISO, formatDate, isoToDateInput } from "../lib/format";
 
 const INBOX_KEYS = [["inbox"], ["inbox-count"]] as const;
 const LEDGER_KEYS = [["transactions"], ["summary"], ["months"], ["accounts"]] as const;
@@ -197,6 +199,7 @@ export function InboxPage() {
 }
 
 function Amount({ item }: { item: InboxItem }) {
+  const { formatMoney } = usePrivateAmounts();
   if (!item.amount) return <span className="text-sm text-slate-500">—</span>;
   const tone = item.direction === "in" ? "text-emerald-300" : item.direction === "out" ? "text-rose-300" : "text-slate-200";
   const sign = item.direction === "in" ? "+" : item.direction === "out" ? "−" : "";
@@ -326,7 +329,7 @@ function InboxCard({
       <div className="form-grid">
         <label className="block">
           <span className="label">{t("transactionModal.amountLabel")}</span>
-          <input
+          <AmountInput
             className="input text-lg tabular-nums"
             value={amount}
             onChange={(event) => setAmount(event.target.value)}

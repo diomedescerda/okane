@@ -1,3 +1,4 @@
+import { AmountInput } from "./AmountInput";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -152,7 +153,7 @@ export function AccountModal({
             <label className="label" htmlFor="account-opening">
               {t("accountModal.openingBalanceLabel")}
             </label>
-            <input
+            <AmountInput
               id="account-opening"
               className="input"
               type="number"

@@ -12,6 +12,7 @@ import { ConnectionStatus } from "./ConnectionStatus";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NavIcon } from "./NavIcon";
 import { Seal } from "./Seal";
+import { usePrivacy } from "../privacy/PrivacyContext";
 
 const NAV: ReadonlyArray<{
   to: string;
@@ -43,6 +44,7 @@ const NAV: ReadonlyArray<{
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { language, t } = useI18n();
+  const { amountsHidden, toggleAmounts } = usePrivacy();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const inboxCount = useQuery({
@@ -127,7 +129,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="app-header sticky top-0 z-20 flex min-h-18 items-center justify-between gap-2 px-3.5 pb-3 sm:gap-3 sm:px-6 lg:px-8">
+        <header className="app-header sticky top-0 z-20 flex min-h-18 flex-wrap items-center justify-between gap-2 px-3.5 pb-3 min-[480px]:flex-nowrap sm:gap-3 sm:px-6 lg:px-8">
           <Link
             to="/"
             aria-label={t("layout.okaneOverview")}
@@ -145,7 +147,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 : t("layout.welcomeBack")}
             </span>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex w-full shrink-0 items-center justify-between gap-1.5 min-[480px]:w-auto min-[480px]:justify-start sm:gap-2">
             <NavLink
               to="/inbox"
               className={({ isActive }) =>
@@ -162,6 +164,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 </span>
               )}
             </NavLink>
+            <button
+              type="button"
+              onClick={toggleAmounts}
+              aria-pressed={amountsHidden}
+              aria-label={t(amountsHidden ? "privacy.showAmounts" : "privacy.hideAmounts")}
+              title={t(amountsHidden ? "privacy.showAmounts" : "privacy.hideAmounts")}
+              className={`btn-ghost privacy-toggle shrink-0 px-2 ${amountsHidden ? "text-amber-300" : ""}`}
+            >
+              <NavIcon key={String(amountsHidden)} name={amountsHidden ? "eyeOff" : "eye"} />
+            </button>
             <LanguageSwitcher />
             <button
               onClick={onLogout}
@@ -178,7 +190,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           id="main-content"
           className="app-main min-w-0 flex-1 px-3.5 pt-5 sm:px-6 sm:pt-8 lg:px-8"
         >
-          {children}
+          <div key={pathname} className="page-content">{children}</div>
         </main>
       </div>
 

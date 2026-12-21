@@ -252,6 +252,33 @@ func TestParseAlertAcceptsPesosAmounts(t *testing.T) {
 	}
 }
 
+// A real BBVA purchase receipt: a field list instead of a sentence, US-style
+// "$3,000.00" amount, and a marketing footer after the data.
+func TestParseAlertBBVAReceipt(t *testing.T) {
+	body := "Si no puedes ver este correo accede a la versión Web\n<https://view.email.bbva.com.co/?qs=abc>\n\n" +
+		"*Hola,*\n*Nombre Apellido*\n*Ref:15360457*\n\n" +
+		"En BBVA nos transformamos para poner en tus manos todas las oportunidades\n" +
+		"del mundo. A continuación encuentras el comprobante de la transacción que\nrealizaste.\n\n" +
+		"*Detalles de la operación:*\n\n   - *Tarjeta terminada en:* *4868\n   - *Fecha de la operación:* 2026-12-21\n" +
+		"   - *Establecimiento:* Novaventa\n   - *Valor:* $3,000.00\n   - *Hora:* 10:26\n\n" +
+		"Además, disfruta las ventajas de tener el banco en tu celular con *BBVA móvil*.\n"
+	loc := time.FixedZone("COT", -5*3600)
+	p, ok := ParseAlert(AlertMessage{
+		Channel: "email", Sender: "BBVA@bbvanet.com.co", Subject: "Compra Exitosa", Body: body,
+		ReceivedAt: time.Date(2026, 12, 21, 15, 30, 0, 0, time.UTC),
+	}, loc)
+	if !ok {
+		t.Fatal("BBVA receipt not parsed")
+	}
+	if p.Amount.String() != "3000" || p.Direction != domain.DirectionOut || p.Merchant != "NOVAVENTA" ||
+		p.Mask != "4868" || p.InstitutionSlug != "bbva-colombia" {
+		t.Errorf("got %s %s %q mask=%q inst=%q", p.Direction, p.Amount.String(), p.Merchant, p.Mask, p.InstitutionSlug)
+	}
+	if got := p.OccurredAt.In(loc).Format("2006-01-02 15:04"); got != "2026-12-21 10:26" {
+		t.Errorf("occurred at %s, want 2026-12-21 10:26", got)
+	}
+}
+
 func TestFindAlertAmountDoesNotStartInsideANumber(t *testing.T) {
 	for _, text := range []string{
 		"codigo a1.250.000 pesos",      // glued to a word: a reference, not money

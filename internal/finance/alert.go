@@ -149,6 +149,8 @@ var (
 	alertTimeRe         = regexp.MustCompile(`\b([0-9]{1,2}):([0-9]{2})(?::[0-9]{2})?\s?(a\.?\s?m\.?|p\.?\s?m\.?)?`)
 	// A counterparty right after the amount: "... $45.000 en EXITO CALLE 80 ..."
 	alertAfterRe = regexp.MustCompile(`^\s*(?:pesos\s+|cop\s+)?(?:en|a|al|de|del|para)\s+(?:la tienda\s+|el comercio\s+|comercio\s+)?(.+?)(?:\s+(?:con|el|en|desde|hacia|a las|por|tu|su|t\.?\s?cred|t\.?\s?deb|tarjeta|cuenta|producto|ref)\b|[.,;!*\n(]|\s[0-9]{1,2}[/:-]|$)`)
+	// A labelled field: "- *Establecimiento:* Novaventa - *Valor:* $3,000.00"
+	alertLabeledMerchantRe = regexp.MustCompile(`(?:establecimiento|comercio)\s*:?\s*\*?\s*(.+?)(?:\s+-\s|\s+\*|\s+(?:valor|hora|fecha|monto|tarjeta)\b|$)`)
 	// A sender before "te envió": "Juan Perez te envió $20.000"
 	alertSenderRe = regexp.MustCompile(`(?:^|[:.!]\s*)([a-zñ][a-zñ .]{1,40}?)\s+(?:te envio|te enviaron|te transfirio)\b`)
 	spaceRe       = regexp.MustCompile(`\s+`)
@@ -430,6 +432,13 @@ func findAlertMerchant(text string, amountEnd, verbAt int, direction domain.Dire
 			if name := cleanMerchant(m[1]); name != "" {
 				return name
 			}
+		}
+	}
+	// "Establecimiento: Novaventa": some banks (BBVA) list the fields on
+	// separate lines instead of writing a sentence.
+	if m := alertLabeledMerchantRe.FindStringSubmatch(text); m != nil {
+		if name := cleanMerchant(m[1]); name != "" {
+			return name
 		}
 	}
 	if amountEnd < len(text) {

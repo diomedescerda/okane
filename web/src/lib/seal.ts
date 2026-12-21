@@ -27,9 +27,9 @@ export const KANJI_KANE = [
 export const SEAL_SIZE = 23;
 
 export const SEAL_COLORS = {
-  red: "#d82800",
-  shade: "#8a1a00",
-  light: "#ff6a3d",
+  red: "#f4121e",
+  shade: "#9e0010",
+  light: "#ff6b72",
   cream: "#f7f0de",
 } as const;
 

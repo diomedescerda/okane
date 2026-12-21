@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 import { financeApi, monthRange, type MonthTotal } from "../api/finance";
 import { AppLayout } from "../components/AppLayout";
-import { PixelCard } from "../components/PixelCard";
+import { TotalCard } from "../components/PixelCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
 import {
@@ -186,75 +186,57 @@ export function DashboardPage() {
           )}
         </header>
 
-        {/* Wallet: the accounts as pixel cards, swipeable on phones */}
-        <section aria-labelledby="wallet-title" className="animate-fade-up">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 id="wallet-title" className="text-xs uppercase tracking-wider text-slate-400">
-              {t("dashboard.wallet")}
-            </h2>
-            <Link to="/accounts" className="btn-ghost min-h-9 px-2 text-sm">
-              {t("dashboard.manageCards")} ▸
-            </Link>
+        {/* Summary: one card for all accounts, next to this month's totals */}
+        <section className="grid grid-cols-1 items-start gap-5 animate-fade-up lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+          <Link to="/accounts" aria-label={t("dashboard.manageCards")} className="block">
+            <TotalCard
+              accounts={accounts}
+              netWorth={Number(netWorth)}
+              currency={currency}
+              liquidCash={liquidity.liquidCash}
+              investments={liquidity.investments}
+              debt={liquidity.liabilitiesDebt}
+            />
+          </Link>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
+            <MetricCard
+              label={t("dashboard.expenses")}
+              value={`−${formatMoney(Math.abs(Number(totalExpenses)), currency)}`}
+              tone="negative"
+              accent="red"
+              badge={
+                pareto.items.length > 0
+                  ? (() => {
+                      const totalCount = pareto.items.reduce((acc, item) => acc + item.count, 0);
+                      return totalCount === 1
+                        ? t("dashboard.transactionCount.one", { count: totalCount })
+                        : t("dashboard.transactionCount.other", { count: totalCount });
+                    })()
+                  : undefined
+              }
+            />
+            <MetricCard
+              label={t("dashboard.income")}
+              value={`+${formatMoney(Math.abs(Number(totalIncome)), currency)}`}
+              tone="positive"
+              accent="green"
+            />
+            <MetricCard
+              label={t("dashboard.net")}
+              value={formatMoney(netNumber, currency)}
+              tone={netNumber > 0 ? "positive" : netNumber < 0 ? "negative" : "neutral"}
+              accent="yellow"
+              badge={
+                savingsInfo.ratePct !== null
+                  ? savingsInfo.ratePct >= 0
+                    ? t("dashboard.savingsRateValue", { rate: savingsInfo.ratePct })
+                    : t("dashboard.overspentBadge")
+                  : savingsInfo.isOverspent
+                    ? t("dashboard.overspentBadge")
+                    : t("dashboard.noIncomeRecorded")
+              }
+            />
           </div>
-          <ul className="-mx-3.5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-3.5 pt-1 pb-4 [scrollbar-width:none] sm:-mx-1 sm:px-1">
-            {accounts
-              .filter((account) => account.is_active)
-              .map((account) => (
-                <li key={account.id} className="w-[80%] max-w-[19rem] shrink-0 snap-start sm:w-72">
-                  <Link to="/accounts" aria-label={account.name} className="block">
-                    <PixelCard account={account} />
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </section>
-
-        {/* Primary KPI Strip */}
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 animate-fade-up stagger-1">
-          <MetricCard
-            label={t("dashboard.expenses")}
-            value={`−${formatMoney(Math.abs(Number(totalExpenses)), currency)}`}
-            tone="negative"
-            accent="red"
-            badge={
-              pareto.items.length > 0
-                ? (() => {
-                    const totalCount = pareto.items.reduce((acc, item) => acc + item.count, 0);
-                    return totalCount === 1
-                      ? t("dashboard.transactionCount.one", { count: totalCount })
-                      : t("dashboard.transactionCount.other", { count: totalCount });
-                  })()
-                : undefined
-            }
-          />
-          <MetricCard
-            label={t("dashboard.income")}
-            value={`+${formatMoney(Math.abs(Number(totalIncome)), currency)}`}
-            tone="positive"
-            accent="green"
-          />
-          <MetricCard
-            label={t("dashboard.net")}
-            value={formatMoney(netNumber, currency)}
-            tone={netNumber > 0 ? "positive" : netNumber < 0 ? "negative" : "neutral"}
-            accent="yellow"
-            badge={
-              savingsInfo.ratePct !== null
-                ? savingsInfo.ratePct >= 0
-                  ? t("dashboard.savingsRateValue", { rate: savingsInfo.ratePct })
-                  : t("dashboard.overspentBadge")
-                : savingsInfo.isOverspent
-                  ? t("dashboard.overspentBadge")
-                  : t("dashboard.noIncomeRecorded")
-            }
-          />
-          <MetricCard
-            label={t("dashboard.netWorth")}
-            value={formatMoney(Math.abs(Number(netWorth)), currency)}
-            tone="neutral"
-            accent="blue"
-            badge={`${accounts.filter((a) => a.is_active).length} ${t("nav.accounts").toLowerCase()}`}
-          />
         </section>
 
         {/* Primary Row: Spending by Category (Pareto 80/20) + Redesigned 6-Month Cash Flow */}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  API_ERROR_TRANSLATIONS,
   DICTIONARIES,
   SUPPORTED_LANGUAGES,
   normalizeLanguage,
@@ -133,6 +134,92 @@ test("translateApiError localizes known backend error messages", () => {
     translateApiError("es", new Error("enter a valid email address")),
     "Ingresa un correo electrónico válido",
   );
+});
+
+test("translateApiError localizes finance validation messages", () => {
+  assert.equal(
+    translateApiError("es", new Error("choose an account before confirming")),
+    "Elige una cuenta antes de confirmar",
+  );
+  assert.equal(
+    translateApiError("ja", new Error("Amount must be greater than zero")),
+    "金額は0より大きくしてください",
+  );
+  // The lookup is case-insensitive and trims, like the backend's casing varies.
+  assert.equal(
+    translateApiError("es", new Error("  AI categorization is not configured ")),
+    "La categorización con IA no está configurada",
+  );
+  // Messages whose key contains quotes.
+  assert.equal(
+    translateApiError("es", new Error('direction must be "in" or "out"')),
+    "Elige si el dinero entró o salió",
+  );
+  // The color hint keeps its example in every language.
+  assert.match(
+    translateApiError("ja", new Error("primary color must be a hex value like #1A2B3C")),
+    /#1A2B3C/,
+  );
+  assert.equal(translateApiError("en", new Error("something went wrong")), "Something went wrong");
+});
+
+test("translateApiError fills the variable part of formatted messages", () => {
+  // The captured value keeps its original casing.
+  assert.equal(
+    translateApiError("es", new Error('invalid account type "CRYPTO"')),
+    "Tipo de cuenta no válido: «CRYPTO»",
+  );
+  assert.equal(
+    translateApiError("ja", new Error('invalid institution type "x y"')),
+    "金融機関の種類「x y」は無効です",
+  );
+  // The regexp engine's own explanation is appended untouched.
+  const detail = "error parsing regexp: missing closing ): `(abc`";
+  assert.equal(
+    translateApiError("es", new Error(`pattern is not a valid regular expression: ${detail}`)),
+    `El patrón no es una expresión regular válida: ${detail}`,
+  );
+  // Two variables, and the specific amount-field message wins over the generic one.
+  assert.equal(
+    translateApiError("es", new Error('match type "regex" is not valid for the merchant field')),
+    "El tipo de coincidencia «regex» no es válido para el campo merchant",
+  );
+  assert.equal(
+    translateApiError("es", new Error('match type "regex" is not valid for the amount field')),
+    "El tipo de coincidencia «regex» no es válido para el campo de monto",
+  );
+});
+
+test("translateApiError leaves unknown messages alone", () => {
+  assert.equal(translateApiError("es", new Error("something nobody wrote")), "something nobody wrote");
+  assert.equal(translateApiError("es", new Error("constructor")), "constructor");
+  assert.equal(translateApiError("es", new Error("__proto__")), "__proto__");
+  // A near miss of a formatted message must not be rewritten.
+  assert.equal(
+    translateApiError("es", new Error("invalid account type crypto")),
+    "invalid account type crypto",
+  );
+  assert.equal(translateApiError("es", "not an error"), "Algo salió mal");
+});
+
+test("every API error translation is complete and consistent", () => {
+  const placeholders = (text) => [...text.matchAll(/\{(\d+)\}/g)].map((m) => m[1]).sort();
+  for (const [key, texts] of Object.entries(API_ERROR_TRANSLATIONS)) {
+    assert.equal(key, key.toLowerCase(), `key must be lowercase: ${key}`);
+    const verbs = (key.match(/%[qsvd]/g) ?? []).length;
+    for (const lang of ["en", "es", "ja"]) {
+      assert.ok(texts[lang]?.trim(), `${lang} missing for "${key}"`);
+      assert.deepEqual(
+        placeholders(texts[lang]),
+        placeholders(texts.en),
+        `${lang} placeholders differ from en for "${key}"`,
+      );
+    }
+    assert.ok(
+      placeholders(texts.en).length <= verbs,
+      `"${key}" uses more placeholders than it has format verbs`,
+    );
+  }
 });
 
 test("format utilities adapt to active language", () => {

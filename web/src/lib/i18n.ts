@@ -1482,7 +1482,7 @@ export function translateCategoryName(
   return translate(lang, "common.uncategorized");
 }
 
-const API_ERROR_TRANSLATIONS: Record<string, Record<Language, string>> = {
+export const API_ERROR_TRANSLATIONS: Record<string, Record<Language, string>> = {
   "invalid email or password": {
     en: "Invalid email or password",
     es: "Correo electrónico o contraseña incorrectos",
@@ -1513,7 +1513,337 @@ const API_ERROR_TRANSLATIONS: Record<string, Record<Language, string>> = {
     es: "El nombre es obligatorio",
     ja: "名前を入力してください",
   },
+  "could not find date and amount columns in the file": {
+    en: "Could not find date and amount columns in the file",
+    es: "No se encontraron las columnas de fecha y monto en el archivo",
+    ja: "ファイルに日付と金額の列が見つかりませんでした",
+  },
+  "no transactions found in the ofx file": {
+    en: "No transactions found in the OFX file",
+    es: "No se encontraron movimientos en el archivo OFX",
+    ja: "OFXファイルに取引が見つかりませんでした",
+  },
+  "no transactions found in the file": {
+    en: "No transactions found in the file",
+    es: "No se encontraron movimientos en el archivo",
+    ja: "ファイルに取引が見つかりませんでした",
+  },
+  "could not read the uploaded file": {
+    en: "Could not read the uploaded file",
+    es: "No se pudo leer el archivo subido",
+    ja: "アップロードしたファイルを読み取れませんでした",
+  },
+  'missing "file" field': {
+    en: "Choose a file to upload",
+    es: "Elige un archivo para subir",
+    ja: "アップロードするファイルを選んでください",
+  },
+  "expected a multipart form with a file field": {
+    en: "Choose a file to upload",
+    es: "Elige un archivo para subir",
+    ja: "アップロードするファイルを選んでください",
+  },
+  "account not found": {
+    en: "Account not found",
+    es: "No se encontró la cuenta",
+    ja: "口座が見つかりません",
+  },
+  "choose an account before confirming": {
+    en: "Choose an account before confirming",
+    es: "Elige una cuenta antes de confirmar",
+    ja: "確認する前に口座を選んでください",
+  },
+  "choose whether money came in or went out": {
+    en: "Choose whether money came in or went out",
+    es: "Elige si el dinero entró o salió",
+    ja: "入金か出金かを選んでください",
+  },
+  'direction must be "in" or "out"': {
+    en: "Choose whether money came in or went out",
+    es: "Elige si el dinero entró o salió",
+    ja: "入金か出金かを選んでください",
+  },
+  "only dismissed items can be restored": {
+    en: "Only dismissed items can be restored",
+    es: "Solo se pueden restaurar los elementos descartados",
+    ja: "破棄した項目のみ元に戻せます",
+  },
+  "status must be pending, confirmed or dismissed": {
+    en: "Status must be pending, confirmed or dismissed",
+    es: "El estado debe ser pendiente, confirmado o descartado",
+    ja: "ステータスは未確認・確認済み・破棄のいずれかにしてください",
+  },
+  "this item was already confirmed or dismissed": {
+    en: "This item was already confirmed or dismissed",
+    es: "Este elemento ya fue confirmado o descartado",
+    ja: "この項目はすでに確認または破棄されています",
+  },
+  "label must be at most 60 characters": {
+    en: "Label must be at most 60 characters",
+    es: "La etiqueta debe tener como máximo 60 caracteres",
+    ja: "ラベルは60文字以内で入力してください",
+  },
+  "description is required": {
+    en: "Description is required",
+    es: "La descripción es obligatoria",
+    ja: "内容を入力してください",
+  },
+  "description cannot be empty": {
+    en: "Description cannot be empty",
+    es: "La descripción no puede estar vacía",
+    ja: "内容を入力してください",
+  },
+  "description must be at most 200 characters": {
+    en: "Description must be at most 200 characters",
+    es: "La descripción debe tener como máximo 200 caracteres",
+    ja: "内容は200文字以内で入力してください",
+  },
+  "amount is required": {
+    en: "Amount is required",
+    es: "El monto es obligatorio",
+    ja: "金額を入力してください",
+  },
+  "amount must be greater than zero": {
+    en: "Amount must be greater than zero",
+    es: "El monto debe ser mayor que cero",
+    ja: "金額は0より大きくしてください",
+  },
+  "amount supports at most 4 decimal places": {
+    en: "Amount supports at most 4 decimal places",
+    es: "El monto admite como máximo 4 decimales",
+    ja: "金額の小数は4桁までです",
+  },
+  "invalid status %q": {
+    en: "Invalid status “{1}”",
+    es: "Estado no válido: «{1}»",
+    ja: "ステータス「{1}」は無効です",
+  },
+  "from must be before to": {
+    en: "The start date must be before the end date",
+    es: "La fecha inicial debe ser anterior a la final",
+    ja: "開始日は終了日より前にしてください",
+  },
+  "name must be at most 80 characters": {
+    en: "Name must be at most 80 characters",
+    es: "El nombre debe tener como máximo 80 caracteres",
+    ja: "名前は80文字以内で入力してください",
+  },
+  "name cannot be empty": {
+    en: "Name cannot be empty",
+    es: "El nombre no puede estar vacío",
+    ja: "名前を入力してください",
+  },
+  "invalid account type %q": {
+    en: "Invalid account type “{1}”",
+    es: "Tipo de cuenta no válido: «{1}»",
+    ja: "口座の種類「{1}」は無効です",
+  },
+  "balance and currency of a linked account are managed by the bank connection": {
+    en: "Balance and currency of a linked account are managed by the bank connection",
+    es: "El saldo y la moneda de una cuenta vinculada los gestiona la conexión bancaria",
+    ja: "連携済み口座の残高と通貨は銀行連携によって管理されます",
+  },
+  "currency cannot be empty": {
+    en: "Currency cannot be empty",
+    es: "La moneda no puede estar vacía",
+    ja: "通貨を入力してください",
+  },
+  "currency must be a 3-letter code": {
+    en: "Currency must be a 3-letter code",
+    es: "La moneda debe ser un código de 3 letras",
+    ja: "通貨は3文字のコードで入力してください",
+  },
+  "mask must contain only digits": {
+    en: "Last digits must contain only digits",
+    es: "Los últimos dígitos deben ser solo números",
+    ja: "下桁は数字のみで入力してください",
+  },
+  "mask must be the last 4 to 6 digits": {
+    en: "Enter the last 4 to 6 digits",
+    es: "Ingresa entre 4 y 6 dígitos finales",
+    ja: "下4〜6桁を入力してください",
+  },
+  "institution name is required": {
+    en: "Bank name is required",
+    es: "El nombre del banco es obligatorio",
+    ja: "金融機関名を入力してください",
+  },
+  "institution name must be 60 characters or fewer": {
+    en: "Bank name must be 60 characters or fewer",
+    es: "El nombre del banco debe tener 60 caracteres o menos",
+    ja: "金融機関名は60文字以内で入力してください",
+  },
+  "invalid institution type %q": {
+    en: "Invalid bank type “{1}”",
+    es: "Tipo de banco no válido: «{1}»",
+    ja: "金融機関の種類「{1}」は無効です",
+  },
+  "website must start with http:// or https://": {
+    en: "Website must start with http:// or https://",
+    es: "El sitio web debe comenzar con http:// o https://",
+    ja: "ウェブサイトはhttp://またはhttps://で始めてください",
+  },
+  "primary color must be a hex value like #1a2b3c": {
+    en: "Brand color must be a hex value like #1A2B3C",
+    es: "El color de marca debe ser un valor hexadecimal como #1A2B3C",
+    ja: "テーマカラーは#1A2B3Cのような16進数で入力してください",
+  },
+  "icon must be a short emoji": {
+    en: "Icon must be a short emoji",
+    es: "El ícono debe ser un emoji corto",
+    ja: "アイコンは短い絵文字にしてください",
+  },
+  "built-in institutions cannot be deleted": {
+    en: "Built-in banks cannot be deleted",
+    es: "Los bancos integrados no se pueden eliminar",
+    ja: "組み込みの金融機関は削除できません",
+  },
+  "this institution is already connected": {
+    en: "This bank is already connected",
+    es: "Este banco ya está conectado",
+    ja: "この金融機関はすでに連携されています",
+  },
+  "pattern is required": {
+    en: "Pattern is required",
+    es: "El patrón es obligatorio",
+    ja: "パターンを入力してください",
+  },
+  "pattern must be at most 200 characters": {
+    en: "Pattern must be at most 200 characters",
+    es: "El patrón debe tener como máximo 200 caracteres",
+    ja: "パターンは200文字以内で入力してください",
+  },
+  "pattern is not a valid regular expression: %v": {
+    en: "Pattern is not a valid regular expression: {1}",
+    es: "El patrón no es una expresión regular válida: {1}",
+    ja: "パターンが正しい正規表現ではありません: {1}",
+  },
+  "match type %q is not valid for the amount field": {
+    en: "Match type “{1}” is not valid for the amount field",
+    es: "El tipo de coincidencia «{1}» no es válido para el campo de monto",
+    ja: "照合方法「{1}」は金額には使えません",
+  },
+  "match type %q is not valid for the %s field": {
+    en: "Match type “{1}” is not valid for the {2} field",
+    es: "El tipo de coincidencia «{1}» no es válido para el campo {2}",
+    ja: "照合方法「{1}」は{2}には使えません",
+  },
+  "invalid rule field %q": {
+    en: "Invalid rule field “{1}”",
+    es: "Campo de regla no válido: «{1}»",
+    ja: "ルールの項目「{1}」は無効です",
+  },
+  "amount pattern must be zero or positive": {
+    en: "Amount must be zero or positive",
+    es: "El monto debe ser cero o positivo",
+    ja: "金額は0以上で入力してください",
+  },
+  "amount pattern must be at most 16 characters": {
+    en: "Amount must be at most 16 characters",
+    es: "El monto debe tener como máximo 16 caracteres",
+    ja: "金額は16文字以内で入力してください",
+  },
+  "amount pattern must be a number like 150000": {
+    en: "Amount must be a number like 150000",
+    es: "El monto debe ser un número como 150000",
+    ja: "金額は150000のような数値で入力してください",
+  },
+  "amount pattern supports at most 4 decimal places": {
+    en: "Amount supports at most 4 decimal places",
+    es: "El monto admite como máximo 4 decimales",
+    ja: "金額の小数は4桁までです",
+  },
+  "priority must be between 1 and 100000": {
+    en: "Priority must be between 1 and 100000",
+    es: "La prioridad debe estar entre 1 y 100000",
+    ja: "優先度は1〜100000の範囲で入力してください",
+  },
+  "resource not found": {
+    en: "Resource not found",
+    es: "No se encontró el recurso",
+    ja: "対象が見つかりません",
+  },
+  "resource already exists": {
+    en: "It already exists",
+    es: "Ya existe",
+    ja: "すでに存在します",
+  },
+  "something went wrong": {
+    en: "Something went wrong",
+    es: "Algo salió mal",
+    ja: "問題が発生しました",
+  },
+  "ai categorization is not configured": {
+    en: "AI categorization is not configured",
+    es: "La categorización con IA no está configurada",
+    ja: "AIによるカテゴリ分けは設定されていません",
+  },
+  "push notifications are not configured on the server": {
+    en: "Push notifications are not configured on the server",
+    es: "Las notificaciones push no están configuradas en el servidor",
+    ja: "サーバーでプッシュ通知が設定されていません",
+  },
+  "invalid push subscription": {
+    en: "Invalid push subscription",
+    es: "Suscripción push no válida",
+    ja: "プッシュ通知の登録が無効です",
+  },
+  "authentication required": {
+    en: "Please sign in to continue",
+    es: "Inicia sesión para continuar",
+    ja: "続けるにはサインインしてください",
+  },
+  "invalid or expired session": {
+    en: "Your session has expired. Please sign in again",
+    es: "Tu sesión expiró. Inicia sesión de nuevo",
+    ja: "セッションの有効期限が切れました。もう一度サインインしてください",
+  },
+  "request origin is not allowed": {
+    en: "Request origin is not allowed",
+    es: "El origen de la solicitud no está permitido",
+    ja: "リクエスト元は許可されていません",
+  },
+  "could not sign in": {
+    en: "Could not sign in",
+    es: "No se pudo iniciar sesión",
+    ja: "サインインできませんでした",
+  },
+  "could not sign out": {
+    en: "Could not sign out",
+    es: "No se pudo cerrar sesión",
+    ja: "サインアウトできませんでした",
+  },
 };
+
+/**
+ * Keys that contain Go format verbs (invalid account type %q) are templates
+ * for messages with a variable part. They are the backend's own format
+ * strings, so a Go test can check they stay in sync; here each becomes a
+ * matcher whose captures fill {1}, {2}... in the translation.
+ */
+function goFormatToRegExp(format: string): RegExp {
+  const source = format
+    .split(/(%[qsvd])/)
+    .map((part) => {
+      switch (part) {
+        case "%q":
+          return '"((?:[^"\\\\]|\\\\.)*)"';
+        case "%s":
+        case "%v":
+          return "(.+)";
+        case "%d":
+          return "(\\d+)";
+        default:
+          return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+    })
+    .join("");
+  return new RegExp(`^${source}$`, "is");
+}
+
+const API_ERROR_PATTERNS = Object.entries(API_ERROR_TRANSLATIONS)
+  .filter(([key]) => key.includes("%"))
+  .map(([key, texts]) => ({ regex: goFormatToRegExp(key), texts }));
 
 export function translateApiError(
   lang: Language,
@@ -1521,9 +1851,13 @@ export function translateApiError(
   fallbackKey: TranslationKey = "common.somethingWentWrong",
 ): string {
   if (err instanceof Error && err.message) {
-    const normalized = err.message.trim().toLowerCase();
-    const mapped = API_ERROR_TRANSLATIONS[normalized]?.[lang];
+    const message = err.message.trim();
+    const mapped = API_ERROR_TRANSLATIONS[message.toLowerCase()]?.[lang];
     if (mapped) return mapped;
+    for (const { regex, texts } of API_ERROR_PATTERNS) {
+      const match = regex.exec(message);
+      if (match) return texts[lang].replace(/\{(\d+)\}/g, (_, n) => match[Number(n)] ?? "");
+    }
     return err.message;
   }
   return translate(lang, fallbackKey);

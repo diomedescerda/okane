@@ -21,6 +21,7 @@ const SENDERS = [
   'daviplata.com',
   'nequi.com.co',
   'bbva.com.co',
+  'bbva.com', // Bre-B transfers: notificacionesBreB@bbva.com
   'bbvanet.com.co', // purchase receipts: BBVA@bbvanet.com.co
   'nu.com.co',
   'bancodebogota.com.co',

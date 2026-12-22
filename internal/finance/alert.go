@@ -223,12 +223,18 @@ var smsShortCodes = map[string]string{
 }
 
 // institutionFor finds the institution of an alert from its sender and its
-// (already folded) text.
+// (already folded) text. The sender wins: a transfer sent from BBVA to a
+// DaviPlata account says "Entidad que recibe: Daviplata" in the body, and
+// the body only names the counterparty's bank. The text is the fallback for
+// senders that say nothing (a forwarded mail, an SMS from a number).
 func institutionFor(sender, text string) string {
 	if slug, ok := smsShortCodes[strings.TrimSpace(sender)]; ok {
 		return slug
 	}
-	return detectInstitution(foldAlert(sender) + "\n" + text)
+	if slug := detectInstitution(foldAlert(sender)); slug != "" {
+		return slug
+	}
+	return detectInstitution(text)
 }
 
 func detectInstitution(text string) string {

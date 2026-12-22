@@ -252,6 +252,35 @@ func TestParseAlertAcceptsPesosAmounts(t *testing.T) {
 	}
 }
 
+// A transfer sent from BBVA to a DaviPlata account names DaviPlata in the body
+// ("Entidad que recibe"), but the account that moved is BBVA's: the sender
+// decides the institution, not a bank mentioned in the text. The body is a
+// reconstruction of the Bre-B notice, not a verbatim copy.
+func TestParseAlertSenderBeatsCounterpartyBank(t *testing.T) {
+	body := "Realizaste una transferencia por $50.000 a Maria Gomez.\n" +
+		"Entidad que recibe: Daviplata\nFecha: 2026-12-22\nHora: 08:20\n"
+	loc := time.FixedZone("COT", -5*3600)
+	p, ok := ParseAlert(AlertMessage{
+		Channel: "email", Sender: "notificacionesBreB@bbva.com", Subject: "Transferencia Bre-B exitosa", Body: body,
+		ReceivedAt: time.Date(2026, 12, 22, 13, 25, 0, 0, time.UTC),
+	}, loc)
+	if !ok {
+		t.Fatal("Bre-B transfer not parsed")
+	}
+	if p.InstitutionSlug != "bbva-colombia" {
+		t.Errorf("institution = %q, want bbva-colombia", p.InstitutionSlug)
+	}
+	if p.Direction != domain.DirectionOut || p.Amount.String() != "50000" {
+		t.Errorf("got %s %s", p.Direction, p.Amount.String())
+	}
+
+	// With a sender that names no bank, the body is still the fallback.
+	p, ok = ParseAlert(AlertMessage{Channel: "sms", Sender: "unknown", Body: "DaviPlata: Pagaste $12.000 en CAFE."}, loc)
+	if !ok || p.InstitutionSlug != "daviplata" {
+		t.Errorf("fallback to body: ok=%v institution=%q", ok, p.InstitutionSlug)
+	}
+}
+
 // A real BBVA purchase receipt: a field list instead of a sentence, US-style
 // "$3,000.00" amount, and a marketing footer after the data.
 func TestParseAlertBBVAReceipt(t *testing.T) {

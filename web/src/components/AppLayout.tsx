@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { financeApi } from "../api/finance";
@@ -12,8 +12,13 @@ import { ConnectionStatus } from "./ConnectionStatus";
 import { HeaderMenu } from "./HeaderMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NavIcon } from "./NavIcon";
+import { PendingPrompt } from "./PendingPrompt";
 import { Seal } from "./Seal";
 import { usePrivacy } from "../privacy/PrivacyContext";
+
+// Every page mounts its own AppLayout, so "already offered" lives at module
+// level: it resets only when the app is (re)opened, not on navigation.
+let pendingPromptHandled = false;
 
 const NAV: ReadonlyArray<{
   to: string;
@@ -63,6 +68,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
     void resyncPush();
   }, []);
 
+  const [promptOpen, setPromptOpen] = useState(false);
+  const closePrompt = useCallback(() => setPromptOpen(false), []);
+  useEffect(() => {
+    if (pendingPromptHandled || !inboxCount.data) return;
+    pendingPromptHandled = true;
+    // On the inbox itself the items are already in front of the user.
+    if (pending > 0 && pathname !== "/inbox") setPromptOpen(true);
+  }, [inboxCount.data, pending, pathname]);
+
   useEffect(() => {
     const active = NAV.find((item) => item.to === pathname);
     const pageTitle = active ? t(active.labelKey) : "Okane";
@@ -70,6 +84,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [pathname, language, t]);
 
   async function onLogout() {
+    pendingPromptHandled = false; // the next sign-in counts as entering the app again
     await logout();
     navigate("/login", { replace: true });
   }
@@ -217,6 +232,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           ))}
         </div>
       </nav>
+      {promptOpen && <PendingPrompt onClose={closePrompt} />}
     </div>
   );
 }

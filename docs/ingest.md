@@ -38,6 +38,22 @@ the free Render instance sleeps (the request wakes it; if the wake-up is slow
 the script simply retries on the next run). If a bank is missing, add its
 sender address to `SENDERS`.
 
+### If bank e-mails do not arrive
+
+The script lives in your Google account, not in this repo: changing
+`okane-forwarder.gs` here does nothing until you paste the new version into
+the Apps Script editor and save.
+
+1. Paste the latest file, **Save**, then run `backfill` once (re-sends the
+   last 48 hours; okane ignores repeats). Mails that arrived before a fix are
+   otherwise never re-sent, because the script only looks forward.
+2. Open **Executions** (left sidebar) and check the log: each message prints
+   `HTTP <code>`. `201 queued` means it worked, `200 ignored` means the parser
+   did not read it, `401` means the token was revoked, `5xx` means the server
+   was asleep or is failing.
+3. Confirm the **trigger** exists (clock icon): run `install` once if not.
+4. Confirm the server running okane includes the parser fix (redeploy).
+
 ## 3. iPhone SMS (Nequi, DaviPlata, bank SMS)
 
 Shortcuts app → **Automation → + → Message**:

@@ -46,15 +46,28 @@ function install() {
   forwardBankAlerts();
 }
 
-function forwardBankAlerts() {
+/**
+ * Run by hand after adding a sender or fixing the parser: re-sends the last
+ * `hours` hours of bank mail (default 48). okane ignores repeats, so this is
+ * safe. Use it when mails that arrived before the fix never showed up.
+ */
+function backfill(hours) {
+  const h = typeof hours === 'number' ? hours : 48;
+  forwardBankAlerts(Date.now() - h * 3600 * 1000 + OVERLAP_MS);
+}
+
+function forwardBankAlerts(sinceOverride) {
   const props = PropertiesService.getScriptProperties();
   const url = props.getProperty('OKANE_URL');
   const token = props.getProperty('OKANE_TOKEN');
   if (!url || !token) throw new Error('Set OKANE_URL and OKANE_TOKEN in Script properties');
 
   // First run: only the last day, so installing does not flood the queue.
-  const since = Number(props.getProperty('LAST_SEEN') || Date.now() - 24 * 3600 * 1000);
-  const query = '{' + SENDERS.map((s) => 'from:' + s).join(' ') + '} newer_than:2d';
+  const since =
+    typeof sinceOverride === 'number'
+      ? sinceOverride
+      : Number(props.getProperty('LAST_SEEN') || Date.now() - 24 * 3600 * 1000);
+  const query = '{' + SENDERS.map((s) => 'from:' + s).join(' ') + '} newer_than:7d';
 
   const messages = [];
   GmailApp.search(query, 0, 100).forEach((thread) => {
@@ -63,6 +76,7 @@ function forwardBankAlerts() {
     });
   });
   messages.sort((a, b) => a.getDate() - b.getDate());
+  Logger.log('okane: %s message(s) to forward', messages.length);
 
   let lastSeen = since;
   for (const m of messages) {
@@ -81,9 +95,12 @@ function forwardBankAlerts() {
       }),
     });
     const code = res.getResponseCode();
+    Logger.log('okane: %s "%s" -> HTTP %s %s', m.getFrom(), m.getSubject(), code, res.getContentText().slice(0, 200));
     if (code === 401) throw new Error('okane rejected the token: create a new one');
     if (code >= 500 || code === 429) break; // server waking up: retry next run
     lastSeen = Math.max(lastSeen, m.getDate().getTime());
   }
-  props.setProperty('LAST_SEEN', String(lastSeen));
+  // Never move the marker backwards (a backfill starts from an older point).
+  const stored = Number(props.getProperty('LAST_SEEN') || 0);
+  props.setProperty('LAST_SEEN', String(Math.max(stored, lastSeen)));
 }

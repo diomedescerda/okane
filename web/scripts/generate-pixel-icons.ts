@@ -81,7 +81,7 @@ function icon(size: number, fill: number, transparent = false): Buffer {
 }
 
 const outputs: Record<string, Buffer> = {
-  "favicon-32.png": icon(32, 1, true),
+  "favicon-48.png": icon(48, 1, true),
   "apple-touch-icon.png": icon(180, 0.9),
   "icons/seal-192.png": icon(192, 0.9),
   "icons/seal-512.png": icon(512, 0.9),

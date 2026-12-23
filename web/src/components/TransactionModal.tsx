@@ -12,6 +12,7 @@ import {
   type Transaction,
 } from "../api/finance";
 import { useI18n } from "../i18n/I18nContext";
+import { popCoins } from "../lib/coins";
 import { dateInputToISO, isoToDateInput, todayInputValue } from "../lib/format";
 
 import { Modal } from "./Modal";
@@ -53,7 +54,7 @@ export function TransactionModal({
   const groups = categoryGroups(categories, direction);
 
   const mutation = useMutation({
-    mutationFn: () => {
+    mutationFn: (_button: Element | null) => {
       const trimmedAmount = amount.trim();
       if (editing) {
         const patch: Record<string, unknown> = {};
@@ -82,7 +83,8 @@ export function TransactionModal({
         occurred_at: dateInputToISO(date),
       });
     },
-    onSuccess: () => {
+    onSuccess: (_, button) => {
+      if (!editing) popCoins(button);
       void queryClient.invalidateQueries({ queryKey: ["transactions"] });
       void queryClient.invalidateQueries({ queryKey: ["summary"] });
       void queryClient.invalidateQueries({ queryKey: ["months"] });
@@ -97,7 +99,7 @@ export function TransactionModal({
     const value = Number(amount);
     if (!Number.isFinite(value) || value <= 0 || !description.trim() || (!editing && !accountId))
       return;
-    mutation.mutate();
+    mutation.mutate((event.nativeEvent as SubmitEvent).submitter);
   }
 
   function switchDirection(next: Direction) {
@@ -264,7 +266,7 @@ export function TransactionModal({
         </div>
 
         {error && (
-          <p className="rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-sm text-rose-300">
+          <p role="alert" className="rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-sm text-rose-300">
             {error}
           </p>
         )}

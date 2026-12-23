@@ -55,7 +55,8 @@ export function InboxCard({
   busy: boolean;
   /** Drop the card chrome when already rendered inside a dialog. */
   bare?: boolean;
-  onConfirm: (patch: InboxPatch) => void;
+  /** Gets the button that was pressed too, for the coin to jump out of. */
+  onConfirm: (patch: InboxPatch, button: Element | null) => void;
   onDismiss: () => void;
 }) {
   const { t, tCategory } = useI18n();
@@ -84,7 +85,7 @@ export function InboxCard({
     if (accountId !== (item.account_id ?? "")) patch.account_id = accountId || null;
     if (categoryId !== (item.category_id ?? "")) patch.category_id = categoryId || null;
     if (date !== initialDate) patch.occurred_at = dateInputToISO(date);
-    onConfirm(patch);
+    onConfirm(patch, (event.nativeEvent as SubmitEvent).submitter);
   }
 
   function switchDirection(next: Direction) {
@@ -94,7 +95,7 @@ export function InboxCard({
   }
 
   return (
-    <form onSubmit={submit} className={bare ? "space-y-4" : "surface-card space-y-4 p-4 sm:p-5"}
+    <form onSubmit={submit} className={`next-card space-y-4 ${bare ? "" : "surface-card p-4 sm:p-5"}`}
       aria-label={t("inbox.upNext")}>
       <div className="flex flex-wrap items-center gap-2">
         <ChannelTag item={item} />

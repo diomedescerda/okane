@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 
@@ -7,6 +7,7 @@ import { Brand } from "../components/Brand";
 import { ConnectionStatus } from "../components/ConnectionStatus";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { useI18n } from "../i18n/I18nContext";
+import { irisOpen } from "../lib/iris";
 
 export function LoginPage() {
   const { user, login, register } = useAuth();
@@ -21,6 +22,10 @@ export function LoginPage() {
 
   useEffect(() => {
     document.title = "おかね · Okane";
+  }, []);
+
+  useLayoutEffect(() => {
+    void irisOpen();
   }, []);
 
   if (user) return <Navigate to="/" replace />;

@@ -141,7 +141,7 @@ export function InstitutionModal({ onClose }: InstitutionModalProps) {
         <p className="text-xs text-slate-500">{t("institutionModal.hint")}</p>
 
         {error && (
-          <p className="rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-sm text-rose-300">
+          <p role="alert" className="rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-sm text-rose-300">
             {error}
           </p>
         )}

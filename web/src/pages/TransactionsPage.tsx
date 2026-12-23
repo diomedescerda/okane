@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { financeApi, monthRange, type Direction, type Transaction } from "../api/finance";
-import { AppLayout } from "../components/AppLayout";
 import { TransactionModal } from "../components/TransactionModal";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
+import { isBeingDeleted } from "../lib/motion";
 import { currentMonthValue, formatDate } from "../lib/format";
 
 const PAGE_SIZE = 50;
@@ -95,8 +95,8 @@ export function TransactionsPage() {
   }
 
   return (
-    <AppLayout>
-      <div className="mx-auto max-w-6xl space-y-6 animate-fade-up">
+    <>
+      <div className="mx-auto max-w-6xl space-y-6">
         <div className="page-header">
           <h1 className="text-2xl font-semibold tracking-tight">{t("nav.transactions")}</h1>
           {accounts.length > 0 ? (
@@ -203,7 +203,10 @@ export function TransactionsPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-800/80">
                     {transactions.map((transaction) => (
-                      <tr key={transaction.id}>
+                      <tr
+                        key={transaction.id}
+                        className={isBeingDeleted(deleteMutation, transaction.id) ? "defeated" : undefined}
+                      >
                         <td
                           data-col="date"
                           data-label={t("transactions.colDate")}
@@ -338,6 +341,6 @@ export function TransactionsPage() {
           onClose={() => setModal(null)}
         />
       )}
-    </AppLayout>
+    </>
   );
 }

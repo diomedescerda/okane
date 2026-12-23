@@ -2,12 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { financeApi, type InboxPatch } from "../api/finance";
-import { AppLayout } from "../components/AppLayout";
 import { ConnectModal } from "../components/ConnectModal";
 import { Amount, ChannelTag, INBOX_KEYS, InboxCard, LEDGER_KEYS } from "../components/InboxCard";
 import { NotificationsCard } from "../components/NotificationsCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
+import { JACKPOT, popCoins } from "../lib/coins";
 
 export function InboxPage() {
   const queryClient = useQueryClient();
@@ -37,9 +37,10 @@ export function InboxPage() {
   }
 
   const confirmMutation = useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch?: InboxPatch }) =>
+    mutationFn: ({ id, patch }: { id: string; patch?: InboxPatch; button: Element | null }) =>
       financeApi.confirmInboxItem(id, patch),
-    onSuccess: (transaction) => {
+    onSuccess: (transaction, { button }) => {
+      popCoins(button, items.length > 1 ? 1 : JACKPOT);
       setSelectedId(null);
       setFlash({ message: t("inbox.saved", { account: transaction.account_name }) });
       refresh(true);
@@ -66,11 +67,14 @@ export function InboxPage() {
   });
 
   const confirmAllMutation = useMutation({
-    mutationFn: async (ids: string[]) => {
+    mutationFn: async ({ ids }: { ids: string[]; button: Element }) => {
       for (const id of ids) await financeApi.confirmInboxItem(id);
       return ids.length;
     },
-    onSuccess: () => setFlash(null),
+    onSuccess: (count, { button }) => {
+      popCoins(button, count);
+      setFlash(null);
+    },
     onSettled: () => {
       setSelectedId(null);
       refresh(true);
@@ -82,8 +86,8 @@ export function InboxPage() {
   const actionError = confirmMutation.error ?? dismissMutation.error ?? confirmAllMutation.error;
 
   return (
-    <AppLayout>
-      <div className="mx-auto max-w-3xl space-y-5 animate-fade-up">
+    <>
+      <div className="mx-auto max-w-3xl space-y-5">
         <div className="page-header">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight">{t("nav.inbox")}</h1>
@@ -136,7 +140,12 @@ export function InboxPage() {
                 <button
                   className="btn-ghost min-h-9 px-3 text-sm"
                   disabled={busy}
-                  onClick={() => confirmAllMutation.mutate(readyItems.map((item) => item.id))}
+                  onClick={(event) =>
+                    confirmAllMutation.mutate({
+                      ids: readyItems.map((item) => item.id),
+                      button: event.currentTarget,
+                    })
+                  }
                 >
                   {t("inbox.confirmAllReady", { count: readyItems.length })}
                 </button>
@@ -149,7 +158,7 @@ export function InboxPage() {
               accounts={accounts}
               categories={categories}
               busy={busy}
-              onConfirm={(patch) => confirmMutation.mutate({ id: current.id, patch })}
+              onConfirm={(patch, button) => confirmMutation.mutate({ id: current.id, patch, button })}
               onDismiss={() => dismissMutation.mutate(current.id)}
             />
 
@@ -181,7 +190,7 @@ export function InboxPage() {
         )}
       </div>
       {connectOpen && <ConnectModal onClose={() => setConnectOpen(false)} />}
-    </AppLayout>
+    </>
   );
 }
 

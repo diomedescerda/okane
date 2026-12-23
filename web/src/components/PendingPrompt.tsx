@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { financeApi, type InboxPatch } from "../api/finance";
 import { useI18n } from "../i18n/I18nContext";
+import { JACKPOT, popCoins } from "../lib/coins";
 import { INBOX_KEYS, InboxCard, LEDGER_KEYS } from "./InboxCard";
 import { Modal } from "./Modal";
 
@@ -32,9 +33,10 @@ export function PendingPrompt({ onClose }: { onClose: () => void }) {
   }
 
   const confirmMutation = useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch?: InboxPatch }) =>
+    mutationFn: ({ id, patch }: { id: string; patch?: InboxPatch; button: Element | null }) =>
       financeApi.confirmInboxItem(id, patch),
-    onSuccess: () => {
+    onSuccess: (_, { button }) => {
+      popCoins(button, items.length > 1 ? 1 : JACKPOT);
       setUndoId(null);
       refresh(true);
     },
@@ -54,10 +56,13 @@ export function PendingPrompt({ onClose }: { onClose: () => void }) {
     },
   });
   const confirmAllMutation = useMutation({
-    mutationFn: async (ids: string[]) => {
+    mutationFn: async ({ ids }: { ids: string[]; button: Element }) => {
       for (const id of ids) await financeApi.confirmInboxItem(id);
     },
-    onSuccess: () => setUndoId(null),
+    onSuccess: (_, { ids, button }) => {
+      popCoins(button, ids.length);
+      setUndoId(null);
+    },
     onSettled: () => refresh(true),
   });
 
@@ -74,6 +79,7 @@ export function PendingPrompt({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal
+      encounter
       title={t("inbox.promptTitle", { count: items.length })}
       onClose={onClose}
       footer={
@@ -86,7 +92,12 @@ export function PendingPrompt({ onClose }: { onClose: () => void }) {
               type="button"
               className="btn-ghost"
               disabled={busy}
-              onClick={() => confirmAllMutation.mutate(readyItems.map((item) => item.id))}
+              onClick={(event) =>
+                confirmAllMutation.mutate({
+                  ids: readyItems.map((item) => item.id),
+                  button: event.currentTarget,
+                })
+              }
             >
               {t("inbox.confirmAllReady", { count: readyItems.length })}
             </button>
@@ -127,7 +138,7 @@ export function PendingPrompt({ onClose }: { onClose: () => void }) {
             categories={categories}
             busy={busy}
             bare
-            onConfirm={(patch) => confirmMutation.mutate({ id: current.id, patch })}
+            onConfirm={(patch, button) => confirmMutation.mutate({ id: current.id, patch, button })}
             onDismiss={() => dismissMutation.mutate(current.id)}
           />
         )}

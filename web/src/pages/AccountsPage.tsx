@@ -5,10 +5,10 @@ import { Link } from "react-router-dom";
 import { financeApi, type Account } from "../api/finance";
 import { AccountModal } from "../components/AccountModal";
 import { ImportModal } from "../components/ImportModal";
-import { AppLayout } from "../components/AppLayout";
 import { PixelCard } from "../components/PixelCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
+import { isBeingDeleted } from "../lib/motion";
 
 export function AccountsPage() {
   const queryClient = useQueryClient();
@@ -42,8 +42,8 @@ export function AccountsPage() {
   }
 
   return (
-    <AppLayout>
-      <div className="mx-auto max-w-5xl space-y-6 animate-fade-up">
+    <>
+      <div className="mx-auto max-w-5xl space-y-6">
         <div className="page-header">
           <h1 className="text-2xl font-semibold tracking-tight">{t("nav.accounts")}</h1>
           <button className="btn-primary" onClick={() => setModal({})}>
@@ -68,7 +68,10 @@ export function AccountsPage() {
         ) : (
           <ul className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {accounts.map((account) => (
-              <li key={account.id} className="flex min-w-0 flex-col gap-3">
+              <li
+                key={account.id}
+                className={`flex min-w-0 flex-col gap-3 ${isBeingDeleted(deleteMutation, account.id) ? "defeated" : ""}`}
+              >
                 <button
                   type="button"
                   className="block text-left transition-transform duration-75 hover:-translate-x-0.5 hover:-translate-y-0.5"
@@ -119,6 +122,6 @@ export function AccountsPage() {
       {importModal && (
         <ImportModal account={importModal.account} onClose={() => setImportModal(null)} />
       )}
-    </AppLayout>
+    </>
   );
 }

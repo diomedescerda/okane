@@ -4,6 +4,7 @@ import { useI18n } from "../i18n/I18nContext";
 import type { TranslationKey } from "../lib/i18n";
 import { SEAL_COLORS } from "../lib/seal";
 import { Seal } from "./Seal";
+import { Tally } from "./Tally";
 
 /** Draws a small bitmap ("." = empty) as crisp SVG rectangles. */
 export function Sprite({
@@ -246,7 +247,8 @@ export function TotalCard({
   className,
 }: {
   accounts: Account[];
-  netWorth: number;
+  /** Undefined while it loads. */
+  netWorth: number | undefined;
   currency: string;
   liquidCash: number;
   investments: number;
@@ -299,9 +301,13 @@ export function TotalCard({
           <div
             className="font-display mt-[1.5cqw] truncate text-[7.2cqw] leading-tight tabular-nums"
             style={{ textShadow: `3px 3px 0 ${inkShadow}` }}
-            title={formatMoney(netWorth, currency)}
+            title={netWorth === undefined ? undefined : formatMoney(netWorth, currency)}
           >
-            {formatMoney(netWorth, currency).replace("\u2212", "-")}
+            <Tally
+              id="net-worth"
+              value={netWorth}
+              format={(value) => formatMoney(value, currency).replace("\u2212", "-")}
+            />
           </div>
         </div>
 

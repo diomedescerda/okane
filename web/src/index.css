@@ -82,6 +82,9 @@
   --radius-2xl: 0;
   --radius-3xl: 0;
   --radius-4xl: 0;
+
+  /* The transition utilities move in whole frames too. */
+  --default-transition-timing-function: steps(5);
 }
 
 :root {
@@ -151,16 +154,6 @@ a {
 }
 
 /* Steps instead of easing: motion moves in whole frames, like sprites. */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @keyframes bar-grow-y {
   from {
     transform: scaleY(0.04);
@@ -187,9 +180,49 @@ a {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-@keyframes dialog-enter {
-  from { opacity: 0; transform: translateY(calc(-50% + 12px)) scale(0.98); }
-  to { opacity: 1; transform: translateY(-50%) scale(1); }
+/* RPG window: a dot stretches into a line, and the line opens into the box. */
+@keyframes window-open {
+  from { transform: translateY(-50%) scale(0, 0.02); }
+  40% { transform: translateY(-50%) scale(1, 0.02); }
+  to { transform: translateY(-50%) scale(1); }
+}
+/* Bars close in from both sides, like a battle about to start. */
+@keyframes encounter {
+  from { background-position: -100vw 0, 100vw 0; }
+  to { background-position: 0 0, 0 0; }
+}
+@keyframes menu-drop {
+  from { clip-path: inset(0 -8px 100% -8px); }
+  to { clip-path: inset(0 -8px -8px -8px); }
+}
+/* The picked tab's icon jumps, lands and settles. */
+@keyframes hop {
+  30% { translate: 0 -6px; }
+  60% { translate: 0 0; }
+  80% { translate: 0 -2px; }
+}
+@keyframes pop {
+  from { scale: 0; }
+  60% { scale: 1.4; }
+}
+@keyframes bob {
+  50% { translate: 0 -4px; }
+}
+/* Took a hit. */
+@keyframes hit {
+  0%, 40% { translate: -4px 0; }
+  20%, 60% { translate: 4px 0; }
+  80% { translate: -2px 0; }
+}
+@keyframes defeated {
+  from { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+@keyframes next-card {
+  from { translate: 0 -24px; }
+}
+@keyframes coin-spin {
+  to { background-position: 100% 0; }
 }
 @keyframes icon-enter {
   from { opacity: 0; transform: scale(0.7); }
@@ -198,6 +231,39 @@ a {
 @keyframes chart-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
+}
+
+/*
+ * Ghosts: a page or dialog React has just removed, shown a moment longer while
+ * it leaves (see lib/motion.ts). Coming back restarts every animation inside,
+ * so those stay off. Pages leave behind #root, under the header and the menu.
+ */
+.ghost {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+}
+.ghost > .page-content,
+.ghost > * *,
+.ghost > * *::before,
+.ghost > * *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.ghost-dialog {
+  z-index: 50;
+}
+.ghost-dialog::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 10, 15, 0.82);
+  animation: page-enter 140ms steps(3) reverse forwards;
+}
+.ghost-dialog > .app-dialog {
+  display: flex;
+  flex-direction: column;
+  animation: window-open 140ms steps(3) reverse forwards;
 }
 
 /*
@@ -257,6 +323,88 @@ input[type="radio"] {
   .page-content {
     animation: page-enter 180ms steps(4);
   }
+  /*
+   * The selected tab: a red block that glides along the menu. It moves with top
+   * and left because Safari rounds the percentages of translate to whole pixels,
+   * and the block would drift off the last tabs.
+   */
+  .tab-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--px-red);
+    border: var(--px) solid var(--px-ink);
+    box-shadow: 2px 2px 0 var(--px-ink);
+    transition: inset 200ms steps(6);
+  }
+  .app-sidebar .tab-cursor {
+    top: calc(var(--tab) * (100% + var(--tab-gap)) / var(--tabs));
+    width: 100%;
+    height: calc((100% + var(--tab-gap)) / var(--tabs) - var(--tab-gap));
+  }
+  .mobile-nav .tab-cursor {
+    left: calc(var(--tab) * (100% + var(--tab-gap)) / var(--tabs));
+    width: calc((100% + var(--tab-gap)) / var(--tabs) - var(--tab-gap));
+    height: 100%;
+  }
+  nav .active svg {
+    animation: hop 320ms steps(3);
+  }
+  .pop {
+    animation: pop 240ms steps(4);
+  }
+  .bob {
+    animation: bob 1s steps(1) infinite;
+  }
+  [role="alert"] {
+    animation: hit 240ms steps(1);
+  }
+  /* A row on its way out blinks like a beaten enemy until it is gone. */
+  .defeated {
+    animation: defeated 400ms steps(1) infinite;
+  }
+  .next-card {
+    animation: next-card 160ms steps(4);
+  }
+  /* A spinning coin: four 9×9 frames side by side. */
+  .coin {
+    display: inline-block;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23f8b800' d='M2 0h5v1h-5zM2 8h5v1h-5zM12 0h3v1h-3zM12 8h3v1h-3zM22 0h1v1h-1zM22 8h1v1h-1zM30 0h3v1h-3zM30 8h3v1h-3zM1 1h7v1h-7zM1 7h7v1h-7zM11 1h5v7h-5zM21 1h3v7h-3zM29 1h5v7h-5zM0 2h9v5h-9z'/%3E%3Cpath fill='%23ffd75e' d='M2 0h5v1h-5zM2 8h5v1h-5zM12 0h3v1h-3zM12 8h3v1h-3zM22 0h1v1h-1zM30 0h3v1h-3zM30 8h3v1h-3zM1 1h1v1h-1zM1 7h1v1h-1zM7 1h1v1h-1zM7 7h1v1h-1zM11 1h1v7h-1zM15 1h1v7h-1zM21 1h1v7h-1zM29 1h1v7h-1zM33 1h1v7h-1zM0 2h1v5h-1zM8 2h1v5h-1z'/%3E%3Cpath fill='%237a5500' d='M23 1h1v7h-1zM3 2h3v1h-3zM3 4h3v1h-3zM3 6h3v1h-3zM13 2h1v5h-1zM31 2h1v5h-1zM3 3h1v1h-1zM5 5h1v1h-1zM22 8h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 400% 100%;
+    animation: coin-spin 480ms steps(4, jump-none) infinite;
+  }
+  /* Coins popping out of a button (see lib/coins.ts). */
+  .coins {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+    pointer-events: none;
+  }
+  .coins .coin {
+    position: absolute;
+    width: 27px;
+    height: 27px;
+    margin: -27px 0 0 -13px;
+    opacity: 0; /* Hidden until its turn to fly, and again once it lands. */
+    animation-duration: 240ms;
+  }
+  .iris {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
   .pixel-card {
     transition: translate 160ms steps(4), filter 160ms steps(4);
   }
@@ -287,9 +435,6 @@ input[type="radio"] {
       0 0 0 var(--px) var(--px-ink),
       6px 6px 0 var(--px) var(--px-ink);
   }
-  .animate-fade-up {
-    animation: fade-up 240ms steps(4) both;
-  }
   /* Bars grow in frames and are cut into blocks, like an HP gauge. */
   .animate-bar-y {
     transform-origin: bottom;
@@ -300,18 +445,6 @@ input[type="radio"] {
     transform-origin: left;
     animation: bar-grow-x 480ms steps(8) both;
     mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
-  }
-  .stagger-1 {
-    animation-delay: 40ms;
-  }
-  .stagger-2 {
-    animation-delay: 80ms;
-  }
-  .stagger-3 {
-    animation-delay: 120ms;
-  }
-  .stagger-4 {
-    animation-delay: 160ms;
   }
   .blink {
     animation: blink 1s steps(1) infinite;
@@ -492,10 +625,11 @@ input[type="radio"] {
     font-size: 1.35rem;
   }
   .header-menu {
-    animation: page-enter 120ms steps(3);
+    animation: menu-drop 140ms steps(5);
   }
   .app-main {
     padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    overflow: clip; /* The next page waits past the edge before it scrolls in. */
   }
   .mobile-nav {
     background: var(--color-slate-900);
@@ -534,11 +668,22 @@ input[type="radio"] {
   .app-dialog[open] {
     display: flex;
     flex-direction: column;
-    animation: dialog-enter 200ms steps(5);
+    animation: window-open 220ms steps(4);
   }
   .app-dialog::backdrop {
     background: rgba(11, 10, 15, 0.82);
     animation: page-enter 160ms steps(4);
+  }
+  /* The bars tile into the usual backdrop; the window opens once they meet. */
+  .app-dialog.encounter[open] {
+    animation-delay: 280ms;
+    animation-fill-mode: backwards;
+  }
+  .app-dialog.encounter::backdrop {
+    background:
+      repeating-linear-gradient(rgba(11, 10, 15, 0.82) 0 24px, transparent 24px 48px) no-repeat,
+      repeating-linear-gradient(transparent 0 24px, rgba(11, 10, 15, 0.82) 24px 48px) no-repeat;
+    animation: encounter 280ms steps(7) backwards;
   }
   @media (min-width: 1024px) {
     .app-main {
@@ -552,6 +697,9 @@ input[type="radio"] {
   *, *::before, *::after {
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
+  }
+  ::backdrop {
+    animation: none !important;
   }
 }
 

@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import { financeApi, monthRange, type MonthTotal } from "../api/finance";
-import { AppLayout } from "../components/AppLayout";
 import { ChartDetailModal, type ChartDetailSpec } from "../components/ChartDetailModal";
 import { TotalCard } from "../components/PixelCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
+import { Tally } from "../components/Tally";
 import { useI18n } from "../i18n/I18nContext";
 import {
   computeBarHeightPct,
@@ -67,42 +67,32 @@ export function DashboardPage() {
   const currency = accounts[0]?.currency ?? "COP";
 
   if (accountsQuery.isLoading) {
-    return (
-      <AppLayout>
-        <Loading />
-      </AppLayout>
-    );
+    return <Loading />;
   }
 
   if (accountsQuery.error) {
-    return (
-      <AppLayout>
-        <ErrorMessage message={tError(accountsQuery.error, "common.somethingWentWrong")} />
-      </AppLayout>
-    );
+    return <ErrorMessage message={tError(accountsQuery.error, "common.somethingWentWrong")} />;
   }
 
   if (accounts.length === 0) {
     return (
-      <AppLayout>
-        <div className="mx-auto max-w-5xl space-y-6 animate-fade-up">
-          <div className="page-header">
-            <h1 className="text-2xl font-semibold tracking-tight">{t("nav.overview")}</h1>
-            <span className="text-sm capitalize text-slate-400">
-              {formatMonthLong(selectedMonth, language)}
-            </span>
-          </div>
-          <EmptyState
-            icon="🏦"
-            title={t("dashboard.noAccountsTitle")}
-            description={t("dashboard.noAccountsDescription")}
-          >
-            <Link to="/accounts" className="btn-primary">
-              {t("dashboard.addAccount")}
-            </Link>
-          </EmptyState>
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="page-header">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("nav.overview")}</h1>
+          <span className="text-sm capitalize text-slate-400">
+            {formatMonthLong(selectedMonth, language)}
+          </span>
         </div>
-      </AppLayout>
+        <EmptyState
+          icon="🏦"
+          title={t("dashboard.noAccountsTitle")}
+          description={t("dashboard.noAccountsDescription")}
+        >
+          <Link to="/accounts" className="btn-primary">
+            {t("dashboard.addAccount")}
+          </Link>
+        </EmptyState>
+      </div>
     );
   }
 
@@ -111,6 +101,8 @@ export function DashboardPage() {
   const netString = summary?.net ?? "0";
   const netNumber = Number(netString);
   const netWorth = summary?.net_worth ?? "0";
+  // Until the month's totals arrive, the scores keep their last number instead of dropping to 0.
+  const score = (amount: number) => (summaryQuery.isPending ? undefined : amount);
 
   const activeMonthRecord: MonthTotal =
     months.find((m) => m.month === selectedMonth) ?? {
@@ -144,10 +136,10 @@ export function DashboardPage() {
   const liquidity = computeLiquiditySummary(accounts);
 
   return (
-    <AppLayout>
+    <>
       <div className="mx-auto max-w-5xl space-y-7 pb-4">
         {/* Header + Interactive Month Selector */}
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between animate-fade-up">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-medium uppercase tracking-wider text-emerald-300/90">
               {formatMonthLong(selectedMonth, language)}
@@ -186,11 +178,11 @@ export function DashboardPage() {
         </header>
 
         {/* Summary: one card for all accounts, next to this month's totals */}
-        <section className="grid grid-cols-1 items-start gap-5 animate-fade-up lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
           <Link to="/accounts" aria-label={t("dashboard.manageCards")} className="block">
             <TotalCard
               accounts={accounts}
-              netWorth={Number(netWorth)}
+              netWorth={score(Number(netWorth))}
               currency={currency}
               liquidCash={liquidity.liquidCash}
               investments={liquidity.investments}
@@ -199,8 +191,10 @@ export function DashboardPage() {
           </Link>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
             <MetricCard
+              id="expenses"
               label={t("dashboard.expenses")}
-              value={`−${formatMoney(Math.abs(Number(totalExpenses)), currency)}`}
+              value={score(Math.abs(Number(totalExpenses)))}
+              format={(value) => `−${formatMoney(value, currency)}`}
               tone="negative"
               accent="red"
               badge={
@@ -215,14 +209,18 @@ export function DashboardPage() {
               }
             />
             <MetricCard
+              id="income"
               label={t("dashboard.income")}
-              value={`+${formatMoney(Math.abs(Number(totalIncome)), currency)}`}
+              value={score(Math.abs(Number(totalIncome)))}
+              format={(value) => `+${formatMoney(value, currency)}`}
               tone="positive"
               accent="green"
             />
             <MetricCard
+              id="net"
               label={t("dashboard.net")}
-              value={formatMoney(netNumber, currency)}
+              value={score(netNumber)}
+              format={(value) => formatMoney(value, currency)}
               tone={netNumber > 0 ? "positive" : netNumber < 0 ? "negative" : "neutral"}
               accent="yellow"
               badge={
@@ -239,7 +237,7 @@ export function DashboardPage() {
         </section>
 
         {/* Primary Row: Spending by Category (Pareto 80/20) + Redesigned 6-Month Cash Flow */}
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-5 animate-fade-up stagger-2">
+        <section className="grid grid-cols-1 gap-5 lg:grid-cols-5">
           {/* Spending by Category */}
           <div className="surface-card flex flex-col justify-between rounded-2xl p-5 lg:col-span-3">
             <div>
@@ -510,7 +508,7 @@ export function DashboardPage() {
 
         {/* Decision Insights Section */}
         <section
-          className="space-y-4 animate-fade-up stagger-3"
+          className="space-y-4"
           aria-label={t("dashboard.decisionSectionTitle")}
         >
           <div>
@@ -915,7 +913,7 @@ export function DashboardPage() {
         </section>
 
         {/* Recent Transactions */}
-        <section className="surface-card rounded-2xl p-5 animate-fade-up stagger-4">
+        <section className="surface-card rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-medium text-slate-100">{t("dashboard.recentTransactions")}</h2>
             <Link to="/transactions" className="text-sm text-emerald-400 hover:text-emerald-300">
@@ -975,7 +973,7 @@ export function DashboardPage() {
           onClose={() => setDetail(null)}
         />
       )}
-    </AppLayout>
+    </>
   );
 }
 
@@ -988,14 +986,19 @@ const METRIC_ACCENTS = {
 
 /** A status window: controller-button color tag, label, big pixel number. */
 function MetricCard({
+  id,
   label,
   value,
+  format,
   tone,
   badge,
   accent,
 }: {
+  id: string;
   label: string;
-  value: string;
+  /** Undefined while it loads. */
+  value: number | undefined;
+  format: (value: number) => string;
   tone: "positive" | "negative" | "neutral";
   badge?: string;
   accent: keyof typeof METRIC_ACCENTS;
@@ -1018,10 +1021,10 @@ function MetricCard({
       </div>
       <div
         className={`font-display mt-3 truncate text-[clamp(0.95rem,4.4vw,1.2rem)] leading-normal tabular-nums [text-shadow:3px_3px_0_#0b0a0f] ${toneClass}`}
-        title={value}
+        title={value === undefined ? undefined : format(value)}
       >
         {/* The pixel face has no U+2212 minus; use the ASCII hyphen it does have. */}
-        {value.replace("\u2212", "-")}
+        <Tally id={id} value={value} format={(amount) => format(amount).replace("\u2212", "-")} />
       </div>
     </div>
   );

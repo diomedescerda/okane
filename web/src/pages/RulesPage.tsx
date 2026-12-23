@@ -9,9 +9,9 @@ import {
   type MatchType,
   type Rule,
 } from "../api/finance";
-import { AppLayout } from "../components/AppLayout";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
+import { isBeingDeleted } from "../lib/motion";
 import { formatDate } from "../lib/format";
 
 const FIELDS: MatchField[] = ["description", "merchant", "amount", "reference"];
@@ -161,7 +161,7 @@ function RuleForm({ onDone }: { onDone: () => void }) {
           {createMutation.isPending ? t("common.saving") : t("rules.createRule")}
         </button>
       </div>
-      {error && <p className="text-sm text-rose-400 sm:col-span-2">{error}</p>}
+      {error && <p role="alert" className="text-sm text-rose-400 sm:col-span-2">{error}</p>}
     </form>
   );
 }
@@ -212,8 +212,8 @@ export function RulesPage() {
   }
 
   return (
-    <AppLayout>
-      <div className="mx-auto max-w-4xl space-y-6 animate-fade-up">
+    <>
+      <div className="mx-auto max-w-4xl space-y-6">
         <div className="page-header">
           <h1 className="text-2xl font-semibold tracking-tight">{t("nav.rules")}</h1>
           {!adding && (
@@ -251,7 +251,12 @@ export function RulesPage() {
               </thead>
               <tbody className="divide-y divide-slate-800/80">
                 {rules.map((rule) => (
-                  <tr key={rule.id} className={rule.enabled ? "" : "opacity-50"}>
+                  <tr
+                    key={rule.id}
+                    className={
+                      isBeingDeleted(deleteMutation, rule.id) ? "defeated" : rule.enabled ? "" : "opacity-50"
+                    }
+                  >
                     <td data-col="when" data-label={t("rules.colWhen")} className="px-4 py-3">
                       <span className="text-slate-500">{tMatchField(rule.field)}</span>{" "}
                       <span className="text-slate-300">{tMatchType(rule.match_type)}</span>{" "}
@@ -323,6 +328,6 @@ export function RulesPage() {
           </div>
         )}
       </div>
-    </AppLayout>
+    </>
   );
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { useAuth } from "./auth/AuthContext";
+import { AppLayout } from "./components/AppLayout";
 import { Brand } from "./components/Brand";
 import { useI18n } from "./i18n/I18nContext";
 import { AccountsPage } from "./pages/AccountsPage";
@@ -19,7 +20,10 @@ function Protected({ children }: { children: ReactNode }) {
     return (
       <div role="status" className="flex min-h-dvh flex-col items-center justify-center gap-6 text-slate-500">
         <Brand stacked />
-        <span>{t("app.loadingAccounts")}</span>
+        <span className="flex items-center gap-2.5">
+          <span className="coin" aria-hidden="true" />
+          {t("app.loadingAccounts")}
+        </span>
       </div>
     );
   }
@@ -31,54 +35,21 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      {/* One shell for every page: the menu stays put while pages scroll past it. */}
       <Route
-        path="/"
         element={
           <Protected>
-            <DashboardPage />
+            <AppLayout />
           </Protected>
         }
-      />
-      <Route
-        path="/inbox"
-        element={
-          <Protected>
-            <InboxPage />
-          </Protected>
-        }
-      />
-      <Route
-        path="/transactions"
-        element={
-          <Protected>
-            <TransactionsPage />
-          </Protected>
-        }
-      />
-      <Route
-        path="/accounts"
-        element={
-          <Protected>
-            <AccountsPage />
-          </Protected>
-        }
-      />
-      <Route
-        path="/banks"
-        element={
-          <Protected>
-            <BanksPage />
-          </Protected>
-        }
-      />
-      <Route
-        path="/rules"
-        element={
-          <Protected>
-            <RulesPage />
-          </Protected>
-        }
-      />
+      >
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/inbox" element={<InboxPage />} />
+        <Route path="/transactions" element={<TransactionsPage />} />
+        <Route path="/accounts" element={<AccountsPage />} />
+        <Route path="/banks" element={<BanksPage />} />
+        <Route path="/rules" element={<RulesPage />} />
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

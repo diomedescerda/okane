@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 
 import { financeApi, type Institution, type InstitutionType } from "../api/finance";
 import { AccountModal } from "../components/AccountModal";
-import { AppLayout } from "../components/AppLayout";
 import { InstitutionIcon } from "../components/InstitutionIcon";
 import { InstitutionModal } from "../components/InstitutionModal";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
@@ -74,8 +73,8 @@ export function BanksPage() {
   }
 
   return (
-    <AppLayout>
-      <div className="mx-auto max-w-5xl space-y-8 animate-fade-up">
+    <>
+      <div className="mx-auto max-w-5xl space-y-8">
         <div className="page-header">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{t("nav.banks")}</h1>
@@ -243,6 +242,6 @@ export function BanksPage() {
       {accountModal && (
         <AccountModal defaultLinkId={accountModal.linkId} onClose={() => setAccountModal(null)} />
       )}
-    </AppLayout>
+    </>
   );
 }

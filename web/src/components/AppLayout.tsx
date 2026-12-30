@@ -14,8 +14,8 @@ import { useAuth } from "../auth/AuthContext";
 import { resyncPush, setAppBadge } from "../lib/push";
 import { useI18n } from "../i18n/I18nContext";
 import type { TranslationKey } from "../lib/i18n";
-import { irisOpen } from "../lib/iris";
-import { captureGhost, roomStep, scrollRooms, type Ghost } from "../lib/motion";
+import { captureGhost, roomStep, type Ghost } from "../lib/motion";
+import { changePage, openScene } from "../lib/stage";
 import { Brand } from "./Brand";
 import { ConnectionStatus } from "./ConnectionStatus";
 import { HeaderMenu } from "./HeaderMenu";
@@ -23,6 +23,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NavIcon } from "./NavIcon";
 import { PendingPrompt } from "./PendingPrompt";
 import { Seal } from "./Seal";
+import { StyleMenu } from "./StylePicker";
 import { resetTallies } from "./Tally";
 import { usePrivacy } from "../privacy/PrivacyContext";
 
@@ -54,7 +55,7 @@ const NAV: ReadonlyArray<{
 ];
 const BOTTOM_NAV = NAV.filter((item) => !item.desktopOnly);
 
-/** The current page. Going to another one scrolls the screen to it, like changing rooms. */
+/** The current page. Going to another one plays the style's page transition. */
 function Room() {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
@@ -81,7 +82,7 @@ function Room() {
     // the screen when you swipe back, so those pages just fade in.
     if (navigationType === "POP") return;
     window.scrollTo(0, 0);
-    scrollRooms(page.current!, ghost, step);
+    changePage(page.current!, ghost, step);
   }, [pathname, navigationType]);
 
   return (
@@ -91,7 +92,7 @@ function Room() {
   );
 }
 
-/** The red block behind the selected tab. It glides to the next one instead of jumping. */
+/** The block behind the selected tab. It glides to the next one instead of jumping. */
 function TabCursor({ index, count }: { index: number; count: number }) {
   if (index < 0) return null;
   return (
@@ -140,7 +141,7 @@ export function AppLayout() {
   const [entered, setEntered] = useState(false);
   useLayoutEffect(() => {
     let left = false;
-    void irisOpen().then(() => {
+    void openScene().then(() => {
       if (!left) setEntered(true);
     });
     return () => {
@@ -179,7 +180,7 @@ export function AppLayout() {
       >
         {t("layout.skipToContent")}
       </a>
-      <aside className="app-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r-[3px] border-[#0b0a0f] bg-slate-900 px-4 pb-6 pt-[max(2rem,env(safe-area-inset-top))] shadow-[3px_0_0_var(--color-slate-700)] lg:flex">
+      <aside className="app-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-slate-900 px-4 pb-6 pt-[max(2rem,env(safe-area-inset-top))] lg:flex">
         <Link
           to="/"
           aria-label={t("layout.okaneOverview")}
@@ -201,18 +202,16 @@ export function AppLayout() {
               to={item.to}
               end={item.to === "/"}
               className={({ isActive }) =>
-                `group relative flex min-h-12 items-center gap-3 border-[3px] border-transparent pl-7 pr-3 text-sm ${isActive ? "active text-white [text-shadow:2px_2px_0_#5a1000]" : "text-slate-300 hover:border-slate-700 hover:bg-slate-800"}`
+                `nav-link group relative flex min-h-12 items-center gap-3 border-[3px] border-transparent pl-7 pr-3 text-sm ${isActive ? "active" : "text-slate-300 hover:border-slate-700 hover:bg-slate-800"}`
               }
             >
-              <span aria-hidden="true" className="blink absolute left-2 hidden text-xs group-[.active]:block">
-                ▶
-              </span>
+              <span aria-hidden="true" className="tab-marker absolute left-2 hidden text-xs group-[.active]:block" />
               <NavIcon name={item.icon} />
               {t(item.labelKey)}
               {item.icon === "inbox" && pending > 0 && (
                 <span
                   key={pending}
-                  className="pop ml-auto border-2 border-[#0b0a0f] bg-amber-400 px-1.5 text-xs leading-5 tabular-nums text-[#0b0a0f] [text-shadow:none]"
+                  className="badge pop ml-auto px-1.5 text-xs leading-5 tabular-nums"
                   aria-label={t("inbox.badgeLabel", { count: pending })}
                 >
                   {pending}
@@ -221,8 +220,8 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto px-3 pt-8">
-          <Seal className="mb-3 size-8 opacity-60" />
+        <div className="sidebar-footer mt-auto px-3 pt-8">
+          <Seal className="sidebar-mark mb-3 size-8 opacity-60" />
           <p className="text-xs leading-relaxed text-slate-500">
             {t("layout.taglineLine1")}
             <br />
@@ -262,7 +261,7 @@ export function AppLayout() {
             >
               <NavIcon name="inbox" />
               {pending > 0 && (
-                <span key={pending} className="pop absolute -right-1.5 -top-1.5 min-w-5 border-2 border-[#0b0a0f] bg-amber-400 px-0.5 text-center text-[11px] leading-4 tabular-nums text-[#0b0a0f]">
+                <span key={pending} className="badge pop absolute -right-1.5 -top-1.5 min-w-5 px-0.5 text-center text-[11px] leading-4 tabular-nums">
                   {pending > 99 ? "99+" : pending}
                 </span>
               )}
@@ -277,6 +276,7 @@ export function AppLayout() {
             >
               <NavIcon key={String(amountsHidden)} name={amountsHidden ? "eyeOff" : "eye"} />
             </button>
+            <StyleMenu className="hidden lg:block" />
             <div className="hidden lg:block"><LanguageSwitcher /></div>
             {/* A new page closes the menu, also when you got there with Back. */}
             <HeaderMenu key={pathname} onLogout={onLogout} />
@@ -315,7 +315,7 @@ export function AppLayout() {
               end={item.to === "/"}
               aria-label={t(item.labelKey)}
               className={({ isActive }) =>
-                `relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 border-[3px] border-transparent px-1 text-[11px] leading-tight ${isActive ? "active text-white [text-shadow:1px_1px_0_#5a1000]" : "text-slate-400 hover:bg-slate-800"}`
+                `tab-link relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 border-[3px] border-transparent px-1 text-[11px] leading-tight ${isActive ? "active" : "text-slate-400 hover:bg-slate-800"}`
               }
             >
               <NavIcon name={item.icon} />

@@ -21,7 +21,7 @@ function Protected({ children }: { children: ReactNode }) {
       <div role="status" className="flex min-h-dvh flex-col items-center justify-center gap-6 text-slate-500">
         <Brand stacked />
         <span className="flex items-center gap-2.5">
-          <span className="coin" aria-hidden="true" />
+          <span className="loader" aria-hidden="true" />
           {t("app.loadingAccounts")}
         </span>
       </div>

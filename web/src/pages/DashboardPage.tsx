@@ -1,11 +1,11 @@
 import { usePrivateAmounts } from "../privacy/PrivacyContext";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import { financeApi, monthRange, type MonthTotal } from "../api/finance";
 import { ChartDetailModal, type ChartDetailSpec } from "../components/ChartDetailModal";
-import { TotalCard } from "../components/PixelCard";
+import { TotalCard } from "../components/BankCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { Tally } from "../components/Tally";
 import { useI18n } from "../i18n/I18nContext";
@@ -151,7 +151,7 @@ export function DashboardPage() {
 
           {months.length > 0 && (
             <div
-              className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/80 p-1 text-xs backdrop-blur-md"
+              className="month-picker flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/80 p-1 text-xs backdrop-blur-md"
               role="group"
               aria-label={t("dashboard.lastSixMonths")}
             >
@@ -196,7 +196,6 @@ export function DashboardPage() {
               value={score(Math.abs(Number(totalExpenses)))}
               format={(value) => `−${formatMoney(value, currency)}`}
               tone="negative"
-              accent="red"
               badge={
                 pareto.items.length > 0
                   ? (() => {
@@ -214,7 +213,6 @@ export function DashboardPage() {
               value={score(Math.abs(Number(totalIncome)))}
               format={(value) => `+${formatMoney(value, currency)}`}
               tone="positive"
-              accent="green"
             />
             <MetricCard
               id="net"
@@ -222,7 +220,6 @@ export function DashboardPage() {
               value={score(netNumber)}
               format={(value) => formatMoney(value, currency)}
               tone={netNumber > 0 ? "positive" : netNumber < 0 ? "negative" : "neutral"}
-              accent="yellow"
               badge={
                 savingsInfo.ratePct !== null
                   ? savingsInfo.ratePct >= 0
@@ -249,7 +246,7 @@ export function DashboardPage() {
                 {pareto.vitalFewCount > 0 && pareto.items.length > 1 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
                     <span className="size-1.5 rounded-full bg-emerald-300" />
-                    {t("dashboard.vitalFewHint", {
+                    {t(pareto.vitalFewCount === 1 ? "dashboard.vitalFewHint.one" : "dashboard.vitalFewHint.other", {
                       count: pareto.vitalFewCount,
                       share: pareto.vitalFewSharePct,
                     })}
@@ -268,14 +265,12 @@ export function DashboardPage() {
                     className="mt-4 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-950/90 p-0.5 ring-1 ring-inset ring-slate-800"
                     aria-hidden="true"
                   >
-                    {pareto.items.map((cat) => (
+                    {pareto.items.map((cat, rank) => (
                       <div
                         key={`stack-${cat.key}`}
-                        style={{
-                          width: `${Math.max(2, cat.sharePct)}%`,
-                          backgroundColor: cat.color,
-                        }}
-                        className="h-full first:rounded-l-full last:rounded-r-full transition-all duration-500"
+                        style={{ width: `${Math.max(2, cat.sharePct)}%`, "--cat": cat.color } as CSSProperties}
+                        data-rank={rank}
+                        className="cat-color h-full first:rounded-l-full last:rounded-r-full transition-all duration-500"
                         title={`${tCategory(cat.slug, cat.name)}: ${cat.sharePct}%`}
                       />
                     ))}
@@ -283,7 +278,7 @@ export function DashboardPage() {
 
                   {/* Category List */}
                   <ul className="mt-5 space-y-3.5">
-                    {pareto.items.slice(0, 7).map((cat) => {
+                    {pareto.items.slice(0, 7).map((cat, rank) => {
                       const displayCategoryName = tCategory(cat.slug, cat.name);
                       return (
                         <li key={cat.key}>
@@ -314,11 +309,14 @@ export function DashboardPage() {
                           <div className="flex items-center gap-3">
                             <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-950/90 ring-1 ring-inset ring-slate-800/80">
                               <div
-                                className="h-full rounded-full animate-bar-x"
-                                style={{
-                                  width: `${Math.min(100, Math.max(4, cat.sharePct))}%`,
-                                  backgroundColor: cat.color,
-                                }}
+                                className="cat-color h-full rounded-full animate-bar-x"
+                                data-rank={rank}
+                                style={
+                                  {
+                                    width: `${Math.min(100, Math.max(4, cat.sharePct))}%`,
+                                    "--cat": cat.color,
+                                  } as CSSProperties
+                                }
                               />
                             </div>
                             <span className="shrink-0 text-[11px] tabular-nums text-slate-400">
@@ -368,7 +366,7 @@ export function DashboardPage() {
               ) : (
                 <>
                   {/* Selected Month Detail Banner */}
-                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-950/65 px-3 py-2 text-xs">
+                  <div className="panel mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-950/65 px-3 py-2 text-xs">
                     <span className="font-medium text-slate-200">
                       {formatMonthLong(activeMonthRecord.month, language)}
                     </span>
@@ -459,14 +457,14 @@ export function DashboardPage() {
                                 <>
                                   {incVal > 0 && (
                                     <div
-                                      className="w-2.5 sm:w-3 rounded-t-md bg-gradient-to-t from-emerald-500/80 to-emerald-300/95 shadow-[0_0_10px_rgba(52,211,153,0.18)] animate-bar-y"
+                                      className="bar-income w-2.5 sm:w-3 rounded-t-md bg-gradient-to-t from-emerald-500/80 to-emerald-300/95 animate-bar-y"
                                       style={{ height: `${incomeHeight}%` }}
                                       title={`${t("dashboard.income")} ${formatMoney(month.income, currency)}`}
                                     />
                                   )}
                                   {expVal > 0 && (
                                     <div
-                                      className="w-2.5 sm:w-3 rounded-t-md bg-gradient-to-t from-rose-500/80 to-rose-300/95 shadow-[0_0_10px_rgba(251,113,133,0.18)] animate-bar-y"
+                                      className="bar-expense w-2.5 sm:w-3 rounded-t-md bg-gradient-to-t from-rose-500/80 to-rose-300/95 animate-bar-y"
                                       style={{ height: `${expenseHeight}%` }}
                                       title={`${t("dashboard.expenses")} ${formatMoney(month.expenses, currency)}`}
                                     />
@@ -541,7 +539,7 @@ export function DashboardPage() {
 
                 {/* 3 Decision KPIs for Burn Pace */}
                 <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+                  <div className="panel rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
                     <p className="text-[11px] text-slate-400">{t("dashboard.dailyBurnRate")}</p>
                     <p className="mt-1 font-mono text-base font-semibold tabular-nums text-slate-100">
                       {t("dashboard.perDay", {
@@ -549,7 +547,7 @@ export function DashboardPage() {
                       })}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+                  <div className="panel rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
                     <p className="text-[11px] text-slate-400">{t("dashboard.projectedMonthEnd")}</p>
                     <p
                       className={`mt-1 font-mono text-base font-semibold tabular-nums ${
@@ -561,7 +559,7 @@ export function DashboardPage() {
                       {formatMoney(burnPace.projectedMonthEnd, currency)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+                  <div className="panel rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
                     <p className="text-[11px] text-slate-400">{t("dashboard.safeDailyBudget")}</p>
                     <p className="mt-1 font-mono text-base font-semibold tabular-nums text-emerald-300">
                       {burnPace.safeDailyAllowance !== null
@@ -640,7 +638,7 @@ export function DashboardPage() {
                 ) : (
                   <>
                     {/* 7-Day Vertical Bar Plot */}
-                    <div className="mt-5 grid h-40 grid-cols-7 items-end gap-1.5 sm:gap-2 rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 pt-4 pb-2.5">
+                    <div className="panel mt-5 grid h-40 grid-cols-7 items-end gap-1.5 sm:gap-2 rounded-xl border border-slate-800/80 bg-slate-950/55 px-2.5 pt-4 pb-2.5">
                       {weekdayRhythm.buckets.map((b) => {
                         const maxDayTotal = Math.max(
                           1,
@@ -667,10 +665,10 @@ export function DashboardPage() {
                                 <div
                                   className={`w-full max-w-6 rounded-t-md animate-bar-y ${
                                     b.isPeak
-                                      ? "bg-gradient-to-t from-amber-500/80 to-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.25)]"
+                                      ? "bar-peak bg-gradient-to-t from-amber-500/80 to-amber-300"
                                       : b.isWeekend
-                                        ? "bg-gradient-to-t from-sky-500/75 to-sky-300/90"
-                                        : "bg-gradient-to-t from-emerald-500/75 to-emerald-300/90"
+                                        ? "bar-weekend bg-gradient-to-t from-sky-500/75 to-sky-300/90"
+                                        : "bar-weekday bg-gradient-to-t from-emerald-500/75 to-emerald-300/90"
                                   }`}
                                   style={{ height: `${barH}%` }}
                                 />
@@ -757,7 +755,7 @@ export function DashboardPage() {
                           onClick={() =>
                             setDetail({ kind: "merchant", key: merchant.key, name: merchant.name })
                           }
-                          className="block min-h-11 w-full rounded-xl border border-slate-800/80 bg-slate-950/55 p-3 text-left transition hover:border-slate-600"
+                          className="panel block min-h-11 w-full rounded-xl border border-slate-800/80 bg-slate-950/55 p-3 text-left transition hover:border-slate-600"
                           aria-label={`${merchant.name}: ${t("dashboard.tapForDetails")}`}
                         >
                         <div className="flex items-center justify-between gap-2 text-sm">
@@ -782,7 +780,7 @@ export function DashboardPage() {
                         <div className="mt-2 flex items-center gap-3">
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-900">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 animate-bar-x"
+                              className="bar-merchant h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 animate-bar-x"
                               style={{ width: `${Math.min(100, Math.max(5, merchant.sharePct))}%` }}
                             />
                           </div>
@@ -823,19 +821,19 @@ export function DashboardPage() {
 
                 {/* 3 Pool Summary Boxes */}
                 <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-3">
+                  <div className="panel rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-3">
                     <p className="text-[11px] text-emerald-200/80">{t("dashboard.liquidCash")}</p>
                     <p className="mt-1 truncate font-mono text-base font-semibold tabular-nums text-emerald-300">
                       {formatMoney(liquidity.liquidCash, currency)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-sky-400/20 bg-sky-400/5 p-3">
+                  <div className="panel rounded-xl border border-sky-400/20 bg-sky-400/5 p-3">
                     <p className="text-[11px] text-sky-200/80">{t("dashboard.investments")}</p>
                     <p className="mt-1 truncate font-mono text-base font-semibold tabular-nums text-sky-300">
                       {formatMoney(liquidity.investments, currency)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-rose-400/20 bg-rose-400/5 p-3">
+                  <div className="panel rounded-xl border border-rose-400/20 bg-rose-400/5 p-3">
                     <p className="text-[11px] text-rose-200/80">{t("dashboard.liabilitiesDebt")}</p>
                     <p className="mt-1 truncate font-mono text-base font-semibold tabular-nums text-rose-300">
                       {formatMoney(liquidity.liabilitiesDebt, currency)}
@@ -977,14 +975,7 @@ export function DashboardPage() {
   );
 }
 
-const METRIC_ACCENTS = {
-  red: "#d82800",
-  green: "#38ad2c",
-  yellow: "#f8b800",
-  blue: "#0058f8",
-} as const;
-
-/** A status window: controller-button color tag, label, big pixel number. */
+/** A status window: color tag, label, big number. */
 function MetricCard({
   id,
   label,
@@ -992,35 +983,29 @@ function MetricCard({
   format,
   tone,
   badge,
-  accent,
 }: {
-  id: string;
+  id: "expenses" | "income" | "net";
   label: string;
   /** Undefined while it loads. */
   value: number | undefined;
   format: (value: number) => string;
   tone: "positive" | "negative" | "neutral";
   badge?: string;
-  accent: keyof typeof METRIC_ACCENTS;
 }) {
   const toneClass =
     tone === "positive" ? "text-emerald-300" : tone === "negative" ? "text-rose-300" : "text-slate-50";
 
   return (
-    <div className="surface-card min-w-0 p-4">
+    <div className="surface-card metric-card min-w-0 p-4" data-metric={id}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2 text-xs uppercase tracking-wider text-slate-300">
-          <span
-            aria-hidden="true"
-            className="size-3 shrink-0 shadow-[2px_2px_0_#0b0a0f]"
-            style={{ background: METRIC_ACCENTS[accent] }}
-          />
+          <span aria-hidden="true" className="metric-accent size-3 shrink-0" />
           <span className="truncate">{label}</span>
         </div>
-        {badge && <span className="pixel-tag shrink-0 text-slate-400">{badge}</span>}
+        {badge && <span className="tag shrink-0 text-slate-400">{badge}</span>}
       </div>
       <div
-        className={`font-display mt-3 truncate text-[clamp(0.95rem,4.4vw,1.2rem)] leading-normal tabular-nums [text-shadow:3px_3px_0_#0b0a0f] ${toneClass}`}
+        className={`metric-value font-display mt-3 truncate text-[clamp(0.95rem,4.4vw,1.2rem)] leading-normal tabular-nums ${toneClass}`}
         title={value === undefined ? undefined : format(value)}
       >
         {/* The pixel face has no U+2212 minus; use the ASCII hyphen it does have. */}
@@ -1111,7 +1096,7 @@ function BurnPaceChart({
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-slate-800/80 bg-slate-950/55 p-3">
+    <div className="panel mt-4 rounded-xl border border-slate-800/80 bg-slate-950/55 p-3">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="h-36 w-full touch-manipulation overflow-visible"
@@ -1132,8 +1117,8 @@ function BurnPaceChart({
       >
         <defs>
           <linearGradient id="burnAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#9bc386" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#9bc386" stopOpacity="0.0" />
+            <stop offset="0%" className="chart-area-top" />
+            <stop offset="100%" className="chart-area-bottom" />
           </linearGradient>
         </defs>
 
@@ -1142,7 +1127,7 @@ function BurnPaceChart({
           y1={padTop + plotH / 2}
           x2={width - padRight}
           y2={padTop + plotH / 2}
-          stroke="rgba(255,255,255,0.06)"
+          className="chart-grid"
           strokeDasharray="3 3"
         />
         <line
@@ -1150,7 +1135,7 @@ function BurnPaceChart({
           y1={padTop + plotH}
           x2={width - padRight}
           y2={padTop + plotH}
-          stroke="rgba(255,255,255,0.12)"
+          className="chart-axis"
         />
 
         {incomeY !== null && (
@@ -1160,7 +1145,7 @@ function BurnPaceChart({
               y1={incomeY}
               x2={width - padRight}
               y2={incomeY}
-              stroke="#34d399"
+              className="chart-ceiling"
               strokeWidth="1.25"
               strokeDasharray="2 4"
               opacity="0.75"
@@ -1183,7 +1168,6 @@ function BurnPaceChart({
             pathLength="1"
             className="chart-line"
             fill="none"
-            stroke="#9bc386"
             strokeWidth="2.25"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -1194,7 +1178,7 @@ function BurnPaceChart({
           <path
             d={projectedLine}
             fill="none"
-            stroke="#fbbf24"
+            className="chart-projected"
             strokeWidth="1.75"
             strokeDasharray="4 4"
             strokeLinecap="round"
@@ -1225,7 +1209,7 @@ function BurnPaceChart({
               y1={padTop}
               x2={xForDay(selectedPoint.day)}
               y2={padTop + plotH}
-              stroke="#ebe7dc"
+              className="chart-cursor"
               strokeWidth="1"
               strokeDasharray="2 3"
               opacity="0.7"

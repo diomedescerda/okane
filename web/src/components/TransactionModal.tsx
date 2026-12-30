@@ -12,7 +12,7 @@ import {
   type Transaction,
 } from "../api/finance";
 import { useI18n } from "../i18n/I18nContext";
-import { popCoins } from "../lib/coins";
+import { celebrate } from "../lib/stage";
 import { dateInputToISO, isoToDateInput, todayInputValue } from "../lib/format";
 
 import { Modal } from "./Modal";
@@ -84,7 +84,7 @@ export function TransactionModal({
       });
     },
     onSuccess: (_, button) => {
-      if (!editing) popCoins(button);
+      if (!editing) celebrate(button);
       void queryClient.invalidateQueries({ queryKey: ["transactions"] });
       void queryClient.invalidateQueries({ queryKey: ["summary"] });
       void queryClient.invalidateQueries({ queryKey: ["months"] });
@@ -135,7 +135,7 @@ export function TransactionModal({
       }
     >
       <form id="transaction-form" onSubmit={onSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-950 p-1">
+        <div className="choice grid grid-cols-2 gap-2 rounded-lg bg-slate-950 p-1">
           {(
             [
               { value: "out", label: t("transactionModal.expense") },
@@ -266,7 +266,7 @@ export function TransactionModal({
         </div>
 
         {error && (
-          <p role="alert" className="rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-sm text-rose-300">
+          <p role="alert" className="notice rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-sm text-rose-300">
             {error}
           </p>
         )}

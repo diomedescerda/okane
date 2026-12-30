@@ -1,10 +1,6 @@
-import { prefersReducedMotion } from "./motion";
-
 const FRAMES = 15;
 const FRAME_MS = 40;
 const MAX_COINS = 12;
-/** What clearing the last pending alert pays out. */
-export const JACKPOT = 10;
 
 /** One coin's flight, frame by frame: up out of the button and part of the way back. */
 function coinFlight(drift: number, height: number): Keyframe[] {
@@ -21,23 +17,13 @@ function coinFlight(drift: number, height: number): Keyframe[] {
 }
 
 /** Pops coins out of whatever was tapped, like a block hit from below. */
-export function popCoins(from: Element | null, count = 1): void {
-  if (!from || prefersReducedMotion()) return;
-  const { left, top, width } = from.getBoundingClientRect();
-  const layer = document.createElement("div");
-  layer.className = "coins";
-  layer.setAttribute("aria-hidden", "true");
-  // Open dialogs cover every z-index; only another top-layer element goes above them.
-  layer.popover = "manual";
-  document.body.append(layer);
-  layer.showPopover?.();
-
+export async function popCoins(layer: HTMLElement, from: DOMRect, count: number): Promise<void> {
   const total = Math.min(count, MAX_COINS);
   const flights = Array.from({ length: total }, (_, i) => {
     const coin = document.createElement("span");
     coin.className = "coin";
-    coin.style.left = `${left + width / 2}px`;
-    coin.style.top = `${top}px`;
+    coin.style.left = `${from.left + from.width / 2}px`;
+    coin.style.top = `${from.top}px`;
     layer.append(coin);
     // One coin goes straight up; more of them fan out, the middle ones highest.
     const spread = total === 1 ? 0 : (i / (total - 1)) * 2 - 1;
@@ -47,5 +33,5 @@ export function popCoins(from: Element | null, count = 1): void {
       delay: ((i * 7) % total) * FRAME_MS, // Out of order, so it does not look like a wave.
     }).finished;
   });
-  void Promise.allSettled(flights).then(() => layer.remove());
+  await Promise.allSettled(flights);
 }

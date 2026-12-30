@@ -92,7 +92,8 @@ ensure_postgres() {
 
 api_start() {
     : > "$API_LOG"
-    nohup setsid "$RUN/okane" serve > "$API_LOG" 2>&1 &
+    # The API only accepts writes from this origin, so it must follow WEB_PORT.
+    OKANE_APP_URL="http://localhost:$WEB_PORT" nohup setsid "$RUN/okane" serve > "$API_LOG" 2>&1 &
     echo $! > "$API_PID"
 }
 

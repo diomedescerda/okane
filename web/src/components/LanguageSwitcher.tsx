@@ -8,7 +8,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
     <div
       role="group"
       aria-label={t("common.language")}
-      className={`inline-flex items-center border-[3px] border-[#0b0a0f] bg-slate-950 p-0.5 text-xs ${className}`.trim()}
+      className={`segmented inline-flex items-center bg-slate-950 p-0.5 text-xs ${className}`.trim()}
     >
       {SUPPORTED_LANGUAGES.map((lang) => {
         const info = LANGUAGE_LABELS[lang];
@@ -23,7 +23,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
             onClick={() => setLanguage(lang)}
             className={`min-h-8 px-2 py-1 sm:px-2.5 ${
               active
-                ? "bg-slate-200 text-[#17161d] shadow-[inset_-2px_-2px_0_var(--color-slate-400),inset_2px_2px_0_#fffdf6]"
+                ? ""
                 : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
             }`}
           >

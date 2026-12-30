@@ -1,4 +1,4 @@
-/** Shared pieces of the game-style motion. Most of the looks live in index.css. */
+/** Shared pieces of motion. What it looks like is up to the style: see styles/types.ts and index.css. */
 
 export function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -66,43 +66,43 @@ export function captureGhost(node: HTMLElement): Ghost {
       if (!(animation instanceof CSSAnimation)) animation.cancel();
     }
     queueMicrotask(() => {
-      const exits = ghost.getAnimations({ subtree: true }).map((animation) => animation.finished);
+      const exits = ghost
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished);
       void Promise.allSettled(exits).then(() => ghost.remove());
     });
     return ghost;
   };
 }
 
-/** Constant speed on purpose: that is how consoles scrolled from room to room. */
-const ROOM_SCROLL_MS = 240;
+/**
+ * A clip-path that only shows the part of `el` that is on screen, and lets it
+ * travel sideways. A page can be many screens tall.
+ */
+export function screenClip(el: HTMLElement): string {
+  const { top } = el.getBoundingClientRect();
+  return `inset(${-top}px -100vw calc(100% - ${window.innerHeight - top}px))`;
+}
 
 /**
- * Scrolls from one page to the next like the rooms of a top-down adventure:
- * the old page leaves on one side while the new one comes in from the other.
+ * A point of the screen, `x` and `y` from 0 to 1, as the "10px 20px" that
+ * clip-path and transform-origin need on `el`.
  */
-export function scrollRooms(page: HTMLElement, leaving: Ghost | null, { x, y }: Step): void {
-  if (prefersReducedMotion()) return;
-  const { innerWidth, innerHeight } = window;
-  const away = (rooms: number) => `${rooms * x * innerWidth}px ${rooms * y * innerHeight}px`;
-
-  function scroll(room: HTMLElement, from: string, to: string, fill: FillMode) {
-    // A page can be many screens tall. Only the screen in view travels;
-    // otherwise the rest of one page would slide over the other.
-    const { top } = room.getBoundingClientRect();
-    const screen = `inset(${-top}px -100vw calc(100% - ${innerHeight - top}px))`;
-    // Opacity stays at 1 so the page's own fade-in does not show through.
-    room.animate({ clipPath: [screen, screen], opacity: [1, 1] }, { duration: ROOM_SCROLL_MS, fill });
-    room.animate({ translate: [from, to] }, { duration: ROOM_SCROLL_MS, fill });
-  }
-
-  scroll(page, away(1), "0px 0px", "none");
-  if (leaving) scroll(leaving("ghost-room"), "0px 0px", away(-1), "forwards");
+export function screenPoint(el: HTMLElement, x: number, y: number): string {
+  const { left, top } = el.getBoundingClientRect();
+  return `${window.innerWidth * x - left}px ${window.innerHeight * y - top}px`;
 }
 
 /** The numbers a score shows on its way to a new value. The last one is exact. */
-export function tallySteps(from: number, to: number, frames: number): number[] {
+export function tallySteps(
+  from: number,
+  to: number,
+  frames: number,
+  ease: (progress: number) => number = (progress) => progress,
+): number[] {
   return Array.from({ length: frames }, (_, i) =>
-    i === frames - 1 ? to : Math.round(from + ((to - from) * (i + 1)) / frames),
+    i === frames - 1 ? to : Math.round(from + (to - from) * ease((i + 1) / frames)),
   );
 }
 

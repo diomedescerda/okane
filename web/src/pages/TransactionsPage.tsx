@@ -1,6 +1,6 @@
 import { usePrivateAmounts } from "../privacy/PrivacyContext";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 
 import { financeApi, monthRange, type Direction, type Transaction } from "../api/finance";
@@ -232,10 +232,10 @@ export function TransactionsPage() {
                           {transaction.category_name ? (
                             <span className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-2 py-1 text-xs">
                               <span
-                                className="h-2 w-2 rounded-full"
-                                style={{
-                                  backgroundColor: transaction.category_color ?? "#64748b",
-                                }}
+                                className="cat-color h-2 w-2 rounded-full"
+                                style={
+                                  { "--cat": transaction.category_color ?? "#64748b" } as CSSProperties
+                                }
                               />
                               {transaction.category_icon}{" "}
                               {tCategory(transaction.category_slug, transaction.category_name)}

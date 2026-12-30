@@ -10,12 +10,15 @@ import { PrivacyProvider } from "./privacy/PrivacyContext";
 import "@fontsource/dotgothic16/400.css";
 import "@fontsource/press-start-2p/400.css";
 import "./index.css";
+import { startStyle } from "./styles";
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 },
   },
 });
+
+startStyle();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

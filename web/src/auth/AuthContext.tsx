@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { authApi } from "../api/auth";
 import type { User } from "../api/client";
-import { irisClose } from "../lib/iris";
+import { closeScene } from "../lib/stage";
 
 interface AuthState {
   user: User | null;
@@ -42,14 +42,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const signedIn = await authApi.login(email, password);
-    await irisClose();
+    await closeScene();
     setUser(signedIn);
   }, []);
 
   const register = useCallback(
     async (email: string, password: string, name: string, language?: "en" | "es" | "ja") => {
       const registered = await authApi.register(email, password, name, language);
-      await irisClose();
+      await closeScene();
       setUser(registered);
     },
     [],
@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await authApi.logout();
     } finally {
-      await irisClose();
+      await closeScene();
       setUser(null);
       // Whoever signs in next on this tab must not see what this person had loaded.
       queryClient.clear();

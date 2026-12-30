@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { financeApi, type Account } from "../api/finance";
 import { AccountModal } from "../components/AccountModal";
 import { ImportModal } from "../components/ImportModal";
-import { PixelCard } from "../components/PixelCard";
+import { BankCard } from "../components/BankCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
 import { isBeingDeleted } from "../lib/motion";
@@ -78,7 +78,7 @@ export function AccountsPage() {
                   onClick={() => setModal({ account })}
                   aria-label={`${t("common.edit")}: ${account.name}`}
                 >
-                  <PixelCard account={account} />
+                  <BankCard account={account} />
                 </button>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-xs text-slate-400">
                   <span>

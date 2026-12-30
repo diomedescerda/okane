@@ -13,6 +13,8 @@ const files = [
   ...["assets", "icons"].flatMap((dir) =>
     readdirSync(join(dist, dir))
       .filter((file) => /\.(js|css|webp|png)$/.test(file))
+      // The fonts of each style load when it is picked (src/styles/<id>/fonts.ts).
+      .filter((file) => !/^fonts-.*\.css$/.test(file))
       .map((file) => `${dir}/${file}`),
   ),
 ];

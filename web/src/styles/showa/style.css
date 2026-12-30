@@ -1,0 +1,703 @@
+/*
+ * Showa 昭和: a savings passbook and matchbox labels. Offset print on cream paper,
+ * cocoa outlines, ticket stubs with tear lines. Tokens come from index.css.
+ */
+
+/* Just the letters of the name, for the style picker. */
+@font-face {
+  font-family: "Okane Showa";
+  src: url("./swatch.woff2") format("woff2");
+  unicode-range: U+20-7e;
+}
+@font-face {
+  font-family: "Okane Showa";
+  src: url("./swatch-ja.woff2") format("woff2");
+  unicode-range: U+662d, U+548c;
+}
+
+[data-swatch="showa"] {
+  background: #efe3c2;
+  color: #2b2118;
+  border-color: #b4a98f;
+  border-radius: 14px;
+}
+[data-swatch="showa"] .swatch-name {
+  font: 16px/1 "Okane Showa", cursive;
+}
+
+:root[data-style="showa"] {
+  --font-sans: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-mono: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-display: "Shrikhand", "Reggae One", "Hiragino Maru Gothic ProN", serif;
+  --font-word: "Reggae One", "Hiragino Maru Gothic ProN", sans-serif;
+  --brand-ink: #2b2118;
+  --weight-strong: 700;
+  --cocoa: #2b2118;
+  --cream: #fbf3da;
+  --mustard: #e7a82f;
+  --tan: #d3b476;
+  --dots: radial-gradient(rgb(43 33 24 / 0.09) 1px, transparent 1.5px);
+  -webkit-font-smoothing: antialiased;
+
+  /* 950 is the paper, 900 a surface on it, 50 the ink. */
+  --color-slate-50: #2b2118;
+  --color-slate-100: #352b20;
+  --color-slate-200: #43382c;
+  --color-slate-300: #52483a;
+  --color-slate-400: #625748;
+  --color-slate-500: #726755;
+  --color-slate-600: #8f8269;
+  --color-slate-700: #c4b89d;
+  --color-slate-800: #d9ceaf;
+  --color-slate-900: #f7eed4;
+  --color-slate-950: #efe3c2;
+
+  /* Income */
+  --color-emerald-50: #273830;
+  --color-emerald-100: #254840;
+  --color-emerald-200: #235850;
+  --color-emerald-300: #20665e;
+  --color-emerald-400: #1f6f68;
+  --color-emerald-500: #387d73;
+  --color-emerald-600: #689888;
+  --color-emerald-700: #91af9a;
+  --color-emerald-800: #b5c3a9;
+  --color-emerald-900: #ced0b4;
+  --color-emerald-950: #dedabb;
+
+  /* Expenses, errors, delete */
+  --color-rose-50: #4e3019;
+  --color-rose-100: #663a1a;
+  --color-rose-200: #7d431b;
+  --color-rose-300: #924c1c;
+  --color-rose-400: #a0521c;
+  --color-rose-500: #a96330;
+  --color-rose-600: #bc8556;
+  --color-rose-700: #cba277;
+  --color-rose-800: #d9ba94;
+  --color-rose-900: #e2cca7;
+  --color-rose-950: #e9d7b5;
+
+  --color-amber-50: #543b15;
+  --color-amber-100: #704d14;
+  --color-amber-200: #8c5f12;
+  --color-amber-300: #a46e10;
+  --color-amber-400: #b5790f;
+  --color-amber-500: #bc8624;
+  --color-amber-600: #c99e4e;
+  --color-amber-700: #d5b371;
+  --color-amber-800: #dfc590;
+  --color-amber-900: #e6d2a5;
+  --color-amber-950: #eadbb4;
+
+  --color-sky-50: #2c373a;
+  --color-sky-100: #2d4651;
+  --color-sky-200: #2e5468;
+  --color-sky-300: #2f617c;
+  --color-sky-400: #2f6a8a;
+  --color-sky-500: #467991;
+  --color-sky-600: #72949e;
+  --color-sky-700: #99ada9;
+  --color-sky-800: #b9c1b2;
+  --color-sky-900: #d0d0b9;
+  --color-sky-950: #e0d9be;
+
+  --color-violet-50: #432d31;
+  --color-violet-100: #523641;
+  --color-violet-200: #623e51;
+  --color-violet-300: #714560;
+  --color-violet-400: #7a4a6a;
+  --color-violet-500: #885c75;
+  --color-violet-600: #a38089;
+  --color-violet-700: #ba9e9a;
+  --color-violet-800: #ceb8a9;
+  --color-violet-900: #dccbb4;
+  --color-violet-950: #e6d7bb;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-full: 999px;
+
+  --line-w: 2px;
+  --outline: #2b2118;
+  --frame: #2b2118;
+  --backdrop: rgb(43 33 24 / 0.4);
+  --row-rule: 2px dashed var(--color-slate-700);
+  --status-bar: #2b2118;
+
+  --accent: #1f6f68;
+  --accent-hover: #3e8076;
+  --on-accent: #fff4d8;
+  --on-tab: #fff4d8;
+  --highlight: #c4820c;
+  --on-highlight: #2b2118;
+  --badge: #e7a82f;
+  --on-badge: #2b2118;
+  --chosen: var(--accent);
+  --on-chosen: var(--on-accent);
+  --metric-expenses: #a0521c;
+  --metric-income: #1f6f68;
+  --metric-net: #b5790f;
+
+  --shadow-card: 5px 5px 0 var(--tan);
+  --shadow-menu: 5px 5px 0 var(--cocoa);
+  --shadow-dialog: 8px 8px 0 var(--mustard);
+  --shadow-input: none;
+  --shadow-chosen: none;
+  --shadow-title: 0.09em 0.09em 0 var(--mustard);
+  --shadow-mark: drop-shadow(2px 2px 0 var(--mustard));
+  --glow-income: none;
+  --glow-expense: none;
+  --glow-peak: none;
+
+  --chart-actual: #1f6f68;
+  --chart-projected: #b5790f;
+  --chart-ceiling: #2f6a8a;
+  --chart-grid: var(--color-slate-800);
+  --chart-axis: var(--color-slate-700);
+  --chart-cursor: #2b2118;
+  --bar-mask-x: none;
+  --bar-mask-y: none;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%232b2118' stroke-width='2.5' stroke-linecap='round' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
+
+  --default-transition-timing-function: ease;
+  --anim-page: showa-page 300ms ease-out;
+  --anim-dialog: showa-dialog 450ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  --anim-dialog-exit: showa-toss 220ms ease-in forwards;
+  --anim-backdrop: showa-fade 300ms ease;
+  --anim-backdrop-exit: showa-fade 160ms ease reverse forwards;
+  --anim-encounter: showa-dialog 450ms cubic-bezier(0.3, 1.7, 0.5, 1) 200ms backwards;
+  --anim-encounter-backdrop: showa-fade 400ms ease;
+  --anim-menu: showa-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  --anim-loader: showa-flip 900ms ease-in-out infinite;
+  --anim-delete: showa-fade 600ms ease infinite alternate-reverse;
+  --anim-error: showa-shake 320ms ease;
+  --anim-tab-icon: showa-hop 450ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  --anim-tab-marker: none;
+  --anim-badge: showa-pop 420ms cubic-bezier(0.3, 2, 0.5, 1);
+  --anim-idle: showa-sway 2.4s ease-in-out infinite;
+  --anim-next: showa-next 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  --anim-icon: showa-pop 260ms cubic-bezier(0.3, 1.8, 0.5, 1);
+  --anim-bar-x: bar-grow-x 700ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  --anim-bar-y: bar-grow-y 700ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --anim-chart-line: chart-draw 1200ms ease-out;
+  --card-hover-shift: -2px -3px;
+  --card-hover-filter: none;
+  --icon-hover-shift: 0 -2px;
+}
+
+@keyframes showa-page {
+  from { opacity: 0; translate: 40px 0; }
+}
+@keyframes showa-dialog {
+  from { scale: 0.3; rotate: -10deg; }
+}
+@keyframes showa-fade {
+  from { opacity: 0; }
+}
+@keyframes showa-spin {
+  to { rotate: 1turn; }
+}
+@keyframes showa-shake {
+  25%, 75% { translate: -3px 0; }
+  50% { translate: 3px 0; }
+}
+
+/* A spring: overshoots a little and settles. */
+@keyframes showa-pop {
+  from { scale: 0.4; opacity: 0; }
+}
+/* A dialog is tossed aside like a torn stub. */
+@keyframes showa-toss {
+  to { translate: 0 60px; rotate: 7deg; scale: 0.85; opacity: 0; }
+}
+@keyframes showa-hop {
+  40% { translate: 0 -6px; rotate: -12deg; }
+  70% { translate: 0 0; rotate: 6deg; }
+}
+@keyframes showa-flip {
+  50% { scale: 0.15 1; }
+}
+@keyframes showa-sway {
+  0%, 100% { rotate: -7deg; }
+  50% { rotate: 7deg; }
+}
+@keyframes showa-next {
+  from { translate: 60px 0; rotate: 4deg; opacity: 0; }
+}
+
+/* --- Paper --- */
+
+:root[data-style="showa"] body {
+  background-image: var(--dots);
+  background-size: 5px 5px;
+  background-position: 0 0;
+}
+
+/* --- Lettering --- */
+
+:root[data-style="showa"] h1 {
+  letter-spacing: 0.01em;
+  padding-right: 0.15em; /* Shrikhand leans past its box */
+}
+:root[data-style="showa"] :is(h2, h3, th, .label, .btn-primary, .btn-secondary, .nav-link) {
+  font-family: var(--font-word);
+  font-weight: 400;
+}
+:root[data-style="showa"] .label {
+  color: var(--color-slate-200);
+  letter-spacing: 0.04em;
+}
+:root[data-style="showa"] .metric-card .uppercase {
+  font-family: var(--font-word);
+}
+
+/* --- Chrome --- */
+
+:root[data-style="showa"] .nav-icon {
+  shape-rendering: geometricPrecision;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-style="showa"] .tab-marker {
+  display: none;
+}
+:root[data-style="showa"] .nav-link {
+  padding-left: 0.9rem;
+  border-radius: var(--radius-full);
+}
+:root[data-style="showa"] .tab-link {
+  font-weight: 700;
+  border-radius: var(--radius-xl);
+}
+:root[data-style="showa"] :is(.nav-link, .tab-link).active {
+  text-shadow: none;
+}
+:root[data-style="showa"] .tab-cursor {
+  border: 2px solid var(--cocoa);
+  border-radius: var(--radius-full);
+  box-shadow: 3px 3px 0 var(--mustard);
+  transition: inset 420ms cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+:root[data-style="showa"] .mobile-nav .tab-cursor {
+  border-radius: var(--radius-xl);
+  box-shadow: 2px 2px 0 var(--mustard);
+}
+/* The header rule is a double line, like the columns of a passbook. */
+:root[data-style="showa"] .app-header {
+  border-bottom: 2px solid var(--cocoa);
+  box-shadow: 0 3px 0 var(--color-slate-900), 0 5px 0 var(--cocoa);
+}
+:root[data-style="showa"] .mobile-nav {
+  border-top: 2px solid var(--cocoa);
+  box-shadow: 0 -3px 0 var(--color-slate-900), 0 -5px 0 var(--cocoa);
+}
+/* The stitched spine. */
+:root[data-style="showa"] .app-sidebar {
+  border-right: 2px solid var(--cocoa);
+  box-shadow: none;
+  background-image:
+    repeating-linear-gradient(var(--cocoa) 0 9px, transparent 9px 16px),
+    var(--dots);
+  background-size: 2px 16px, 5px 5px;
+  background-position: right 6px top, 0 0;
+  background-repeat: repeat-y, repeat;
+}
+:root[data-style="showa"] .sidebar-footer::before {
+  content: "貯金通帳";
+  display: block;
+  width: max-content;
+  margin-bottom: 14px;
+  padding: 4px 12px;
+  border: 2px solid var(--cocoa);
+  border-radius: 6px;
+  background: var(--mustard);
+  color: var(--cocoa);
+  box-shadow: 3px 3px 0 var(--cocoa);
+  font: 14px/1.4 var(--font-word);
+  letter-spacing: 0.18em;
+  rotate: -3deg;
+}
+:root[data-style="showa"] .header-menu {
+  border: 2px solid var(--cocoa);
+  border-radius: var(--radius-xl);
+  transform-origin: top right;
+}
+:root[data-style="showa"] .badge {
+  border: 2px solid var(--cocoa);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* --- Surfaces --- */
+
+:root[data-style="showa"] .surface-card {
+  border: 2px solid var(--cocoa);
+  border-radius: var(--radius-2xl);
+}
+:root[data-style="showa"] .surface-card:hover {
+  border-color: var(--cocoa);
+}
+:root[data-style="showa"] button.surface-card:hover {
+  box-shadow: 5px 5px 0 var(--mustard);
+}
+:root[data-style="showa"] .panel {
+  border: 1.5px dashed var(--color-slate-600);
+  border-radius: var(--radius-lg);
+}
+:root[data-style="showa"] .empty-state {
+  border: 2px solid var(--cocoa);
+  outline: 2px dashed var(--color-slate-600);
+  outline-offset: -9px;
+  background: var(--color-slate-900);
+  box-shadow: var(--shadow-card);
+}
+:root[data-style="showa"] .notice {
+  border: 2px solid currentColor;
+  border-radius: var(--radius-lg);
+}
+
+/* Ticket stubs: a tear line with a bite out of each side. */
+:root[data-style="showa"] .metric-card .metric-value {
+  margin-inline: -1rem;
+  padding: 0.55rem 1rem 0;
+  border-top: 2px dashed var(--color-slate-600);
+}
+:root[data-style="showa"] .metric-card::before,
+:root[data-style="showa"] .metric-card::after {
+  content: "";
+  position: absolute;
+  top: 39px;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid var(--cocoa);
+  border-radius: 50%;
+  background: var(--color-slate-950);
+}
+:root[data-style="showa"] .metric-card::before {
+  left: -11px;
+  clip-path: inset(0 0 0 50%);
+}
+:root[data-style="showa"] .metric-card::after {
+  right: -11px;
+  clip-path: inset(0 50% 0 0);
+}
+:root[data-style="showa"] .metric-value {
+  text-shadow: none;
+  line-height: 1.7;
+}
+:root[data-style="showa"] .metric-accent {
+  border: 2px solid var(--cocoa);
+  border-radius: 999px;
+  box-shadow: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* --- Controls --- */
+
+:root[data-style="showa"] :is(.btn-primary, .btn-secondary) {
+  border: 2px solid var(--cocoa);
+  border-radius: 999px;
+  text-shadow: none;
+  box-shadow: 3px 3px 0 var(--cocoa);
+  letter-spacing: 0.02em;
+  transition: transform 120ms cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 120ms ease;
+}
+:root[data-style="showa"] .btn-secondary,
+:root[data-style="showa"] .btn-secondary:hover:not(:disabled) {
+  background: var(--mustard);
+  color: var(--cocoa);
+}
+:root[data-style="showa"] :is(.btn-primary, .btn-secondary):active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--cocoa);
+}
+:root[data-style="showa"] :is(.btn-primary, .btn-secondary):disabled {
+  box-shadow: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-style="showa"] :is(.btn-primary, .btn-secondary):hover:not(:disabled):not(:active) {
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 5px 0 var(--cocoa);
+  }
+}
+:root[data-style="showa"] .btn-ghost {
+  border-radius: var(--radius-full);
+}
+:root[data-style="showa"] .btn-ghost:hover:not(:disabled) {
+  background: rgb(231 168 47 / 0.3);
+  border-color: var(--cocoa);
+}
+:root[data-style="showa"] .input {
+  border: 2px solid var(--color-slate-600);
+  border-radius: var(--radius-lg);
+  background-color: var(--cream);
+}
+:root[data-style="showa"] .input:focus {
+  border-color: var(--cocoa);
+  box-shadow: 3px 3px 0 var(--mustard);
+}
+:root[data-style="showa"] .tag {
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  padding-inline: 0.55rem;
+}
+:root[data-style="showa"] :is(.segmented, .month-picker, .choice) {
+  border: 2px solid var(--cocoa);
+  border-radius: var(--radius-full);
+  background: var(--cream);
+  backdrop-filter: none;
+}
+:root[data-style="showa"] :is(.segmented, .month-picker, .choice) button {
+  border-radius: var(--radius-full);
+}
+:root[data-style="showa"] .month-picker [aria-pressed="true"] {
+  background: var(--mustard);
+  color: var(--cocoa);
+  border-color: var(--cocoa);
+  box-shadow: inset 0 0 0 1.5px var(--cocoa);
+}
+:root[data-style="showa"] .choice [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+:root[data-style="showa"] .loader {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--cocoa);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cream) 0 2px, var(--cocoa) 2.5px 4px, var(--mustard) 4.5px);
+}
+
+/* --- Passbook pages: ruled tables --- */
+
+:root[data-style="showa"] .responsive-table thead {
+  background: #eed48f;
+}
+:root[data-style="showa"] .responsive-table thead th {
+  color: var(--cocoa);
+  border-bottom: 2px solid var(--cocoa);
+}
+:root[data-style="showa"] .responsive-table tbody > tr {
+  border-bottom-style: dashed;
+  border-color: var(--color-slate-700);
+}
+@media (max-width: 767px) {
+  :root[data-style="showa"] .responsive-table tbody > tr:not(:last-child) {
+    border-bottom-width: 2px;
+  }
+}
+
+/* --- Charts --- */
+
+:root[data-style="showa"] :is(.bar-income, .bar-expense) {
+  background: #1f6f68;
+  border: 1.5px solid var(--cocoa);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+}
+:root[data-style="showa"] .bar-expense {
+  background: #a0521c;
+}
+:root[data-style="showa"] .bar-peak {
+  border: 1.5px solid var(--cocoa);
+}
+
+/* --- Dialogs: a receipt with a teal head --- */
+
+:root[data-style="showa"] .app-dialog {
+  border: 3px solid var(--cocoa);
+  border-radius: 22px;
+}
+:root[data-style="showa"] .app-dialog > div:first-child {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-bottom: 2px solid var(--cocoa);
+}
+:root[data-style="showa"] .app-dialog > div:first-child .btn-ghost {
+  color: var(--on-accent);
+}
+:root[data-style="showa"] .app-dialog > div:first-child .btn-ghost:hover {
+  background: rgb(0 0 0 / 0.2);
+}
+:root[data-style="showa"] .app-dialog > div:nth-child(3) {
+  border-top: 2px dashed var(--color-slate-600);
+}
+
+/* --- Sign-in: the passbook cover --- */
+
+:root[data-style="showa"] .login-page {
+  background:
+    var(--dots) 0 0 / 5px 5px,
+    repeating-conic-gradient(from 0deg at 50% 30%, rgb(231 168 47 / 0.2) 0 7.5deg, transparent 7.5deg 15deg);
+}
+:root[data-style="showa"] .login-page .brand-mark {
+  filter: drop-shadow(4px 4px 0 var(--mustard));
+}
+:root[data-style="showa"] .login-card {
+  overflow: hidden;
+  border: 3px solid var(--cocoa);
+  background: var(--color-slate-900);
+  box-shadow: 8px 8px 0 var(--accent);
+}
+:root[data-style="showa"] .login-card::before {
+  content: "★ 貯金通帳 ★";
+  display: block;
+  margin: -1.25rem -1.25rem 1.25rem;
+  padding: 0.6rem;
+  border-bottom: 2px dashed var(--cocoa);
+  background: var(--mustard);
+  color: var(--cocoa);
+  font: 16px/1.4 var(--font-word);
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  :root[data-style="showa"] .login-card::before {
+    margin: -1.5rem -1.5rem 1.25rem;
+  }
+}
+
+/* --- Bank cards: matchbox labels --- */
+
+:root[data-style="showa"] .bank-card {
+  --card-ink-shadow: #2b2118;
+  --card-ink: #fff4d8;
+  --card-negative: #ffe0b8;
+  filter: none;
+}
+:root[data-style="showa"] .bank-card[data-ink="dark"] {
+  --card-ink: #2b2118;
+  --card-ink-shadow: transparent;
+  --card-negative: #2b2118;
+}
+:root[data-style="showa"] .bank-card-face {
+  clip-path: none;
+  overflow: hidden;
+  background:
+    radial-gradient(rgb(43 33 24 / 0.16) 1px, transparent 1.5px) 0 0 / 5px 5px,
+    repeating-conic-gradient(from 0deg at 18% 50%, rgb(255 244 216 / 0.13) 0 7.5deg, transparent 7.5deg 15deg),
+    var(--card);
+  border: 2px solid var(--cocoa);
+  border-radius: 16px;
+  box-shadow: 5px 5px 0 var(--cocoa);
+}
+/* The printed frame inside the label. */
+:root[data-style="showa"] .bank-card-face::before {
+  content: "";
+  position: absolute;
+  inset: 2.6cqw;
+  border: 1.5px solid color-mix(in srgb, var(--card-ink) 70%, transparent);
+  border-radius: 9px;
+  pointer-events: none;
+}
+:root[data-style="showa"] .bank-card[data-card="total"] {
+  --card: #1f6f68;
+  --card-ink: #fff4d8;
+}
+:root[data-style="showa"] .bank-card[data-card="total"] .bank-card-face {
+  box-shadow: 6px 6px 0 var(--mustard);
+  background:
+    radial-gradient(rgb(43 33 24 / 0.2) 1px, transparent 1.5px) 0 0 / 5px 5px,
+    var(--card);
+}
+/* The cover of the passbook, written from top to bottom. */
+:root[data-style="showa"] .bank-card[data-card="total"] .bank-card-face::after {
+  content: "貯金通帳";
+  position: absolute;
+  top: 31%;
+  right: 6%;
+  padding: 1.6cqw 0.8cqw;
+  border: 1.5px solid var(--cocoa);
+  border-radius: 1.2cqw;
+  background: #fbf3da;
+  color: #2b2118;
+  box-shadow: 2px 2px 0 var(--cocoa);
+  font: 3.3cqw/1.2 var(--font-word);
+  letter-spacing: 0.1em;
+  writing-mode: vertical-rl;
+}
+/* The stub below the tear line. */
+:root[data-style="showa"] .card-stats {
+  margin-inline: -7.6%;
+  padding: 2.4cqw 7.6% 0;
+  border-top: 2px dashed color-mix(in srgb, var(--card-ink) 80%, transparent);
+}
+:root[data-style="showa"] :is(.card-text, .card-tag) {
+  text-shadow: none;
+}
+:root[data-style="showa"] :is(.card-balance, .card-total) {
+  padding-right: 0.12em;
+  text-shadow: 0.08em 0.08em 0 var(--card-ink-shadow);
+}
+:root[data-style="showa"] .card-issuer {
+  font-family: var(--font-word);
+}
+:root[data-style="showa"] .card-tag {
+  background: #fbf3da;
+  border-color: var(--cocoa);
+  color: #2b2118;
+  box-shadow: 2px 2px 0 var(--cocoa);
+}
+:root[data-style="showa"] .card-logo {
+  border: 1.5px solid var(--cocoa);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 2px 2px 0 var(--cocoa);
+}
+:root[data-style="showa"] .card-mark {
+  filter: drop-shadow(2px 2px 0 var(--cocoa));
+}
+:root[data-style="showa"] .card-swatch {
+  border: 1.5px solid var(--cocoa);
+  border-radius: 50%;
+}
+
+/* --- Scene changes: the passbook cover slides over --- */
+
+:root[data-style="showa"] .showa-cover {
+  position: absolute;
+  inset: -6vmax;
+  display: grid;
+  place-items: center;
+  background: var(--dots) 0 0 / 5px 5px, #1f6f68;
+  border-inline: 10px solid var(--mustard);
+  outline: 3px solid var(--cocoa);
+}
+:root[data-style="showa"] .showa-cover-label {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 28px 44px;
+  border: 3px solid var(--cocoa);
+  border-radius: 20px;
+  outline: 2px dashed var(--cocoa);
+  outline-offset: -10px;
+  background: #fbf3da;
+  color: var(--cocoa);
+  box-shadow: 8px 8px 0 var(--mustard);
+  font-family: var(--font-word);
+}
+:root[data-style="showa"] .showa-cover-label i {
+  width: 96px;
+  height: 96px;
+  background: currentColor;
+  -webkit-mask: var(--seal) center / contain no-repeat;
+  mask: var(--seal) center / contain no-repeat;
+}
+:root[data-style="showa"] .showa-cover-label b {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+:root[data-style="showa"] .showa-cover-label small {
+  font-size: 14px;
+  letter-spacing: 0.4em;
+}

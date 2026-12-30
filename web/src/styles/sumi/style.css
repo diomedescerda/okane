@@ -1,0 +1,624 @@
+/*
+ * Sumi 墨. Ink on washi: hairlines, brush strokes, one pine accent and a plum
+ * for what goes out. Tokens and class names come from index.css.
+ */
+
+/* Just the letters of the name, for the style picker. */
+@font-face {
+  font-family: "Okane Sumi";
+  src: url("./swatch.woff2") format("woff2");
+  unicode-range: U+20-7e;
+}
+@font-face {
+  font-family: "Okane Sumi";
+  src: url("./swatch-ja.woff2") format("woff2");
+  unicode-range: U+58a8;
+}
+
+[data-swatch="sumi"] {
+  background: #f5f0e8;
+  color: #14402a;
+  border-color: #b3b0aa;
+  border-radius: 0;
+}
+[data-swatch="sumi"] .swatch-name {
+  font: 17px/1 "Okane Sumi", serif;
+}
+
+:root[data-style="sumi"] {
+  --font-sans: "Klee One", "Hiragino Mincho ProN", "Noto Serif JP", cursive;
+  --font-mono: "Klee One", "Hiragino Mincho ProN", "Noto Serif JP", cursive;
+  --font-display: "Yuji Syuku", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  --font-word: "Yuji Syuku", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  --brand-ink: #14402a;
+  --weight-strong: 600;
+  -webkit-font-smoothing: antialiased;
+
+  /* 950 is the paper, 900 a surface on it, 50 the ink. */
+  --color-slate-50: #1a1a1a;
+  --color-slate-100: #252524;
+  --color-slate-200: #343433;
+  --color-slate-300: #464543;
+  --color-slate-400: #575654;
+  --color-slate-500: #696764;
+  --color-slate-600: #999691;
+  --color-slate-700: #c5c1bb;
+  --color-slate-800: #ddd8d1;
+  --color-slate-900: #faf7f1;
+  --color-slate-950: #f5f0e8;
+
+  /* Income */
+  --color-emerald-50: #203228;
+  --color-emerald-100: #244230;
+  --color-emerald-200: #29533a;
+  --color-emerald-300: #2c6142;
+  --color-emerald-400: #2f6b47;
+  --color-emerald-500: #477b5a;
+  --color-emerald-600: #749a7f;
+  --color-emerald-700: #9cb4a0;
+  --color-emerald-800: #becbbb;
+  --color-emerald-900: #d5dbce;
+  --color-emerald-950: #e5e5db;
+
+  /* Expenses, errors, delete */
+  --color-rose-50: #37242e;
+  --color-rose-100: #4a2a3c;
+  --color-rose-200: #5d314a;
+  --color-rose-300: #6e3756;
+  --color-rose-400: #7a3b5e;
+  --color-rose-500: #89516f;
+  --color-rose-600: #a57a8e;
+  --color-rose-700: #be9faa;
+  --color-rose-800: #d3bdc1;
+  --color-rose-900: #e1d3d2;
+  --color-rose-950: #ebe2dd;
+
+  --color-amber-50: #3c321f;
+  --color-amber-100: #524222;
+  --color-amber-200: #685225;
+  --color-amber-300: #7d6028;
+  --color-amber-400: #8a6a2a;
+  --color-amber-500: #977a41;
+  --color-amber-600: #af996c;
+  --color-amber-700: #c5b492;
+  --color-amber-800: #d7cab3;
+  --color-amber-900: #e4dbca;
+  --color-amber-950: #ece5d9;
+
+  --color-sky-50: #242f36;
+  --color-sky-100: #2a3c49;
+  --color-sky-200: #314a5c;
+  --color-sky-300: #37576d;
+  --color-sky-400: #3b5f78;
+  --color-sky-500: #517085;
+  --color-sky-600: #7c929f;
+  --color-sky-700: #a1afb6;
+  --color-sky-800: #c1c7c9;
+  --color-sky-900: #d7d9d6;
+  --color-sky-950: #e6e4df;
+
+  --color-violet-50: #2e2836;
+  --color-violet-100: #3b3249;
+  --color-violet-200: #483c5c;
+  --color-violet-300: #54446d;
+  --color-violet-400: #5c4a78;
+  --color-violet-500: #6e5e85;
+  --color-violet-600: #92849f;
+  --color-violet-700: #b0a5b6;
+  --color-violet-800: #cac2c9;
+  --color-violet-900: #ddd5d6;
+  --color-violet-950: #e9e3df;
+
+  --radius-full: 999px;
+
+  --line-w: 1px;
+  --outline: #c5c1bb;
+  --frame: #1a1a1a;
+  --backdrop: rgb(26 26 26 / 0.4);
+  --row-rule: 1px solid var(--color-slate-800);
+  --sumi-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .13 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .2' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .28 -.15'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
+  --sumi-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8C1 4 12 2 30 3C110 5 190 3 300 4L372 5L330 6L396 7L318 7.500L352 9C250 8 150 10 80 9C40 9 8 11 3 8Z'/%3E%3C/svg%3E");
+  --sumi-swipe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M4 8C40 1 90 5 132 2C160 0 186 3 197 6L188 11L200 16L192 27L198 36L183 40L196 47L176 49L188 55C150 60 96 55 58 58C34 60 12 59 5 52C0 40 7 30 2 20Z'/%3E%3C/svg%3E");
+  --status-bar: #1a1a1a;
+
+  --accent: #14402a;
+  --accent-hover: #365a46;
+  --on-accent: #f5f0e8;
+  --on-tab: #f5f0e8;
+  --highlight: #8a6a2a;
+  --on-highlight: #f5f0e8;
+  --badge: #7a3b5e;
+  --on-badge: #f5f0e8;
+  --chosen: var(--accent);
+  --on-chosen: var(--on-accent);
+  --metric-expenses: #7a3b5e;
+  --metric-income: #2f6b47;
+  --metric-net: #8a6a2a;
+
+  --shadow-card: none;
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.15);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 0.25);
+  --shadow-input: none;
+  --shadow-chosen: none;
+  --shadow-title: none;
+  --shadow-mark: none;
+  --glow-income: none;
+  --glow-expense: none;
+  --glow-peak: none;
+
+  --chart-actual: #2f6b47;
+  --chart-projected: #8a6a2a;
+  --chart-ceiling: #3b5f78;
+  --chart-grid: var(--color-slate-800);
+  --chart-axis: var(--color-slate-700);
+  --chart-cursor: #1a1a1a;
+  --bar-mask-x: none;
+  --bar-mask-y: none;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%231a1a1a' stroke-width='1.5' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
+
+  --default-transition-timing-function: ease;
+  --anim-page: sumi-page 600ms ease-out;
+  --anim-dialog: sumi-dialog 650ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  --anim-dialog-exit: sumi-fade 160ms ease reverse forwards;
+  --anim-backdrop: sumi-fade 300ms ease;
+  --anim-backdrop-exit: sumi-fade 160ms ease reverse forwards;
+  --anim-encounter: sumi-dialog 650ms cubic-bezier(0.3, 0.7, 0.2, 1) 200ms backwards;
+  --anim-encounter-backdrop: sumi-fade 400ms ease;
+  --anim-menu: sumi-fade 160ms ease;
+  --anim-loader: sumi-spin 1100ms linear infinite;
+  --anim-delete: sumi-bleed 700ms ease infinite alternate-reverse;
+  --anim-error: sumi-shake 300ms ease;
+  --anim-tab-icon: none;
+  --anim-tab-marker: none;
+  --anim-badge: sumi-fade 300ms ease;
+  --anim-idle: none;
+  --anim-next: sumi-fade 300ms ease;
+  --anim-icon: sumi-fade 200ms ease;
+  --anim-bar-x: bar-grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-bar-y: bar-grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-chart-line: chart-draw 1200ms ease-out;
+  --card-hover-shift: 0 -2px;
+  --card-hover-filter: none;
+  --icon-hover-shift: 0 0;
+}
+
+@keyframes sumi-page {
+  from { opacity: 0; filter: blur(10px); }
+}
+@keyframes sumi-dialog {
+  from { clip-path: inset(0 -40px 100% -40px); }
+  to { clip-path: inset(0 -40px -40px -40px); }
+}
+/* The rod of the scroll rides the edge as it unrolls. */
+@keyframes sumi-rod {
+  from { top: 0; }
+}
+@keyframes sumi-fade {
+  from { opacity: 0; }
+}
+@keyframes sumi-bleed {
+  from { opacity: 0.2; filter: blur(3px); }
+}
+@keyframes sumi-spin {
+  to { rotate: 1turn; }
+}
+@keyframes sumi-shake {
+  25%, 75% { translate: -3px 0; }
+  50% { translate: 3px 0; }
+}
+
+/* Washi, with one great faded character resting off the edge of the page. */
+:root[data-style="sumi"] body {
+  background-image: var(--sumi-paper);
+  background-size: 320px 320px;
+  background-position: 0 0;
+}
+:root[data-style="sumi"] body::before {
+  content: "";
+  position: fixed;
+  right: -14vmin;
+  bottom: -6vmin;
+  width: 78vmin;
+  height: 78vmin;
+  background: #14402a;
+  opacity: 0.065;
+  mask: url("../../assets/brush/shelter.png") center / contain no-repeat;
+  pointer-events: none;
+}
+:root[data-style="sumi"] body:has(.login-page)::before {
+  top: -8vmin;
+  right: -28vmin;
+  bottom: auto;
+  width: 104vmin;
+  height: 104vmin;
+}
+
+/* Titles and big numbers are brushed; Yuji Syuku's digits sit far apart. */
+:root[data-style="sumi"] :is(h1, h2, .font-display, .metric-value, .card-total, .card-balance) {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variant-numeric: normal;
+  font-feature-settings: "palt";
+}
+:root[data-style="sumi"] h1 {
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+:root[data-style="sumi"] h1::after {
+  content: "";
+  display: block;
+  width: 7.5rem;
+  height: 9px;
+  margin-top: 2px;
+  background: #14402a;
+  mask: var(--sumi-line) center / 100% 100% no-repeat;
+}
+:root[data-style="sumi"] .login-page h1 {
+  font-size: 1.75rem;
+}
+:root[data-style="sumi"] .login-page h1::after {
+  margin-inline: auto;
+}
+:root[data-style="sumi"] h2 {
+  font-size: 1.3rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+:root[data-style="sumi"] :is(.metric-value, .card-total, .card-balance, .font-display.tabular-nums) {
+  letter-spacing: -0.075em;
+}
+:root[data-style="sumi"] .metric-value {
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+:root[data-style="sumi"] .brand-word {
+  letter-spacing: 0.12em;
+}
+:root[data-style="sumi"] .label {
+  text-transform: none;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+/* Menus. The chosen page is one swipe of the brush. */
+:root[data-style="sumi"] .nav-icon {
+  shape-rendering: auto;
+  stroke-width: 1.5;
+}
+:root[data-style="sumi"] :is(.nav-link, .tab-link) .nav-icon {
+  width: 23px;
+  height: 23px;
+}
+:root[data-style="sumi"] .tab-marker {
+  display: none;
+}
+:root[data-style="sumi"] .nav-link {
+  padding-left: 0.9rem;
+}
+:root[data-style="sumi"] :is(.nav-link, .tab-link).active {
+  text-shadow: none;
+}
+:root[data-style="sumi"] :is(.nav-link:not(.active), .nav-link:hover) {
+  border-color: transparent;
+}
+:root[data-style="sumi"] .tab-cursor {
+  border: 0;
+  box-shadow: none;
+  mask: var(--sumi-swipe) center / 100% 100% no-repeat;
+  transition: inset 450ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+:root[data-style="sumi"] :is(.app-header, .app-sidebar, .mobile-nav) {
+  box-shadow: none;
+}
+:root[data-style="sumi"] :is(.app-header, .app-sidebar, .mobile-nav) {
+  background-image: var(--sumi-paper);
+}
+:root[data-style="sumi"] .app-header {
+  border-bottom: 0;
+}
+:root[data-style="sumi"] .app-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 7px;
+  background: #1a1a1a;
+  opacity: 0.7;
+  mask: var(--sumi-line) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:root[data-style="sumi"] .app-sidebar {
+  border-right: 1px solid #1a1a1a33;
+}
+:root[data-style="sumi"] .mobile-nav {
+  border-top: 1px solid #1a1a1a55;
+}
+
+/* A column of writing that names the page, beside the tagline. */
+:root[data-style="sumi"] .sidebar-footer {
+  position: relative;
+  padding-right: 3rem;
+}
+:root[data-style="sumi"] .sidebar-footer::after {
+  content: "金銭の記録";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding-right: 8px;
+  border-right: 2px solid #14402a;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font: 1.35rem/1.2 var(--font-display);
+  letter-spacing: 0.3em;
+  color: #1a1a1a;
+}
+:root[data-style="sumi"] .app-shell:has(.app-sidebar a[href="/"].active) .sidebar-footer::after { content: "全体の眺め"; }
+:root[data-style="sumi"] .app-shell:has(.app-sidebar a[href="/inbox"].active) .sidebar-footer::after { content: "届いた便り"; }
+:root[data-style="sumi"] .app-shell:has(.app-sidebar a[href="/transactions"].active) .sidebar-footer::after { content: "出入の帳面"; }
+:root[data-style="sumi"] .app-shell:has(.app-sidebar a[href="/accounts"].active) .sidebar-footer::after { content: "口座の控え"; }
+:root[data-style="sumi"] .app-shell:has(.app-sidebar a[href="/banks"].active) .sidebar-footer::after { content: "銀行の名簿"; }
+:root[data-style="sumi"] .app-shell:has(.app-sidebar a[href="/rules"].active) .sidebar-footer::after { content: "仕分の掟"; }
+
+/* Sheets of paper under a hairline, marked at one corner only. */
+:root[data-style="sumi"] .surface-card {
+  background: rgb(250 247 241 / 0.82);
+  border: 0;
+  border-top: 1px solid #1a1a1a;
+  border-bottom: 1px solid #1a1a1a22;
+  border-radius: 0;
+}
+:root[data-style="sumi"] .surface-card::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 4.5rem;
+  height: 7px;
+  background: #14402a;
+  mask: var(--sumi-line) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:root[data-style="sumi"] :is(.panel, .empty-state) {
+  border-width: 0 0 0 2px;
+  border-style: solid;
+  border-color: #14402a55;
+  border-radius: 0;
+  background: rgb(26 26 26 / 0.03);
+}
+:root[data-style="sumi"] .empty-state .bob {
+  filter: grayscale(1) contrast(1.6) brightness(0.6);
+  opacity: 0.8;
+}
+:root[data-style="sumi"] .login-card {
+  border: 0;
+  border-top: 1px solid #1a1a1a;
+  border-radius: 0;
+  background: rgb(250 247 241 / 0.75);
+}
+:root[data-style="sumi"] .login-page::after {
+  content: "金銭の記録";
+  position: fixed;
+  top: 12vh;
+  right: max(2rem, 16vw);
+  padding-right: 10px;
+  border-right: 2px solid #14402a;
+  writing-mode: vertical-rl;
+  font: 1.6rem/1.2 var(--font-display);
+  letter-spacing: 0.4em;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  :root[data-style="sumi"] .login-page::after {
+    top: 6.5rem;
+    right: 1.25rem;
+    font-size: 1.05rem;
+  }
+}
+:root[data-style="sumi"] .login-page .brand-mark {
+  width: 8rem;
+  height: 8rem;
+}
+
+/* Buttons and fields. */
+:root[data-style="sumi"] :is(.btn-primary, .btn-secondary) {
+  border: var(--line-w) solid #14402a;
+  border-radius: 3px 14px 4px 12px / 12px 4px 14px 3px;
+  text-shadow: none;
+  box-shadow: none;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  transition: background-color 200ms, translate 100ms;
+}
+:root[data-style="sumi"] .btn-secondary,
+:root[data-style="sumi"] .btn-secondary:hover:not(:disabled) {
+  background: transparent;
+  color: #1a1a1a;
+  border-color: #1a1a1a;
+}
+:root[data-style="sumi"] .btn-secondary:hover:not(:disabled) {
+  background: #1a1a1a0f;
+}
+:root[data-style="sumi"] :is(.btn-primary, .btn-secondary):active:not(:disabled) {
+  transform: none;
+  translate: 0 1px;
+}
+:root[data-style="sumi"] .input {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background-color: rgb(26 26 26 / 0.04);
+}
+:root[data-style="sumi"] .input:focus {
+  border-color: #14402a;
+  box-shadow: 0 1px 0 #14402a;
+}
+:root[data-style="sumi"] :is(.btn-ghost, .header-menu, .segmented, .month-picker, .choice, .tag) {
+  border-radius: 2px 8px 3px 9px;
+}
+:root[data-style="sumi"] .header-menu {
+  border: 1px solid #1a1a1a;
+}
+:root[data-style="sumi"] .tag {
+  border-width: 1px;
+}
+:root[data-style="sumi"] .badge {
+  border: 0;
+  border-radius: 45% 55% 50% 50%;
+}
+:root[data-style="sumi"] .loader {
+  border: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 8%, currentColor);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+:root[data-style="sumi"] .metric-accent {
+  box-shadow: none;
+  border-radius: 45% 55% 40% 60%;
+}
+
+/* The scroll: a rod above, and one below that unrolls the paper. */
+:root[data-style="sumi"] .app-dialog {
+  border: 0;
+  border-top: 6px solid #1a1a1a;
+  border-radius: 0;
+  background: #faf7f1 var(--sumi-paper);
+}
+:root[data-style="sumi"] .app-dialog::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 6px);
+  height: 6px;
+  background: #1a1a1a;
+  pointer-events: none;
+}
+:root[data-style="sumi"] .app-dialog[open]::after {
+  animation: sumi-rod 650ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+:root[data-style="sumi"] .app-dialog.encounter[open]::after {
+  animation: sumi-rod 650ms cubic-bezier(0.3, 0.7, 0.2, 1) 200ms backwards;
+}
+:root[data-style="sumi"] .app-dialog.encounter::backdrop {
+  background: var(--backdrop);
+}
+
+/* Charts and data colors, thinned like pigment on paper. */
+:root[data-style="sumi"] :is(.cat-color, .bank-color) {
+  filter: saturate(0.55) brightness(0.82);
+}
+:root[data-style="sumi"] :is(.bar-income, .bar-expense) {
+  border-radius: 40% 60% 0 0 / 6px 9px 0 0;
+}
+:root[data-style="sumi"] .animate-bar-x {
+  border-radius: 1px 40% 60% 1px / 1px 60% 40% 1px;
+}
+
+/* Account cards: a sheet of paper, the bank's pigment as spine, seal and wash. */
+:root[data-style="sumi"] .bank-card {
+  --card-ink: #1a1a1a;
+  --card-ink-shadow: transparent;
+  --card-negative: #7a3b5e;
+  filter: drop-shadow(0 1px 3px rgb(60 45 20 / 0.18));
+}
+:root[data-style="sumi"] .bank-card-face {
+  clip-path: none;
+  overflow: hidden;
+  isolation: isolate;
+  background: #faf7f1 var(--sumi-paper);
+  box-shadow: inset 7px 0 0 var(--card);
+  border-radius: 2px;
+}
+:root[data-style="sumi"] .bank-card-face::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -12%;
+  right: -10%;
+  width: 66%;
+  aspect-ratio: 1;
+  background: var(--card);
+  opacity: 0.11;
+  mask: url("../../assets/brush/flow.png") center / contain no-repeat;
+  pointer-events: none;
+}
+:root[data-style="sumi"] .sumi-seal {
+  display: grid;
+  place-items: center;
+  width: 13cqw;
+  height: 13cqw;
+  background: var(--card);
+  color: #f5f0e8;
+  font: 9cqw/1 var(--font-display);
+  border-radius: 16% 22% 14% 24% / 22% 14% 24% 16%;
+  rotate: -4deg;
+}
+:root[data-style="sumi"] :is(.card-text, .card-total, .card-tag) {
+  text-shadow: none;
+}
+:root[data-style="sumi"] .card-issuer {
+  font-weight: 600;
+}
+:root[data-style="sumi"] .card-tag {
+  background: none;
+  color: var(--card-ink);
+}
+:root[data-style="sumi"] .card-balance {
+  font-size: 7cqw;
+}
+:root[data-style="sumi"] :is(.card-logo, .card-mark) {
+  box-shadow: none;
+  filter: none;
+}
+:root[data-style="sumi"] .card-logo {
+  border-radius: 50%;
+}
+:root[data-style="sumi"] .card-swatch {
+  border: 0;
+  border-radius: 45% 55% 50% 50%;
+}
+
+/* The total is not a card at all but the opening of a hanging scroll. */
+:root[data-style="sumi"] .bank-card[data-card="total"] {
+  --card: #14402a;
+  filter: none;
+}
+:root[data-style="sumi"] .bank-card[data-card="total"] .bank-card-face {
+  background: none;
+  box-shadow: inset 0 1px 0 #1a1a1a, inset 0 -1px 0 #1a1a1a33;
+  padding: 5% 15% 5% 1%;
+  border-radius: 0;
+}
+:root[data-style="sumi"] .bank-card[data-card="total"] .bank-card-face::after {
+  top: 2%;
+  right: 4%;
+  width: 70%;
+  opacity: 0.09;
+  mask-image: url("../../assets/brush/shelter.png");
+}
+:root[data-style="sumi"] .bank-card[data-card="total"] .bank-card-face::before {
+  content: "資産の記録";
+  position: absolute;
+  top: 8%;
+  right: 2%;
+  padding-right: 2cqw;
+  border-right: 2px solid #14402a;
+  writing-mode: vertical-rl;
+  font: 4.6cqw/1.2 var(--font-display);
+  letter-spacing: 0.35em;
+}
+:root[data-style="sumi"] .card-mark {
+  color: #14402a;
+}
+:root[data-style="sumi"] .card-total {
+  font-size: 12.5cqw;
+  line-height: 1.15;
+}
+:root[data-style="sumi"] .card-stats dd {
+  font-weight: 600;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-style="sumi"] .btn-primary:hover:not(:disabled) {
+    translate: 0 -1px;
+  }
+}

@@ -61,6 +61,7 @@ const en = {
   "common.somethingWentWrong": "Something went wrong",
   "common.uncategorized": "Uncategorized",
   "common.language": "Language",
+  "style.title": "Style",
   "connection.unavailable":
     "Connection unavailable. Reconnect to load your accounts or save changes.",
 
@@ -196,7 +197,8 @@ const en = {
   "dashboard.categoryShare": "{share}% of spend",
   "dashboard.avgPerTransaction": "{amount} avg",
   "dashboard.vitalFewBadge": "Top 80% driver",
-  "dashboard.vitalFewHint": "{count} categories drive {share}% of your spending.",
+  "dashboard.vitalFewHint.one": "{count} category drives {share}% of your spending.",
+  "dashboard.vitalFewHint.other": "{count} categories drive {share}% of your spending.",
   "dashboard.totalSpent": "Total spent",
   "dashboard.cashFlowSubtitle": "Tap any month to inspect its breakdown",
   "dashboard.selectedMonthNet": "Net cash flow",
@@ -435,6 +437,7 @@ const es: Record<TranslationKey, string> = {
   "common.somethingWentWrong": "Algo salió mal",
   "common.uncategorized": "Sin categoría",
   "common.language": "Idioma",
+  "style.title": "Estilo",
   "connection.unavailable":
     "Conexión no disponible. Reconéctate para cargar tus cuentas o guardar cambios.",
 
@@ -570,7 +573,8 @@ const es: Record<TranslationKey, string> = {
   "dashboard.categoryShare": "{share}% del gasto",
   "dashboard.avgPerTransaction": "prom. {amount}",
   "dashboard.vitalFewBadge": "Impacto 80%",
-  "dashboard.vitalFewHint": "{count} categorías concentran el {share}% de tu gasto.",
+  "dashboard.vitalFewHint.one": "{count} categoría concentra el {share}% de tu gasto.",
+  "dashboard.vitalFewHint.other": "{count} categorías concentran el {share}% de tu gasto.",
   "dashboard.totalSpent": "Gasto total",
   "dashboard.cashFlowSubtitle": "Toca cualquier mes para inspeccionar su detalle",
   "dashboard.selectedMonthNet": "Flujo neto",
@@ -810,6 +814,7 @@ const ja: Record<TranslationKey, string> = {
   "common.somethingWentWrong": "問題が発生しました",
   "common.uncategorized": "未分類",
   "common.language": "言語",
+  "style.title": "スタイル",
   "connection.unavailable":
     "接続できません。口座の読み込みや変更の保存には再接続してください。",
 
@@ -945,7 +950,8 @@ const ja: Record<TranslationKey, string> = {
   "dashboard.categoryShare": "支出の{share}%",
   "dashboard.avgPerTransaction": "平均 {amount}",
   "dashboard.vitalFewBadge": "上位80%要因",
-  "dashboard.vitalFewHint": "上位{count}カテゴリで支出全体の{share}%を占めています。",
+  "dashboard.vitalFewHint.one": "上位{count}カテゴリで支出全体の{share}%を占めています。",
+  "dashboard.vitalFewHint.other": "上位{count}カテゴリで支出全体の{share}%を占めています。",
   "dashboard.totalSpent": "支出合計",
   "dashboard.cashFlowSubtitle": "月をタップすると内訳を切り替えます",
   "dashboard.selectedMonthNet": "純キャッシュフロー",

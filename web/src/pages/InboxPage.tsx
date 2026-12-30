@@ -7,7 +7,7 @@ import { Amount, ChannelTag, INBOX_KEYS, InboxCard, LEDGER_KEYS } from "../compo
 import { NotificationsCard } from "../components/NotificationsCard";
 import { EmptyState, ErrorMessage, Loading } from "../components/State";
 import { useI18n } from "../i18n/I18nContext";
-import { JACKPOT, popCoins } from "../lib/coins";
+import { JACKPOT, celebrate } from "../lib/stage";
 
 export function InboxPage() {
   const queryClient = useQueryClient();
@@ -40,7 +40,7 @@ export function InboxPage() {
     mutationFn: ({ id, patch }: { id: string; patch?: InboxPatch; button: Element | null }) =>
       financeApi.confirmInboxItem(id, patch),
     onSuccess: (transaction, { button }) => {
-      popCoins(button, items.length > 1 ? 1 : JACKPOT);
+      celebrate(button, items.length > 1 ? 1 : JACKPOT);
       setSelectedId(null);
       setFlash({ message: t("inbox.saved", { account: transaction.account_name }) });
       refresh(true);
@@ -72,7 +72,7 @@ export function InboxPage() {
       return ids.length;
     },
     onSuccess: (count, { button }) => {
-      popCoins(button, count);
+      celebrate(button, count);
       setFlash(null);
     },
     onSettled: () => {
@@ -103,7 +103,7 @@ export function InboxPage() {
         {flash && (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 rounded-xl border border-emerald-800/50 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+            className="notice flex items-center justify-between gap-3 rounded-xl border border-emerald-800/50 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
           >
             <span className="min-w-0">{flash.message}</span>
             {flash.undoId && (

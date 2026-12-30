@@ -246,7 +246,7 @@ export function DashboardPage() {
                 {pareto.vitalFewCount > 0 && pareto.items.length > 1 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
                     <span className="size-1.5 rounded-full bg-emerald-300" />
-                    {t("dashboard.vitalFewHint", {
+                    {t(pareto.vitalFewCount === 1 ? "dashboard.vitalFewHint.one" : "dashboard.vitalFewHint.other", {
                       count: pareto.vitalFewCount,
                       share: pareto.vitalFewSharePct,
                     })}

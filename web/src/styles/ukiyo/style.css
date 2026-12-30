@@ -1,6 +1,6 @@
 /*
- * Ukiyo-e 浮世絵. A first draft: the palette and the plain shapes everything else can
- * build on. Tokens and class names come from index.css.
+ * Ukiyo-e 浮世絵: a woodblock print. Washi paper, indigo ink, gold rules and a
+ * gold sun, seigaiha waves. Tokens and class names come from index.css.
  */
 
 /* Just the letters of the name, for the style picker. */
@@ -16,74 +16,92 @@
 }
 
 [data-swatch="ukiyo"] {
-  background: #f2e8d0;
+  background:
+    radial-gradient(circle at calc(100% - 20px) 19px, #e0b04a 14px, transparent 14.5px),
+    linear-gradient(#c29a45, #c29a45) 0 calc(100% - 9px) / 100% 1px no-repeat,
+    repeating-radial-gradient(circle at 50% 100%, #16294a 0 2px, #e9dfc4 2px 3px, #16294a 3px 5px) 0 100% / 16px 8px repeat-x,
+    #f2e8d0;
   color: #16294a;
-  border-color: #b0afa8;
+  border-color: #c29a45;
   border-radius: 2px;
+}
+.style-swatch[data-swatch="ukiyo"] {
+  padding-bottom: 13px;
 }
 [data-swatch="ukiyo"] .swatch-name {
   font: 16px/1 "Okane Ukiyo", serif;
 }
 
 :root[data-style="ukiyo"] {
-  --font-sans: "Kaisei Decol", serif;
-  --font-mono: "Kaisei Decol", serif;
-  --font-display: "Kaisei Decol", serif;
-  --font-word: "Kaisei Decol", serif;
+  --ukiyo-ink: #16294a;
+  --ukiyo-paper: #f2e8d0;
+  --ukiyo-leaf: #f8f1df;
+  --ukiyo-gold: #c29a45;
+  --ukiyo-sun: #e0b04a;
+  --ukiyo-small: "IM Fell English SC", "Kaisei Decol", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --ukiyo-waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30' viewBox='0 0 40 30'%3E%3Ccircle cx='20' cy='20' r='20' fill='%2316294a'/%3E%3Ccircle cx='20' cy='20' r='17.5' fill='none' stroke='%23e9dfc4' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='12' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='7' fill='none' stroke='%23e9dfc4' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='2.5' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='0' cy='30' r='20' fill='%2316294a'/%3E%3Ccircle cx='0' cy='30' r='17.5' fill='none' stroke='%23e9dfc4' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='30' r='12' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='0' cy='30' r='7' fill='none' stroke='%23e9dfc4' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='30' r='2.5' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='20' fill='%2316294a'/%3E%3Ccircle cx='40' cy='30' r='17.5' fill='none' stroke='%23e9dfc4' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='30' r='12' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='7' fill='none' stroke='%23e9dfc4' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='30' r='2.5' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='20' cy='40' r='20' fill='%2316294a'/%3E%3Ccircle cx='20' cy='40' r='17.5' fill='none' stroke='%23e9dfc4' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='40' r='12' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='20' cy='40' r='7' fill='none' stroke='%23e9dfc4' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='40' r='2.5' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3C/svg%3E");
+  --ukiyo-waves-pale: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30' viewBox='0 0 40 30'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23f2e8d0'/%3E%3Ccircle cx='20' cy='20' r='17.5' fill='none' stroke='%23c9bfa6' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='12' fill='none' stroke='%23e0d6bc' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='7' fill='none' stroke='%23c9bfa6' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='2.5' fill='none' stroke='%23e0d6bc' stroke-width='3'/%3E%3Ccircle cx='0' cy='30' r='20' fill='%23f2e8d0'/%3E%3Ccircle cx='0' cy='30' r='17.5' fill='none' stroke='%23c9bfa6' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='30' r='12' fill='none' stroke='%23e0d6bc' stroke-width='3'/%3E%3Ccircle cx='0' cy='30' r='7' fill='none' stroke='%23c9bfa6' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='30' r='2.5' fill='none' stroke='%23e0d6bc' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='20' fill='%23f2e8d0'/%3E%3Ccircle cx='40' cy='30' r='17.5' fill='none' stroke='%23c9bfa6' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='30' r='12' fill='none' stroke='%23e0d6bc' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='7' fill='none' stroke='%23c9bfa6' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='30' r='2.5' fill='none' stroke='%23e0d6bc' stroke-width='3'/%3E%3Ccircle cx='20' cy='40' r='20' fill='%23f2e8d0'/%3E%3Ccircle cx='20' cy='40' r='17.5' fill='none' stroke='%23c9bfa6' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='40' r='12' fill='none' stroke='%23e0d6bc' stroke-width='3'/%3E%3Ccircle cx='20' cy='40' r='7' fill='none' stroke='%23c9bfa6' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='40' r='2.5' fill='none' stroke='%23e0d6bc' stroke-width='3'/%3E%3C/svg%3E");
+  --ukiyo-waves-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30' viewBox='0 0 40 30'%3E%3Ccircle cx='20' cy='20' r='20' fill='%2316294a'/%3E%3Ccircle cx='20' cy='20' r='17.5' fill='none' stroke='%23c29a45' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='12' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='7' fill='none' stroke='%23c29a45' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='2.5' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='0' cy='30' r='20' fill='%2316294a'/%3E%3Ccircle cx='0' cy='30' r='17.5' fill='none' stroke='%23c29a45' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='30' r='12' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='0' cy='30' r='7' fill='none' stroke='%23c29a45' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='30' r='2.5' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='20' fill='%2316294a'/%3E%3Ccircle cx='40' cy='30' r='17.5' fill='none' stroke='%23c29a45' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='30' r='12' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='7' fill='none' stroke='%23c29a45' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='30' r='2.5' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='20' cy='40' r='20' fill='%2316294a'/%3E%3Ccircle cx='20' cy='40' r='17.5' fill='none' stroke='%23c29a45' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='40' r='12' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3Ccircle cx='20' cy='40' r='7' fill='none' stroke='%23c29a45' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='40' r='2.5' fill='none' stroke='%232d4f7c' stroke-width='3'/%3E%3C/svg%3E");
+  --ukiyo-sea: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Ccircle cx='20' cy='0' r='20' fill='%2316294a'/%3E%3Ccircle cx='20' cy='0' r='17.5' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='0' r='12' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='20' cy='0' r='7' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='0' r='2.5' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='0' cy='10' r='20' fill='%2316294a'/%3E%3Ccircle cx='0' cy='10' r='17.5' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='10' r='12' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='0' cy='10' r='7' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='10' r='2.5' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='40' cy='10' r='20' fill='%2316294a'/%3E%3Ccircle cx='40' cy='10' r='17.5' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='10' r='12' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='40' cy='10' r='7' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='10' r='2.5' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='20' fill='%2316294a'/%3E%3Ccircle cx='20' cy='20' r='17.5' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='12' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='7' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='2.5' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='0' cy='30' r='20' fill='%2316294a'/%3E%3Ccircle cx='0' cy='30' r='17.5' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='30' r='12' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='0' cy='30' r='7' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='30' r='2.5' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='20' fill='%2316294a'/%3E%3Ccircle cx='40' cy='30' r='17.5' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='30' r='12' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='7' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='40' cy='30' r='2.5' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='20' cy='40' r='20' fill='%2316294a'/%3E%3Ccircle cx='20' cy='40' r='17.5' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='40' r='12' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3Ccircle cx='20' cy='40' r='7' fill='none' stroke='%233d5c86' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='40' r='2.5' fill='none' stroke='%23223a62' stroke-width='3'/%3E%3C/svg%3E");
+
+  --font-sans: "Kaisei Decol", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --font-mono: "Kaisei Decol", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --font-display: "Kaisei Decol", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --font-word: "Kaisei Decol", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --brand-ink: #16294a;
   --weight-strong: 700;
   -webkit-font-smoothing: antialiased;
 
   /* 950 is the paper, 900 a surface on it, 50 the ink. */
   --color-slate-50: #16294a;
-  --color-slate-100: #213351;
-  --color-slate-200: #30405a;
-  --color-slate-300: #424f65;
-  --color-slate-400: #545e70;
-  --color-slate-500: #656e7a;
-  --color-slate-600: #969898;
-  --color-slate-700: #c2beb3;
-  --color-slate-800: #dad3c1;
+  --color-slate-100: #1d2f4f;
+  --color-slate-200: #2a3a58;
+  --color-slate-300: #3a4760;
+  --color-slate-400: #4f586b;
+  --color-slate-500: #626876;
+  --color-slate-600: #948f82;
+  --color-slate-700: #c4b897;
+  --color-slate-800: #ddd1b0;
   --color-slate-900: #f8f1df;
   --color-slate-950: #f2e8d0;
 
   /* Income */
-  --color-emerald-50: #1e3d50;
-  --color-emerald-100: #224a54;
-  --color-emerald-200: #285758;
-  --color-emerald-300: #2c635c;
+  --color-emerald-50: #15362f;
+  --color-emerald-100: #1b443b;
+  --color-emerald-200: #215045;
+  --color-emerald-300: #275b4f;
   --color-emerald-400: #2f6b5e;
   --color-emerald-500: #467a6c;
   --color-emerald-600: #739786;
   --color-emerald-700: #9ab09d;
   --color-emerald-800: #bbc5b0;
   --color-emerald-900: #d3d4be;
-  --color-emerald-950: #e2dec7;
+  --color-emerald-950: #e6e2c9;
 
-  /* Expenses, errors, delete */
-  --color-rose-50: #393839;
-  --color-rose-100: #50422e;
-  --color-rose-200: #674b23;
-  --color-rose-300: #7c5419;
+  /* Expenses, errors, delete: ochre, never vermilion. */
+  --color-rose-50: #3a2a10;
+  --color-rose-100: #503810;
+  --color-rose-200: #66430c;
+  --color-rose-300: #7a4f0f;
   --color-rose-400: #8a5a12;
   --color-rose-500: #966b29;
   --color-rose-600: #ae8c54;
   --color-rose-700: #c3a87a;
   --color-rose-800: #d5c09b;
   --color-rose-900: #e1d1b2;
-  --color-rose-950: #eaddc1;
+  --color-rose-950: #efe1bf;
 
-  --color-amber-50: #3f413b;
-  --color-amber-100: #5b5031;
-  --color-amber-200: #776027;
-  --color-amber-300: #8f6f1e;
-  --color-amber-400: #a07818;
-  --color-amber-500: #aa852e;
-  --color-amber-600: #bd9f58;
+  --color-amber-50: #3f341b;
+  --color-amber-100: #55431a;
+  --color-amber-200: #6a5016;
+  --color-amber-300: #7d5e12;
+  --color-amber-400: #c29a45;
+  --color-amber-500: #c29a45;
+  --color-amber-600: #cfad60;
   --color-amber-700: #cdb67d;
   --color-amber-800: #dbc99c;
   --color-amber-900: #e5d6b3;
-  --color-amber-950: #ebdfc1;
+  --color-amber-950: #efe2bd;
 
   --color-sky-50: #1d3459;
   --color-sky-100: #223c63;
@@ -95,106 +113,114 @@
   --color-sky-700: #99a3aa;
   --color-sky-800: #bbbdb8;
   --color-sky-900: #d2d0c3;
-  --color-sky-950: #e2dcc9;
+  --color-sky-950: #e6e0cd;
 
   --color-violet-50: #2f3358;
   --color-violet-100: #403a61;
   --color-violet-200: #51406a;
-  --color-violet-300: #604672;
+  --color-violet-300: #5a426c;
   --color-violet-400: #6a4a78;
   --color-violet-500: #7a5d83;
   --color-violet-600: #9a8197;
   --color-violet-700: #b5a1a8;
   --color-violet-800: #ccbcb7;
   --color-violet-900: #dccfc2;
-  --color-violet-950: #e7dbc9;
+  --color-violet-950: #e9ddca;
 
   --radius-xs: 1px;
-  --radius-sm: 1px;
-  --radius-md: 1px;
-  --radius-lg: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
   --radius-xl: 2px;
-  --radius-2xl: 2px;
-  --radius-3xl: 2px;
+  --radius-2xl: 3px;
+  --radius-3xl: 3px;
   --radius-full: 999px;
 
-  --line-w: 2px;
+  --line-w: 1px;
   --outline: #16294a;
   --frame: #16294a;
-  --backdrop: rgb(22 41 74 / 0.4);
+  --backdrop: rgb(22 41 74 / 0.55);
   --row-rule: 1px solid var(--color-slate-800);
   --status-bar: #16294a;
 
   --accent: #16294a;
-  --accent-hover: #37465e;
-  --on-accent: #f2e8d0;
-  --on-tab: #f2e8d0;
-  --highlight: #a07818;
-  --on-highlight: #f2e8d0;
-  --badge: #a07818;
-  --on-badge: #f2e8d0;
-  --chosen: var(--accent);
-  --on-chosen: var(--on-accent);
+  --accent-hover: #2d4f7c;
+  --on-accent: #f8f1df;
+  --on-tab: #16294a;
+  --highlight: #c29a45;
+  --on-highlight: #16294a;
+  --badge: #e0b04a;
+  --on-badge: #16294a;
+  --chosen: #16294a;
+  --on-chosen: #f8f1df;
   --metric-expenses: #8a5a12;
   --metric-income: #2f6b5e;
-  --metric-net: #a07818;
+  --metric-net: #e0b04a;
 
-  --shadow-card: none;
-  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.15);
-  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 0.25);
+  /* The inner gold rule of a print's frame. */
+  --shadow-card: inset 0 0 0 3px #f8f1df, inset 0 0 0 4px rgb(194 154 69 / 0.7);
+  --shadow-menu: 0 10px 28px rgb(22 41 74 / 0.22);
+  --shadow-dialog: 0 0 0 3px #f2e8d0, 0 0 0 5px #c29a45, 0 18px 50px rgb(22 41 74 / 0.4);
   --shadow-input: none;
-  --shadow-chosen: none;
+  --shadow-chosen: inset 0 -2px 0 #c29a45;
   --shadow-title: none;
   --shadow-mark: none;
   --glow-income: none;
   --glow-expense: none;
   --glow-peak: none;
 
-  --chart-actual: #2f6b5e;
-  --chart-projected: #a07818;
-  --chart-ceiling: #2d4f7c;
-  --chart-grid: var(--color-slate-800);
-  --chart-axis: var(--color-slate-700);
+  --chart-actual: #16294a;
+  --chart-projected: #8a5a12;
+  --chart-ceiling: #2f6b5e;
+  --chart-grid: #ddd1b0;
+  --chart-axis: #c29a45;
   --chart-cursor: #16294a;
   --bar-mask-x: none;
   --bar-mask-y: none;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%2316294a' stroke-width='1.5' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%2316294a' stroke-width='1.4' stroke-linecap='round' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
 
   --default-transition-timing-function: ease;
-  --anim-page: ukiyo-page 500ms ease-in-out;
-  --anim-dialog: ukiyo-dialog 600ms ease-out;
-  --anim-dialog-exit: ukiyo-fade 160ms ease reverse forwards;
+  --anim-page: ukiyo-page 450ms ease-out;
+  --anim-dialog: ukiyo-rise 560ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --anim-dialog-exit: ukiyo-sink 180ms ease-in forwards;
   --anim-backdrop: ukiyo-fade 300ms ease;
-  --anim-backdrop-exit: ukiyo-fade 160ms ease reverse forwards;
-  --anim-encounter: ukiyo-dialog 600ms ease-out 200ms backwards;
-  --anim-encounter-backdrop: ukiyo-fade 400ms ease;
-  --anim-menu: ukiyo-fade 160ms ease;
-  --anim-loader: ukiyo-spin 900ms linear infinite;
+  --anim-backdrop-exit: ukiyo-fade 180ms ease reverse forwards;
+  --anim-encounter: ukiyo-rise 560ms cubic-bezier(0.2, 0.7, 0.3, 1) 180ms backwards;
+  --anim-encounter-backdrop: ukiyo-fade 360ms ease;
+  --anim-menu: ukiyo-unroll 260ms ease-out;
+  --anim-loader: ukiyo-spin 1100ms linear infinite;
   --anim-delete: ukiyo-fade 600ms ease infinite alternate-reverse;
   --anim-error: ukiyo-shake 300ms ease;
-  --anim-tab-icon: none;
+  --anim-tab-icon: ukiyo-bob 500ms ease;
   --anim-tab-marker: none;
-  --anim-badge: ukiyo-fade 300ms ease;
-  --anim-idle: none;
-  --anim-next: ukiyo-fade 300ms ease;
+  --anim-badge: ukiyo-pop 340ms ease-out;
+  --anim-idle: ukiyo-bob 2.4s ease-in-out infinite;
+  --anim-next: ukiyo-next 360ms ease-out;
   --anim-icon: ukiyo-fade 200ms ease;
-  --anim-bar-x: bar-grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --anim-bar-y: bar-grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --anim-chart-line: chart-draw 1200ms ease-out;
-  --card-hover-shift: 0 -2px;
-  --card-hover-filter: none;
-  --icon-hover-shift: 0 0;
+  --anim-bar-x: bar-grow-x 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-bar-y: bar-grow-y 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-chart-line: chart-draw 1300ms ease-in-out;
+  --card-hover-shift: 0 -3px;
+  --card-hover-filter: drop-shadow(0 8px 10px rgb(22 41 74 / 0.25));
+  --icon-hover-shift: 0 -1px;
 }
 
 @keyframes ukiyo-page {
-  from { opacity: 0; }
+  from { opacity: 0; translate: 0 10px; }
 }
-@keyframes ukiyo-dialog {
+@keyframes ukiyo-rise {
   from { translate: 0 100vh; }
-  75% { translate: 0 -3%; }
+  75% { translate: 0 -2%; }
+}
+@keyframes ukiyo-sink {
+  to { translate: 0 60px; opacity: 0; }
 }
 @keyframes ukiyo-fade {
   from { opacity: 0; }
+}
+@keyframes ukiyo-unroll {
+  from { clip-path: inset(0 -30px 100% -30px); }
+  to { clip-path: inset(0 -30px -30px -30px); }
 }
 @keyframes ukiyo-spin {
   to { rotate: 1turn; }
@@ -203,76 +229,410 @@
   25%, 75% { translate: -3px 0; }
   50% { translate: 3px 0; }
 }
-
-:root[data-style="ukiyo"] body {
-  background-image: none;
+@keyframes ukiyo-bob {
+  50% { translate: 0 -4px; }
 }
+@keyframes ukiyo-pop {
+  from { scale: 0; }
+  65% { scale: 1.25; }
+}
+@keyframes ukiyo-next {
+  from { opacity: 0; translate: 40px 0; rotate: 1.5deg; }
+}
+
+/* Washi: faint fibres in the paper. */
+:root[data-style="ukiyo"] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg stroke='%238a7648' stroke-width='.7' opacity='.16' fill='none'%3E%3Cpath d='M12 18q9 3 17 1M88 9q4 8 3 15M140 41q-8 2-12 8M39 62q10-4 18 0M104 70q7 5 8 13M7 104q6-6 14-5M66 118q2 9-3 15M131 112q9 1 15-4M96 146q8-5 17-2M29 146q3 5 9 8M55 29l5 2M120 27l2 6M150 88l-6 3M76 90l7-1'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  background-position: 0 0;
+}
+
+/* Type */
+:root[data-style="ukiyo"] h1 {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: clamp(1.55rem, 6vw, 2rem);
+  line-height: 1.3;
+  padding-bottom: 8px;
+  background: linear-gradient(var(--ukiyo-gold), var(--ukiyo-gold)) left bottom / 3rem 3px no-repeat;
+}
+:root[data-style="ukiyo"] .login-page h1 {
+  background-position: center bottom;
+}
+:root[data-style="ukiyo"] :is(h2, h3) {
+  letter-spacing: 0.02em;
+}
+:root[data-style="ukiyo"] :is(.label, th, .tag, .btn-primary, .btn-secondary, .btn-ghost:not(.text-2xl), .nav-link, .menu-item, .choice button, summary) {
+  font-family: var(--ukiyo-small);
+  letter-spacing: 0.05em;
+}
+:root[data-style="ukiyo"] .uppercase:not(.card-label) {
+  font-family: var(--ukiyo-small);
+  text-transform: none;
+  letter-spacing: 0.08em;
+}
+:root[data-style="ukiyo"] .label {
+  text-transform: none;
+  font-size: 0.95rem;
+}
+:root[data-style="ukiyo"] .responsive-table th {
+  text-transform: none;
+  font-size: 0.95rem;
+}
+:root[data-style="ukiyo"] .responsive-table td::before {
+  font-family: var(--ukiyo-small);
+  font-size: 0.8rem;
+  text-transform: none;
+}
+:root[data-style="ukiyo"] .brand-word {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* Chrome */
 :root[data-style="ukiyo"] .nav-icon {
   shape-rendering: auto;
-  stroke-width: 1.7;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 :root[data-style="ukiyo"] .tab-marker {
   display: none;
 }
-:root[data-style="ukiyo"] .nav-link {
-  padding-left: 0.75rem;
-}
 :root[data-style="ukiyo"] :is(.nav-link, .tab-link).active {
   text-shadow: none;
+  font-weight: 700;
 }
 :root[data-style="ukiyo"] .tab-cursor {
+  background: var(--ukiyo-sun);
   border: 0;
-  border-radius: var(--radius-md);
-  box-shadow: none;
-  transition: inset 300ms ease;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px var(--ukiyo-sun), inset 0 0 0 3px rgb(22 41 74 / 0.45);
+  transition: inset 400ms cubic-bezier(0.3, 0.8, 0.3, 1);
 }
-:root[data-style="ukiyo"] :is(.app-header, .app-sidebar, .mobile-nav) {
+:root[data-style="ukiyo"] .nav-link {
+  padding-left: 0.9rem;
+  font-size: 1.05rem;
+}
+
+/* Menus in night indigo: the scales turn over inside them. */
+:root[data-style="ukiyo"] :is(.app-sidebar, .mobile-nav) {
+  --color-slate-300: #e9dfc4;
+  --color-slate-400: #c9c6bd;
+  --color-slate-500: #a9b0bd;
+  --color-slate-700: #c29a45;
+  --color-slate-800: #243a61;
+  --color-slate-100: #f8f1df;
+  color: #e9dfc4;
+}
+:root[data-style="ukiyo"] .app-sidebar {
+  background: var(--ukiyo-waves-gold) 0 100% / 48px 36px repeat-x, var(--ukiyo-ink);
+  border-right: 3px solid var(--ukiyo-gold);
+  box-shadow: none;
+  padding-bottom: 3.25rem;
+}
+/* The title cartouche of the print. */
+:root[data-style="ukiyo"] .app-sidebar > a {
+  align-self: stretch;
+  padding: 0.75rem 0.5rem;
+  background: var(--ukiyo-paper);
+  border: 1px solid var(--ukiyo-gold);
+  box-shadow: inset 0 0 0 3px var(--ukiyo-paper), inset 0 0 0 4px var(--ukiyo-gold);
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+:root[data-style="ukiyo"] .sidebar-mark {
+  color: var(--ukiyo-sun);
+  opacity: 1;
+}
+:root[data-style="ukiyo"] .app-header {
+  background: var(--ukiyo-leaf);
+  border-bottom: 2px solid var(--ukiyo-gold);
+  box-shadow: 0 3px 0 var(--ukiyo-leaf), 0 4px 0 rgb(22 41 74 / 0.5);
+}
+:root[data-style="ukiyo"] .mobile-nav {
+  background: var(--ukiyo-ink);
+  border-top: 3px solid var(--ukiyo-gold);
   box-shadow: none;
 }
-:root[data-style="ukiyo"] .loader {
-  background: none;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
+:root[data-style="ukiyo"] .tab-link {
+  font-size: 12px;
+}
+:root[data-style="ukiyo"] .header-menu {
+  border: 1px solid var(--ukiyo-ink);
+  box-shadow: inset 0 0 0 3px var(--ukiyo-leaf), inset 0 0 0 4px var(--ukiyo-gold), var(--shadow-menu);
+}
+
+/* Prints: paper, an ink line and a gold rule inside it. */
+:root[data-style="ukiyo"] .surface-card {
+  border: 1px solid rgb(22 41 74 / 0.55);
+  border-radius: 3px;
+}
+:root[data-style="ukiyo"] .surface-card:hover {
+  border-color: var(--ukiyo-ink);
+}
+:root[data-style="ukiyo"] .panel {
+  border-color: var(--color-slate-700);
 }
 :root[data-style="ukiyo"] .metric-accent {
-  box-shadow: none;
-  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--ukiyo-ink);
+  border-radius: 999px;
+}
+:root[data-style="ukiyo"] .metric-value {
+  font-weight: 700;
+  font-size: clamp(1.25rem, 5.4vw, 1.65rem);
+}
+:root[data-style="ukiyo"] .empty-state {
+  border: 1px solid var(--ukiyo-gold);
+  background: var(--ukiyo-waves-pale) 0 100% / 48px 36px repeat-x, var(--ukiyo-leaf);
+  padding-bottom: 3.5rem;
+}
+:root[data-style="ukiyo"] .avatar {
+  box-shadow: 0 0 0 1px var(--ukiyo-gold), 0 0 0 3px var(--ukiyo-leaf), 0 0 0 4px rgb(22 41 74 / 0.4);
+}
+:root[data-style="ukiyo"] .month-picker {
+  border-color: var(--ukiyo-gold);
+}
+:root[data-style="ukiyo"] .month-picker [aria-pressed="true"] {
+  background: var(--ukiyo-ink);
+  color: var(--ukiyo-leaf);
+  box-shadow: var(--shadow-chosen);
+}
+:root[data-style="ukiyo"] .badge {
+  border: 1px solid var(--ukiyo-ink);
+  border-radius: 999px;
+}
+:root[data-style="ukiyo"] .tag {
+  border-width: 1px;
+}
+:root[data-style="ukiyo"] .input {
+  border-color: #a99a72;
+  background-color: #fbf6e9;
+}
+:root[data-style="ukiyo"] .input:focus {
+  border-color: var(--ukiyo-ink);
+  box-shadow: 0 0 0 2px var(--ukiyo-gold);
 }
 
+/* Buttons */
 :root[data-style="ukiyo"] :is(.btn-primary, .btn-secondary) {
-  border: var(--line-w) solid #16294a;
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--ukiyo-ink);
   text-shadow: none;
-  box-shadow: none;
+  font-size: 1rem;
+  transition: background-color 200ms, translate 100ms;
 }
-:root[data-style="ukiyo"] .btn-secondary,
+:root[data-style="ukiyo"] .btn-primary {
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px var(--ukiyo-gold);
+}
+:root[data-style="ukiyo"] .btn-secondary {
+  background: var(--ukiyo-leaf);
+  color: var(--ukiyo-ink);
+  box-shadow: inset 0 0 0 2px var(--ukiyo-leaf), inset 0 0 0 3px var(--ukiyo-gold);
+}
 :root[data-style="ukiyo"] .btn-secondary:hover:not(:disabled) {
-  background: #16294a;
-  color: #f2e8d0;
+  background: #efe2bd;
 }
-:root[data-style="ukiyo"] :is(.surface-card, .input, .btn-ghost, .app-dialog, .header-menu, .segmented) {
-  border-radius: var(--radius-lg);
+:root[data-style="ukiyo"] :is(.btn-primary, .btn-secondary):active:not(:disabled) {
+  transform: none;
+  translate: 0 1px;
+}
+:root[data-style="ukiyo"] .btn-ghost:not(.text-2xl) {
+  font-size: 0.95rem;
 }
 
+:root[data-style="ukiyo"] .loader {
+  background: none;
+  border: 3px solid var(--ukiyo-sun);
+  border-top-color: var(--ukiyo-ink);
+  border-radius: 50%;
+}
+
+/* Dialogs carry a band of waves on top. */
+:root[data-style="ukiyo"] .app-dialog {
+  background: var(--ukiyo-leaf);
+  border: 1px solid var(--ukiyo-ink);
+  border-radius: 3px;
+}
+:root[data-style="ukiyo"] .app-dialog::before {
+  content: "";
+  flex: none;
+  height: 18px;
+  background: var(--ukiyo-waves) 0 100% / 32px 24px repeat-x;
+  border-bottom: 2px solid var(--ukiyo-gold);
+}
+
+/* Sign in: a gold sun behind the mark, the sea below. */
+:root[data-style="ukiyo"] .login-page {
+  background:
+    var(--ukiyo-waves) 0 100% / 64px 48px repeat-x,
+    var(--ukiyo-waves-pale) 32px calc(100% - 22px) / 64px 48px repeat-x;
+  padding-bottom: 5.5rem;
+}
+:root[data-style="ukiyo"] .login-page .brand {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-style="ukiyo"] .login-page .brand::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -12px;
+  left: 50%;
+  width: 92px;
+  height: 92px;
+  margin-left: -16px;
+  border-radius: 50%;
+  background: var(--ukiyo-sun);
+}
+:root[data-style="ukiyo"] .login-card {
+  background: var(--ukiyo-leaf);
+  border: 1px solid var(--ukiyo-ink);
+  box-shadow: var(--shadow-card);
+}
+
+/* Bank cards: a print with a thin gold frame and waves in its corner. */
 :root[data-style="ukiyo"] .bank-card {
   --card-ink-shadow: transparent;
-  filter: none;
+  --card-ink: #f8f1df;
+  --card-negative: #ffe2a3;
+  filter: drop-shadow(0 3px 5px rgb(22 41 74 / 0.22));
+}
+:root[data-style="ukiyo"] .bank-card[data-ink="dark"] {
+  --card-ink: #16294a;
+  --card-negative: #5c3a06;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-style="ukiyo"] .bank-card:hover {
+    filter: var(--card-hover-filter);
+  }
 }
 :root[data-style="ukiyo"] .bank-card-face {
   clip-path: none;
+  overflow: hidden;
   background: var(--card);
+  border-radius: 4px;
   box-shadow: none;
-  border-radius: var(--radius-2xl);
+}
+:root[data-style="ukiyo"] .bank-card-face::before,
+:root[data-style="ukiyo"] .bank-card-face::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+:root[data-style="ukiyo"] .bank-card-face::before {
+  inset: 2.4cqw;
+  border: 1px solid var(--ukiyo-sun);
+  outline: 1px solid color-mix(in srgb, var(--ukiyo-sun) 45%, transparent);
+  outline-offset: 0.9cqw;
+}
+:root[data-style="ukiyo"] .bank-card:not([data-card="total"]) .bank-card-face::after {
+  right: 2.4cqw;
+  top: 2.4cqw;
+  bottom: 2.4cqw;
+  width: 46cqw;
+  opacity: 0.13;
+  background: repeating-radial-gradient(circle at 50% 100%, transparent 0 1.6cqw, var(--card-ink) 1.6cqw 2.1cqw) 0 100% / 15cqw 7.5cqw;
+  mask: linear-gradient(105deg, transparent 15%, #000 90%);
 }
 :root[data-style="ukiyo"] .bank-card[data-card="total"] {
-  --card: #16294a;
-  --card-ink: #f2e8d0;
+  --card: var(--ukiyo-ink);
+}
+:root[data-style="ukiyo"] .bank-card[data-card="total"] .bank-card-face {
+  padding-bottom: 15cqw;
+  background:
+    radial-gradient(circle at 82cqw 27cqw, var(--ukiyo-sun) 10.5cqw, transparent calc(10.5cqw + 1px)),
+    var(--ukiyo-ink);
+}
+:root[data-style="ukiyo"] .bank-card[data-card="total"] .bank-card-face::after {
+  inset: auto 0 0;
+  height: 12cqw;
+  background: var(--ukiyo-waves) 0 100% / 16cqw 12cqw repeat-x;
+  border-bottom: 1.6cqw solid var(--ukiyo-ink);
+}
+:root[data-style="ukiyo"] .bank-card[data-card="total"] .bank-card-face::before {
+  z-index: 1;
+}
+:root[data-style="ukiyo"] .card-mark {
+  color: var(--ukiyo-leaf);
 }
 :root[data-style="ukiyo"] :is(.card-text, .card-total, .card-tag) {
   text-shadow: none;
 }
+:root[data-style="ukiyo"] .card-total {
+  font-weight: 700;
+}
+:root[data-style="ukiyo"] .card-label {
+  font-family: var(--ukiyo-small);
+  text-transform: none;
+  font-size: 4.2cqw;
+}
+:root[data-style="ukiyo"] .card-issuer {
+  font-family: var(--ukiyo-small);
+  font-size: max(0.875rem, 4.4cqw);
+}
+:root[data-style="ukiyo"] .card-tag {
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  border-width: 1px;
+}
 :root[data-style="ukiyo"] :is(.card-logo, .card-mark) {
   box-shadow: none;
   filter: none;
+}
+:root[data-style="ukiyo"] .card-logo {
+  border-radius: 999px;
+}
+:root[data-style="ukiyo"] .card-swatch {
+  border: 1px solid var(--ukiyo-leaf);
+  border-radius: 999px;
+}
+:root[data-style="ukiyo"] .card-art > svg {
+  color: var(--ukiyo-sun);
+}
+:root[data-style="ukiyo"] [data-ink="dark"] .card-art > svg {
+  color: var(--ukiyo-ink);
+}
+
+/* Effects (index.tsx) */
+:root[data-style="ukiyo"] .ukiyo-ring {
+  position: fixed;
+  z-index: 15;
+  box-sizing: border-box;
+  border: 2px solid var(--ukiyo-gold);
+  border-radius: 50%;
+  pointer-events: none;
+}
+:root[data-style="ukiyo"] .ukiyo-tide {
+  position: absolute;
+  inset: 0;
+  background: var(--ukiyo-sea) 0 0 / 64px 32px var(--ukiyo-ink);
+}
+:root[data-style="ukiyo"] .ukiyo-tide::before,
+:root[data-style="ukiyo"] .ukiyo-tide::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 48px;
+  background: var(--ukiyo-waves-gold) 0 100% / 64px 48px repeat-x;
+}
+:root[data-style="ukiyo"] .ukiyo-tide::after {
+  inset: 100% 0 auto;
+  rotate: 180deg;
+}
+:root[data-style="ukiyo"] .ukiyo-sun {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  margin: -80px;
+  border-radius: 50%;
+  background: var(--ukiyo-sun);
+  box-shadow: 0 0 0 6px var(--ukiyo-ink), 0 0 0 8px var(--ukiyo-gold);
+  color: var(--ukiyo-ink);
+}
+:root[data-style="ukiyo"] .ukiyo-sun .brush-mark {
+  width: 112px;
+  height: 112px;
 }

@@ -1,10 +1,12 @@
 import flow from "../../assets/brush/flow.png";
-import { screenPoint } from "../../lib/motion";
-import { JACKPOT } from "../jackpot";
-import { brushMark, particles, play, sheetScene } from "../effects";
+import { brushMark } from "../effects";
 import type { StyleDef } from "../types";
+import { CrestArt } from "./CardArt";
+import { cardColor } from "./cardColor";
 import favicon from "./favicon.png";
+import { icons } from "./icons";
 import { meta } from "./meta";
+import { celebrate, closeScene, openScene, sunReveal } from "./motion";
 import "./style.css";
 
 export const ukiyo: StyleDef = {
@@ -12,24 +14,14 @@ export const ukiyo: StyleDef = {
   favicon,
   loadFonts: () => import("./fonts"),
   Mark: brushMark(flow),
+  icons,
+  CardArt: CrestArt,
+  cardColor,
   motion: {
-    // The sun opens over the new page.
-    changePage(page) {
-      const sun = screenPoint(page, 0.8, 0.2);
-      const reach = Math.hypot(window.innerWidth, window.innerHeight);
-      void play(
-        page,
-        { clipPath: [`circle(0px at ${sun})`, `circle(${reach}px at ${sun})`] },
-        { duration: 700, easing: "ease-in-out" },
-      );
-    },
-    ...sheetScene({
-      background: "#f2e8d0",
-      hidden: { translate: "0 100%" },
-      covering: { translate: "0 0" },
-      duration: 450,
-    }),
-    celebrate: (layer, from, count) =>
-      particles(layer, from, { glyph: "❀", color: "#e0b04a", amount: count >= JACKPOT ? 30 : 14 }),
+    changePage: sunReveal,
+    closeScene,
+    openScene,
+    celebrate,
+    tally: { frames: 24, frameMs: 32, ease: (t) => 1 - (1 - t) ** 3 },
   },
 };

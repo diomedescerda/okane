@@ -10,23 +10,45 @@
   unicode-range: U+20-7e;
 }
 
+/* Bodoni's minus is a hairline that all but vanishes; take Mincho's for the big amounts. */
+@font-face {
+  font-family: "Okane Noir Minus";
+  src: url("../../../node_modules/@fontsource/zen-old-mincho/files/zen-old-mincho-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+2d, U+2212;
+}
+
 [data-swatch="noir"] {
   background: #0b0b0c;
   color: #d9bd80;
-  border-color: #4e4d49;
-  border-radius: 4px;
+  border-color: #4a4130;
+  border-radius: 14px;
+  align-items: center;
+  text-align: center;
+}
+[data-swatch="noir"] .swatch-mark {
+  background: linear-gradient(140deg, #f1dfae, #c9a96a 45%, #94784a 70%, #e3cc94);
 }
 [data-swatch="noir"] .swatch-name {
-  font: 14px/1 "Okane Noir", serif;
+  font: 13px/1 "Okane Noir", serif;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
 }
 
 :root[data-style="noir"] {
-  --font-sans: "Bodoni Moda Variable", "Zen Old Mincho", serif;
-  --font-mono: "Bodoni Moda Variable", "Zen Old Mincho", serif;
-  --font-display: "Bodoni Moda Variable", "Zen Old Mincho", serif;
-  --font-word: "Zen Old Mincho", serif;
+  /* Mincho for reading, Bodoni italic for the big numbers, Cinzel for names of things. */
+  --font-sans: "Zen Old Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  --font-mono: "Zen Old Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  --font-display: "Okane Noir Minus", "Bodoni Moda Variable", "Zen Old Mincho", "Hiragino Mincho ProN", serif;
+  --font-word: "Zen Old Mincho", "Hiragino Mincho ProN", serif;
+  --font-caps: "Cinzel", "Zen Old Mincho", "Hiragino Mincho ProN", serif;
+  --gold: #d9bd80;
+  --gold-deep: #c9a96a;
+  --hair: rgb(201 169 106 / 0.22);
+  --hair-strong: rgb(201 169 106 / 0.55);
+  --gilt: linear-gradient(140deg, #f1dfae, #c9a96a 45%, #94784a 70%, #e3cc94);
+  font-variant-numeric: lining-nums;
   --brand-ink: #d9bd80;
-  --weight-strong: 600;
+  --weight-strong: 400;
   -webkit-font-smoothing: antialiased;
 
   /* 950 is the paper, 900 a surface on it, 50 the ink. */
@@ -114,29 +136,29 @@
   --radius-full: 999px;
 
   --line-w: 1px;
-  --outline: #3c3b39;
+  --outline: rgb(201 169 106 / 0.22);
   --frame: #726446;
-  --backdrop: rgba(0, 0, 0, 0.7);
-  --row-rule: 1px solid var(--color-slate-800);
+  --backdrop: rgba(0, 0, 0, 0.78);
+  --row-rule: 1px solid var(--hair);
   --status-bar: #0b0b0c;
 
   --accent: #d9bd80;
   --accent-hover: #dcc38d;
   --on-accent: #0b0b0c;
-  --on-tab: #0b0b0c;
+  --on-tab: #e8d09a;
   --highlight: #d9bd80;
   --on-highlight: #0b0b0c;
   --badge: #d9bd80;
   --on-badge: #0b0b0c;
-  --chosen: var(--accent);
-  --on-chosen: var(--on-accent);
+  --chosen: rgb(217 189 128 / 0.13);
+  --on-chosen: #e8d09a;
   --metric-expenses: #b7a6c9;
   --metric-income: #a7c2a2;
   --metric-net: #d9bd80;
 
   --shadow-card: none;
-  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.15);
-  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 0.25);
+  --shadow-menu: 0 18px 40px rgb(0 0 0 / 0.6);
+  --shadow-dialog: 0 30px 80px rgb(0 0 0 / 0.7);
   --shadow-input: none;
   --shadow-chosen: none;
   --shadow-title: none;
@@ -148,24 +170,24 @@
   --chart-actual: #a7c2a2;
   --chart-projected: #d9bd80;
   --chart-ceiling: #9db4c9;
-  --chart-grid: var(--color-slate-800);
-  --chart-axis: var(--color-slate-700);
+  --chart-grid: rgb(201 169 106 / 0.14);
+  --chart-axis: rgb(201 169 106 / 0.35);
   --chart-cursor: #ece6d8;
   --bar-mask-x: none;
   --bar-mask-y: none;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%23ece6d8' stroke-width='1.5' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%23c9a96a' stroke-width='1' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
 
   --default-transition-timing-function: ease;
-  --anim-page: noir-page 900ms ease;
-  --anim-dialog: noir-dialog 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --anim-dialog-exit: noir-fade 160ms ease reverse forwards;
-  --anim-backdrop: noir-fade 300ms ease;
-  --anim-backdrop-exit: noir-fade 160ms ease reverse forwards;
-  --anim-encounter: noir-dialog 650ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms backwards;
-  --anim-encounter-backdrop: noir-fade 400ms ease;
-  --anim-menu: noir-fade 160ms ease;
+  --anim-page: noir-fade 600ms ease;
+  --anim-dialog: noir-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --anim-dialog-exit: noir-sink 240ms ease-in forwards;
+  --anim-backdrop: noir-fade 450ms ease;
+  --anim-backdrop-exit: noir-fade 240ms ease reverse forwards;
+  --anim-encounter: noir-rise 650ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms backwards;
+  --anim-encounter-backdrop: noir-fade 500ms ease;
+  --anim-menu: noir-drop 260ms ease;
   --anim-loader: noir-spin 900ms linear infinite;
-  --anim-delete: noir-fade 600ms ease infinite alternate-reverse;
+  --anim-delete: noir-breathe 700ms ease-in-out infinite alternate;
   --anim-error: noir-shake 300ms ease;
   --anim-tab-icon: none;
   --anim-tab-marker: none;
@@ -177,18 +199,25 @@
   --anim-bar-y: bar-grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --anim-chart-line: chart-draw 1200ms ease-out;
   --card-hover-shift: 0 -2px;
-  --card-hover-filter: none;
+  --card-hover-filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.65));
   --icon-hover-shift: 0 0;
 }
 
-@keyframes noir-page {
-  from { opacity: 0; }
-}
-@keyframes noir-dialog {
-  from { opacity: 0; translate: 0 24px; }
-}
 @keyframes noir-fade {
   from { opacity: 0; }
+}
+@keyframes noir-rise {
+  from { opacity: 0; translate: 0 22px; }
+}
+@keyframes noir-sink {
+  to { opacity: 0; translate: 0 12px; }
+}
+@keyframes noir-drop {
+  from { opacity: 0; translate: 0 -6px; }
+}
+@keyframes noir-breathe {
+  from { opacity: 0.55; }
+  to { opacity: 0.15; }
 }
 @keyframes noir-spin {
   to { rotate: 1turn; }
@@ -197,76 +226,432 @@
   25%, 75% { translate: -3px 0; }
   50% { translate: 3px 0; }
 }
+@keyframes noir-sheen {
+  from { background-position: 130% 0; }
+  to { background-position: -40% 0; }
+}
 
+/* --- The room: black, with a little lamplight from above --- */
 :root[data-style="noir"] body {
-  background-image: none;
+  background-image: radial-gradient(120% 60% at 50% 0%, rgb(201 169 106 / 0.075), transparent 70%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-attachment: fixed;
+}
+
+/* --- Type --- */
+:root[data-style="noir"] h1 {
+  font-family: var(--font-caps);
+  font-size: clamp(1.15rem, 5vw, 1.6rem);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ece6d8;
+}
+:root[data-style="noir"] :is(h2, h3) {
+  font-family: var(--font-caps);
+  letter-spacing: 0.09em;
+}
+:root[data-style="noir"] :is(.uppercase, .label, .tag, th) {
+  font-family: var(--font-caps);
+  letter-spacing: 0.16em;
+}
+:root[data-style="noir"] .label {
+  color: #b7a27a;
+}
+:root[data-style="noir"] .font-display {
+  font-style: italic;
+  font-weight: 400;
+  font-optical-sizing: none;
+  /* A small optical size keeps the hairlines whole on screens. */
+  font-variation-settings: "opsz" 11;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* --- Centered compositions, closed by a gold hairline --- */
+:root[data-style="noir"] :is(.page-header, .page-content header:has(h1)) {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+:root[data-style="noir"] :is(.page-header, .page-content header:has(h1))::after {
+  content: "";
+  width: min(14rem, 60%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
+}
+:root[data-style="noir"] .page-content header:has(h1) > div:first-child > p {
+  color: #b7a27a;
+}
+
+/* --- Chrome --- */
+:root[data-style="noir"] :is(.app-header, .app-sidebar, .mobile-nav) {
+  box-shadow: none;
+  border-color: var(--hair);
+  background: #0e0e0f;
+}
+:root[data-style="noir"] .brand-mark,
+:root[data-style="noir"] :is(.sidebar-mark, .card-mark) {
+  background: var(--gilt);
+}
+:root[data-style="noir"] .brand-word {
+  letter-spacing: 0.26em;
+  margin-right: -0.26em;
+}
+:root[data-style="noir"] .brand.flex-col .brand-word {
+  text-indent: 0.26em;
+}
+:root[data-style="noir"] .sidebar-footer {
+  text-align: center;
+}
+:root[data-style="noir"] .sidebar-footer .sidebar-mark {
+  display: block;
+  margin-inline: auto;
 }
 :root[data-style="noir"] .nav-icon {
-  shape-rendering: auto;
-  stroke-width: 1.7;
+  shape-rendering: geometricPrecision;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 :root[data-style="noir"] .tab-marker {
   display: none;
 }
 :root[data-style="noir"] .nav-link {
-  padding-left: 0.75rem;
+  padding-left: 1.1rem;
+  border-width: 1px;
+  border-radius: 999px;
+  font-family: var(--font-caps);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+:root[data-style="noir"] .tab-link {
+  border-width: 1px;
+  border-radius: 14px;
+}
+:root[data-style="noir"] :is(.nav-link, .tab-link):not(.active):hover {
+  background: rgb(201 169 106 / 0.06);
+  border-color: var(--hair);
 }
 :root[data-style="noir"] :is(.nav-link, .tab-link).active {
   text-shadow: none;
 }
 :root[data-style="noir"] .tab-cursor {
-  border: 0;
-  border-radius: var(--radius-md);
+  background: rgb(217 189 128 / 0.09);
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
   box-shadow: none;
-  transition: inset 300ms ease;
+  transition: inset 500ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
-:root[data-style="noir"] :is(.app-header, .app-sidebar, .mobile-nav) {
+:root[data-style="noir"] .mobile-nav .tab-cursor {
+  border-radius: 14px;
+}
+:root[data-style="noir"] .badge {
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-caps);
+}
+:root[data-style="noir"] .header-menu {
+  border: 1px solid var(--hair-strong);
+  background: #111112;
+}
+:root[data-style="noir"] .menu-item {
+  border-radius: 999px;
+}
+:root[data-style="noir"] .segmented {
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+}
+:root[data-style="noir"] .segmented button {
+  border-radius: 999px;
+}
+
+/* --- Surfaces and controls --- */
+:root[data-style="noir"] .surface-card {
+  background: linear-gradient(#121213, #0f0f10);
+  border-color: var(--hair);
+  border-radius: 6px;
+}
+:root[data-style="noir"] button.surface-card:hover {
+  border-color: var(--hair-strong);
+}
+:root[data-style="noir"] :is(.panel, .notice, .empty-state) {
+  border-radius: 4px;
+}
+:root[data-style="noir"] :is(.panel, .empty-state) {
+  border-color: var(--hair);
+}
+:root[data-style="noir"] .empty-state {
+  border-style: solid;
+}
+:root[data-style="noir"] .empty-state .bob {
+  filter: grayscale(1) sepia(0.7);
+}
+:root[data-style="noir"] .input {
+  border-radius: 3px;
+  background-color: #0b0b0c;
+  border-color: #454035;
+}
+:root[data-style="noir"] .input:focus {
+  border-color: var(--gold);
+}
+:root[data-style="noir"] :is(.btn-primary, .btn-secondary) {
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding-inline: 1.35rem;
+  font-family: var(--font-caps);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-shadow: none;
   box-shadow: none;
+  transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease, opacity 120ms ease;
+}
+:root[data-style="noir"] .btn-primary {
+  background: rgb(217 189 128 / 0.15);
+  color: #f0ddac;
+}
+:root[data-style="noir"] .btn-primary:hover:not(:disabled) {
+  background: var(--gold);
+  color: #0b0b0c;
+}
+:root[data-style="noir"] .btn-secondary {
+  background: transparent;
+  border-color: var(--hair-strong);
+  color: #ece6d8;
+}
+:root[data-style="noir"] .btn-secondary:hover:not(:disabled) {
+  background: rgb(217 189 128 / 0.08);
+  border-color: var(--gold);
+}
+:root[data-style="noir"] :is(.btn-primary, .btn-secondary):active:not(:disabled) {
+  transform: none;
+  opacity: 0.7;
+}
+:root[data-style="noir"] .btn-ghost {
+  border-radius: 999px;
+}
+:root[data-style="noir"] .btn-ghost:hover:not(:disabled) {
+  background: rgb(201 169 106 / 0.08);
+  border-color: var(--hair);
+}
+:root[data-style="noir"] .choice {
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+}
+:root[data-style="noir"] .choice button {
+  border-radius: 999px;
+}
+:root[data-style="noir"] .tag {
+  border-width: 1px;
+  border-radius: 999px;
+  padding-inline: 0.6rem;
+  border-color: var(--hair-strong);
+  font-size: 10px;
+}
+:root[data-style="noir"] .month-picker {
+  border-color: var(--hair);
+  border-radius: 999px;
+  background: transparent;
+}
+:root[data-style="noir"] .month-picker button {
+  border-radius: 999px;
+}
+:root[data-style="noir"] .month-picker [aria-pressed="true"] {
+  background: var(--chosen);
+  color: var(--on-chosen);
+  --tw-ring-color: var(--hair-strong);
 }
 :root[data-style="noir"] .loader {
   background: none;
-  border: 2px solid currentColor;
+  border: 1px solid var(--gold);
   border-right-color: transparent;
   border-radius: 50%;
 }
+
+/* --- Dialogs: a framed plate --- */
+:root[data-style="noir"] .app-dialog {
+  background: #111112;
+  border-radius: 8px;
+  outline: 1px solid var(--hair);
+  outline-offset: 5px;
+}
+:root[data-style="noir"] .app-dialog > div:first-child {
+  border-color: var(--hair);
+}
+:root[data-style="noir"] .app-dialog > div:first-child > h2 {
+  flex: 1;
+  padding-left: 3.5rem;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 0.18em;
+}
+
+/* --- Login --- */
+:root[data-style="noir"] .login-page h1 {
+  font-size: 0.95rem;
+  color: #b7a27a;
+}
+:root[data-style="noir"] .login-card {
+  border-color: var(--hair);
+  border-radius: 10px;
+  background: #0f0f10;
+  outline: 1px solid var(--hair);
+  outline-offset: 5px;
+}
+:root[data-style="noir"] .login-card label > span {
+  font-family: var(--font-caps);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #b7a27a;
+}
+
+/* --- Numbers and charts --- */
+:root[data-style="noir"] .metric-card {
+  text-align: center;
+}
+:root[data-style="noir"] .metric-card > div:first-child {
+  flex-direction: column;
+  justify-content: center;
+}
+:root[data-style="noir"] .metric-card > div:first-child > div {
+  letter-spacing: 0.2em;
+}
 :root[data-style="noir"] .metric-accent {
+  width: 6px;
+  height: 6px;
+  margin-inline: auto;
+  border-radius: 0;
   box-shadow: none;
-  border-radius: var(--radius-full);
+  rotate: 45deg;
+}
+:root[data-style="noir"] .metric-card > div:first-child > div {
+  flex-direction: column;
+}
+:root[data-style="noir"] .metric-value {
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  margin-top: 0.35rem;
+  padding-inline: 0.15em; /* room for the slant inside truncate */
+}
+/* The bank's and category's own colors, turned down to the room's light. */
+:root[data-style="noir"] .cat-color {
+  filter: saturate(0.3) brightness(1.05);
+}
+:root[data-style="noir"] .bar-merchant {
+  background: linear-gradient(90deg, #94784a, #d9bd80);
+}
+:root[data-style="noir"] .chart-line {
+  stroke-width: 1.5;
 }
 
-:root[data-style="noir"] :is(.btn-primary, .btn-secondary) {
-  border: var(--line-w) solid #d9bd80;
-  border-radius: 999px;
-  text-shadow: none;
-  box-shadow: none;
-}
-:root[data-style="noir"] .btn-secondary,
-:root[data-style="noir"] .btn-secondary:hover:not(:disabled) {
-  background: transparent;
-  color: #d9bd80;
-}
-:root[data-style="noir"] :is(.surface-card, .input, .btn-ghost, .app-dialog, .header-menu, .segmented) {
-  border-radius: var(--radius-lg);
-}
-
+/* --- Dark metal cards --- */
 :root[data-style="noir"] .bank-card {
+  --card-ink: #ece6d8;
   --card-ink-shadow: transparent;
+  --card-negative: #c9b9dc;
   filter: none;
+}
+:root[data-style="noir"] .bank-card[data-card="total"] {
+  --card: #151416;
 }
 :root[data-style="noir"] .bank-card-face {
   clip-path: none;
-  background: var(--card);
-  box-shadow: none;
-  border-radius: var(--radius-2xl);
+  border-radius: 4.5cqw;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.016) 0 1px, transparent 1px 3px),
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--card) 82%, #ece6d8) 0%,
+      var(--card) 38%,
+      color-mix(in oklab, var(--card) 65%, #000) 72%,
+      var(--card) 100%
+    );
+  box-shadow: inset 0 0 0 1px var(--hair-strong), inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
-:root[data-style="noir"] .bank-card[data-card="total"] {
-  --card: #17161a;
-  --card-ink: #d9bd80;
+/* An engraved second frame. */
+:root[data-style="noir"] .bank-card-face::after {
+  content: "";
+  position: absolute;
+  inset: 2.6cqw;
+  border: 1px solid var(--hair);
+  border-radius: 2.6cqw;
+  pointer-events: none;
 }
 :root[data-style="noir"] :is(.card-text, .card-total, .card-tag) {
   text-shadow: none;
 }
-:root[data-style="noir"] :is(.card-logo, .card-mark) {
+:root[data-style="noir"] .card-tag {
+  background: transparent;
+  color: var(--gold);
+}
+:root[data-style="noir"] .card-issuer {
+  font-family: var(--font-caps);
+  font-size: max(11px, 3.6cqw);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+:root[data-style="noir"] .card-number {
+  font-family: var(--font-caps);
+  font-style: normal;
+  font-size: 3.6cqw;
+  color: #bfb49b;
+}
+:root[data-style="noir"] .card-balance {
+  font-size: 7cqw;
+  line-height: 1;
+  padding-right: 0.08em;
+}
+:root[data-style="noir"] .card-logo {
+  background: #ece6d8;
+  border-radius: 999px;
   box-shadow: none;
+  padding: 4px;
+}
+:root[data-style="noir"] .card-mark {
   filter: none;
+}
+:root[data-style="noir"] .card-swatch {
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+}
+:root[data-style="noir"] .card-label,
+:root[data-style="noir"] .card-total {
+  text-align: center;
+}
+:root[data-style="noir"] .card-label {
+  color: var(--gold);
+  opacity: 1;
+  letter-spacing: 0.34em;
+  font-size: 3.2cqw;
+}
+:root[data-style="noir"] .card-total {
+  font-size: 10.5cqw;
+  line-height: 1.15;
+  margin-top: 0.5cqw;
+  padding-inline: 0.1em;
+}
+:root[data-style="noir"] .card-stats {
+  text-align: center;
+  border-top: 1px solid var(--hair);
+  padding-top: 2.2cqw;
+}
+:root[data-style="noir"] .card-stats dt {
+  color: #b7a27a;
+  opacity: 1;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* A band of light crosses the metal. */
+  :root[data-style="noir"] .bank-card:hover .bank-card-face::after {
+    background: linear-gradient(105deg, transparent 40%, rgb(241 223 174 / 0.13) 50%, transparent 60%) no-repeat;
+    background-size: 250% 100%;
+    background-position: -40% 0;
+    animation: noir-sheen 900ms ease;
+  }
+  :root[data-style="noir"] .bank-card {
+    transition: translate 450ms ease, filter 450ms ease;
+  }
 }

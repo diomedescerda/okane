@@ -1,8 +1,10 @@
 import flow from "../../assets/brush/flow.png";
-import { brushMark, sheetScene, shine } from "../effects";
+import { brushMark } from "../effects";
 import type { StyleDef } from "../types";
+import { noirCardColor, NoirCardArt } from "./cards";
 import favicon from "./favicon.png";
 import { meta } from "./meta";
+import { crossfade, curtainScenes, gild } from "./motion";
 import "./style.css";
 
 export const noir: StyleDef = {
@@ -10,14 +12,13 @@ export const noir: StyleDef = {
   favicon,
   loadFonts: () => import("./fonts"),
   Mark: brushMark(flow),
+  CardArt: NoirCardArt,
+  cardColor: noirCardColor,
   motion: {
-    ...sheetScene({
-      background: "#0b0b0c",
-      hidden: { opacity: 0 },
-      covering: { opacity: 1 },
-      duration: 500,
-    }),
-    celebrate: (layer) =>
-      shine(layer, { color: "#d9bd8055" }),
+    changePage: crossfade,
+    ...curtainScenes(flow),
+    celebrate: gild(flow),
+    // A figure that settles slowly, like a balance beam.
+    tally: { frames: 30, frameMs: 30, ease: (p) => 1 - (1 - p) ** 3 },
   },
 };

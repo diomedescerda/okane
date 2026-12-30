@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { prefersReducedMotion, tallySteps } from "../lib/motion";
+import { currentStyle } from "../styles";
 
-const FRAMES = 12;
-const FRAME_MS = 40;
+/** Unless the style has its own count. */
+const COUNT = { frames: 12, frameMs: 40, ease: undefined };
 
 /** The last number each score showed, so coming back to a page does not count it again. */
 const shown = new Map<string, number>();
@@ -30,7 +31,8 @@ export function Tally({
   useEffect(() => {
     if (value === undefined) return;
     const from = shown.get(id) ?? 0;
-    const steps = from === value || prefersReducedMotion() ? [value] : tallySteps(from, value, FRAMES);
+    const { frames, frameMs, ease } = currentStyle().motion.tally ?? COUNT;
+    const steps = from === value || prefersReducedMotion() ? [value] : tallySteps(from, value, frames, ease);
 
     function show(next: number) {
       shown.set(id, next);
@@ -40,7 +42,7 @@ export function Tally({
     const timer = setInterval(() => {
       if (steps.length === 0) clearInterval(timer);
       else show(steps.shift()!);
-    }, FRAME_MS);
+    }, frameMs);
     return () => clearInterval(timer);
   }, [id, value]);
 

@@ -1,0 +1,272 @@
+/*
+ * Noir. A first draft: the palette and the plain shapes everything else can
+ * build on. Tokens and class names come from index.css.
+ */
+
+/* Just the letters of the name, for the style picker. */
+@font-face {
+  font-family: "Okane Noir";
+  src: url("./swatch.woff2") format("woff2");
+  unicode-range: U+20-7e;
+}
+
+[data-swatch="noir"] {
+  background: #0b0b0c;
+  color: #d9bd80;
+  border-color: #4e4d49;
+  border-radius: 4px;
+}
+[data-swatch="noir"] .swatch-name {
+  font: 14px/1 "Okane Noir", serif;
+}
+
+:root[data-style="noir"] {
+  --font-sans: "Bodoni Moda Variable", "Zen Old Mincho", serif;
+  --font-mono: "Bodoni Moda Variable", "Zen Old Mincho", serif;
+  --font-display: "Bodoni Moda Variable", "Zen Old Mincho", serif;
+  --font-word: "Zen Old Mincho", serif;
+  --brand-ink: #d9bd80;
+  --weight-strong: 600;
+  -webkit-font-smoothing: antialiased;
+
+  /* 950 is the paper, 900 a surface on it, 50 the ink. */
+  --color-slate-50: #ece6d8;
+  --color-slate-100: #e1dbce;
+  --color-slate-200: #d1ccc0;
+  --color-slate-300: #bfbaaf;
+  --color-slate-400: #ada99f;
+  --color-slate-500: #9b978f;
+  --color-slate-600: #6a6762;
+  --color-slate-700: #3c3b39;
+  --color-slate-800: #242322;
+  --color-slate-900: #121213;
+  --color-slate-950: #0b0b0c;
+
+  /* Income */
+  --color-emerald-50: #d7dbc8;
+  --color-emerald-100: #cad4bd;
+  --color-emerald-200: #bccdb2;
+  --color-emerald-300: #afc6a8;
+  --color-emerald-400: #a7c2a2;
+  --color-emerald-500: #94ac90;
+  --color-emerald-600: #70826e;
+  --color-emerald-700: #515d50;
+  --color-emerald-800: #373e36;
+  --color-emerald-900: #242824;
+  --color-emerald-950: #171a18;
+
+  /* Expenses, errors, delete */
+  --color-rose-50: #dcd3d4;
+  --color-rose-100: #d2c6d0;
+  --color-rose-200: #c7b9ce;
+  --color-rose-300: #bdaecb;
+  --color-rose-400: #b7a6c9;
+  --color-rose-500: #a293b2;
+  --color-rose-600: #7b7087;
+  --color-rose-700: #585161;
+  --color-rose-800: #3b3641;
+  --color-rose-900: #27242a;
+  --color-rose-950: #19171b;
+
+  --color-amber-50: #e6dabe;
+  --color-amber-100: #e2d2ac;
+  --color-amber-200: #dfc99a;
+  --color-amber-300: #dbc28b;
+  --color-amber-400: #d9bd80;
+  --color-amber-500: #c0a872;
+  --color-amber-600: #917f57;
+  --color-amber-700: #685b40;
+  --color-amber-800: #453d2c;
+  --color-amber-900: #2c271f;
+  --color-amber-950: #1b1915;
+
+  --color-sky-50: #d4d7d4;
+  --color-sky-100: #c4cdd0;
+  --color-sky-200: #b5c3ce;
+  --color-sky-300: #a6bacb;
+  --color-sky-400: #9db4c9;
+  --color-sky-500: #8ba0b2;
+  --color-sky-600: #6a7987;
+  --color-sky-700: #4d5761;
+  --color-sky-800: #343a41;
+  --color-sky-900: #22262a;
+  --color-sky-950: #17191b;
+
+  --color-violet-50: #dcd3d4;
+  --color-violet-100: #d2c6d0;
+  --color-violet-200: #c7b9ce;
+  --color-violet-300: #bdaecb;
+  --color-violet-400: #b7a6c9;
+  --color-violet-500: #a293b2;
+  --color-violet-600: #7b7087;
+  --color-violet-700: #585161;
+  --color-violet-800: #3b3641;
+  --color-violet-900: #27242a;
+  --color-violet-950: #19171b;
+
+  --radius-xs: 1px;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 5px;
+  --radius-full: 999px;
+
+  --line-w: 1px;
+  --outline: #3c3b39;
+  --frame: #726446;
+  --backdrop: rgba(0, 0, 0, 0.7);
+  --row-rule: 1px solid var(--color-slate-800);
+  --status-bar: #0b0b0c;
+
+  --accent: #d9bd80;
+  --accent-hover: #dcc38d;
+  --on-accent: #0b0b0c;
+  --on-tab: #0b0b0c;
+  --highlight: #d9bd80;
+  --on-highlight: #0b0b0c;
+  --badge: #d9bd80;
+  --on-badge: #0b0b0c;
+  --chosen: var(--accent);
+  --on-chosen: var(--on-accent);
+  --metric-expenses: #b7a6c9;
+  --metric-income: #a7c2a2;
+  --metric-net: #d9bd80;
+
+  --shadow-card: none;
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.15);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 0.25);
+  --shadow-input: none;
+  --shadow-chosen: none;
+  --shadow-title: none;
+  --shadow-mark: none;
+  --glow-income: none;
+  --glow-expense: none;
+  --glow-peak: none;
+
+  --chart-actual: #a7c2a2;
+  --chart-projected: #d9bd80;
+  --chart-ceiling: #9db4c9;
+  --chart-grid: var(--color-slate-800);
+  --chart-axis: var(--color-slate-700);
+  --chart-cursor: #ece6d8;
+  --bar-mask-x: none;
+  --bar-mask-y: none;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%23ece6d8' stroke-width='1.5' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
+
+  --default-transition-timing-function: ease;
+  --anim-page: noir-page 900ms ease;
+  --anim-dialog: noir-dialog 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --anim-dialog-exit: noir-fade 160ms ease reverse forwards;
+  --anim-backdrop: noir-fade 300ms ease;
+  --anim-backdrop-exit: noir-fade 160ms ease reverse forwards;
+  --anim-encounter: noir-dialog 650ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms backwards;
+  --anim-encounter-backdrop: noir-fade 400ms ease;
+  --anim-menu: noir-fade 160ms ease;
+  --anim-loader: noir-spin 900ms linear infinite;
+  --anim-delete: noir-fade 600ms ease infinite alternate-reverse;
+  --anim-error: noir-shake 300ms ease;
+  --anim-tab-icon: none;
+  --anim-tab-marker: none;
+  --anim-badge: noir-fade 300ms ease;
+  --anim-idle: none;
+  --anim-next: noir-fade 300ms ease;
+  --anim-icon: noir-fade 200ms ease;
+  --anim-bar-x: bar-grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-bar-y: bar-grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-chart-line: chart-draw 1200ms ease-out;
+  --card-hover-shift: 0 -2px;
+  --card-hover-filter: none;
+  --icon-hover-shift: 0 0;
+}
+
+@keyframes noir-page {
+  from { opacity: 0; }
+}
+@keyframes noir-dialog {
+  from { opacity: 0; translate: 0 24px; }
+}
+@keyframes noir-fade {
+  from { opacity: 0; }
+}
+@keyframes noir-spin {
+  to { rotate: 1turn; }
+}
+@keyframes noir-shake {
+  25%, 75% { translate: -3px 0; }
+  50% { translate: 3px 0; }
+}
+
+:root[data-style="noir"] body {
+  background-image: none;
+}
+:root[data-style="noir"] .nav-icon {
+  shape-rendering: auto;
+  stroke-width: 1.7;
+}
+:root[data-style="noir"] .tab-marker {
+  display: none;
+}
+:root[data-style="noir"] .nav-link {
+  padding-left: 0.75rem;
+}
+:root[data-style="noir"] :is(.nav-link, .tab-link).active {
+  text-shadow: none;
+}
+:root[data-style="noir"] .tab-cursor {
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition: inset 300ms ease;
+}
+:root[data-style="noir"] :is(.app-header, .app-sidebar, .mobile-nav) {
+  box-shadow: none;
+}
+:root[data-style="noir"] .loader {
+  background: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+:root[data-style="noir"] .metric-accent {
+  box-shadow: none;
+  border-radius: var(--radius-full);
+}
+
+:root[data-style="noir"] :is(.btn-primary, .btn-secondary) {
+  border: var(--line-w) solid #d9bd80;
+  border-radius: 999px;
+  text-shadow: none;
+  box-shadow: none;
+}
+:root[data-style="noir"] .btn-secondary,
+:root[data-style="noir"] .btn-secondary:hover:not(:disabled) {
+  background: transparent;
+  color: #d9bd80;
+}
+:root[data-style="noir"] :is(.surface-card, .input, .btn-ghost, .app-dialog, .header-menu, .segmented) {
+  border-radius: var(--radius-lg);
+}
+
+:root[data-style="noir"] .bank-card {
+  --card-ink-shadow: transparent;
+  filter: none;
+}
+:root[data-style="noir"] .bank-card-face {
+  clip-path: none;
+  background: var(--card);
+  box-shadow: none;
+  border-radius: var(--radius-2xl);
+}
+:root[data-style="noir"] .bank-card[data-card="total"] {
+  --card: #17161a;
+  --card-ink: #d9bd80;
+}
+:root[data-style="noir"] :is(.card-text, .card-total, .card-tag) {
+  text-shadow: none;
+}
+:root[data-style="noir"] :is(.card-logo, .card-mark) {
+  box-shadow: none;
+  filter: none;
+}

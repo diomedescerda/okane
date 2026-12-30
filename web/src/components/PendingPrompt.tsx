@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 import { financeApi, type InboxPatch } from "../api/finance";
 import { useI18n } from "../i18n/I18nContext";
-import { JACKPOT, popCoins } from "../lib/coins";
+import { JACKPOT, celebrate } from "../lib/stage";
 import { INBOX_KEYS, InboxCard, LEDGER_KEYS } from "./InboxCard";
 import { Modal } from "./Modal";
 
@@ -36,7 +36,7 @@ export function PendingPrompt({ onClose }: { onClose: () => void }) {
     mutationFn: ({ id, patch }: { id: string; patch?: InboxPatch; button: Element | null }) =>
       financeApi.confirmInboxItem(id, patch),
     onSuccess: (_, { button }) => {
-      popCoins(button, items.length > 1 ? 1 : JACKPOT);
+      celebrate(button, items.length > 1 ? 1 : JACKPOT);
       setUndoId(null);
       refresh(true);
     },
@@ -60,7 +60,7 @@ export function PendingPrompt({ onClose }: { onClose: () => void }) {
       for (const id of ids) await financeApi.confirmInboxItem(id);
     },
     onSuccess: (_, { ids, button }) => {
-      popCoins(button, ids.length);
+      celebrate(button, ids.length);
       setUndoId(null);
     },
     onSettled: () => refresh(true),
@@ -112,7 +112,7 @@ export function PendingPrompt({ onClose }: { onClose: () => void }) {
         {undoId && (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 rounded-xl border border-emerald-800/50 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+            className="notice flex items-center justify-between gap-3 rounded-xl border border-emerald-800/50 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
           >
             <span className="min-w-0">{t("inbox.dismissed")}</span>
             <button

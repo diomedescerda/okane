@@ -1,12 +1,19 @@
 @import "tailwindcss";
 
 /*
+ * The look of the app. Everything here is the default style, "bit"; the other
+ * ones live in styles/<id>/style.css and override it under
+ * :root[data-style="<id>"]. They are unlayered, so they win over all of this:
+ * first set the tokens in :root below, then restyle the classes that need more.
+ *
  * Pixel-art theme. Palette "mix": NES console greys and red chrome, with
  * 16-bit controller-button accents (green, yellow, blue, purple).
  * Tailwind's color scales are remapped so every screen picks it up:
  *   slate   → console greys     emerald → 16-bit green (income, positive)
  *   rose    → NES red (primary, expenses)
  *   amber   → button yellow     sky → button blue     violet → purple
+ * In every scale 950 is closest to the page and 50 stands out most, so a light
+ * style turns them around: slate-950 is its paper and slate-50 its darkest ink.
  */
 @theme {
   --font-sans: "DotGothic16", "Hiragino Kaku Gothic ProN", "Noto Sans JP", ui-monospace, monospace;
@@ -93,14 +100,90 @@
   font-synthesis: none;
   -webkit-font-smoothing: none;
   -webkit-tap-highlight-color: transparent;
-  --px: 3px; /* one "pixel" of UI chrome */
-  --px-ink: #0b0a0f; /* outline / shadow black */
-  --px-cream: #ebe7dc;
-  --px-red: #d82800;
-  --px-yellow: #f8b800;
-  --px-green: #38ad2c;
-  --px-blue: #0058f8;
-  --brand-paper: #ebe7dc;
+
+  /* --- Tokens a style can override --- */
+
+  /* Lines and surfaces */
+  --line-w: 3px; /* borders of the UI chrome; here, one "pixel" */
+  --outline: #0b0a0f; /* the hard line around buttons, badges, the header… */
+  --frame: #ebe7dc; /* border of a dialog */
+  --backdrop: rgba(11, 10, 15, 0.82); /* behind a dialog */
+  --status-bar: transparent; /* under the clock on iPhones, whose text is always white: light styles need a dark strip */
+  --row-rule: 2px dashed var(--color-slate-700); /* above the actions of a table card on phones */
+  --radius-full: 0; /* what rounded-full means: pills, dots, bars, avatars */
+
+  /* Accents */
+  --accent: #d82800; /* primary button, selected tab, line under the header, checkboxes */
+  --accent-hover: #ea3a10;
+  --on-accent: #fff7ee;
+  --on-tab: #fff; /* text of the selected tab */
+  --highlight: #f8b800; /* focus ring, focused input, selected text */
+  --on-highlight: #0b0a0f;
+  --badge: var(--color-amber-400); /* the inbox count */
+  --on-badge: #0b0a0f;
+  --chosen: var(--color-slate-200); /* selected option of the language switcher */
+  --on-chosen: #17161d;
+  --metric-expenses: #d82800; /* the squares next to this month's totals */
+  --metric-income: #38ad2c;
+  --metric-net: #f8b800;
+
+  /* Type */
+  --brand-ink: var(--color-slate-50); /* the wordmark, and the logo mark when it is a brush one */
+  --font-word: var(--font-sans); /* the おかね wordmark */
+  --weight-strong: 400; /* h2, h3, th, font-medium, font-semibold and font-bold */
+
+  /* Shadows. Set to none to drop them. */
+  --shadow-card: inset 0 var(--line-w) 0 0 rgba(255, 255, 255, 0.05), 4px 4px 0 0 var(--outline);
+  --shadow-menu: 4px 4px 0 var(--outline);
+  --shadow-dialog: 0 0 0 var(--line-w) var(--outline), 6px 6px 0 var(--line-w) var(--outline);
+  --shadow-input: inset 3px 3px 0 0 #000;
+  --shadow-chosen: inset -2px -2px 0 var(--color-slate-400), inset 2px 2px 0 #fffdf6;
+  --shadow-title: 3px 3px 0 var(--outline); /* text-shadow of h1, wordmark and totals */
+  --shadow-mark: drop-shadow(3px 3px 0 var(--outline)); /* filter of the logo */
+  --glow-income: 0 0 10px rgba(52, 211, 153, 0.18); /* around the chart bars */
+  --glow-expense: 0 0 10px rgba(251, 113, 133, 0.18);
+  --glow-peak: 0 0 12px rgba(251, 191, 36, 0.25);
+
+  /* Charts */
+  --chart-actual: #9bc386; /* spending line and the area under it */
+  --chart-projected: #fbbf24;
+  --chart-ceiling: #34d399; /* income line */
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-axis: rgba(255, 255, 255, 0.12);
+  --chart-cursor: #ebe7dc; /* line at the inspected day */
+  --bar-mask-x: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); /* none = solid bars */
+  --bar-mask-y: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 8px);
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ebe7dc' d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E"); /* drawn at 14×8 */
+
+  /*
+   * Motion: whole animation shorthands, so a style can bring its own keyframes.
+   * Use "none" to turn one off. Dialogs are centered with transform, so their
+   * keyframes must move with translate, scale and rotate instead.
+   */
+  --anim-page: page-enter 180ms steps(4); /* first load and Back; see StyleMotion.changePage */
+  --anim-dialog: window-open 220ms steps(4);
+  --anim-dialog-exit: window-open 140ms steps(3) reverse forwards;
+  --anim-backdrop: page-enter 160ms steps(4);
+  --anim-backdrop-exit: page-enter 140ms steps(3) reverse forwards;
+  --anim-encounter: window-open 220ms steps(4) 280ms backwards; /* a dialog that opens on its own */
+  --anim-encounter-backdrop: encounter 280ms steps(7) backwards;
+  --anim-menu: menu-drop 140ms steps(5);
+  --anim-loader: coin-spin 480ms steps(4, jump-none) infinite;
+  --anim-delete: defeated 400ms steps(1) infinite; /* a row on its way out */
+  --anim-error: hit 240ms steps(1);
+  --anim-tab-icon: hop 320ms steps(3); /* icon of the tab just picked */
+  --anim-tab-marker: blink 1s steps(1) infinite;
+  --anim-badge: pop 240ms steps(4); /* the inbox count changed */
+  --anim-idle: bob 1s steps(1) infinite; /* icon of an empty page */
+  --anim-next: next-card 160ms steps(4); /* the next alert to confirm */
+  --anim-icon: icon-enter 180ms steps(4); /* the eye that hides amounts */
+  --anim-bar-x: bar-grow-x 480ms steps(8) both;
+  --anim-bar-y: bar-grow-y 480ms steps(8) both;
+  --anim-chart-line: chart-draw 720ms steps(18);
+  --card-hover-shift: 0 -4px;
+  --card-hover-filter: drop-shadow(4px 8px 0 var(--outline));
+  --icon-hover-shift: 0 -2px;
 }
 
 body {
@@ -116,6 +199,17 @@ body {
     linear-gradient(45deg, rgba(255, 255, 255, 0.018) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.018) 75%);
   background-size: 6px 6px;
   background-position: 0 0, 3px 3px;
+}
+
+/* Above the header (20) and the menus (30), below dialogs. */
+:root::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: env(safe-area-inset-top);
+  background: var(--status-bar);
+  pointer-events: none;
 }
 
 #root {
@@ -135,12 +229,12 @@ a {
   cursor: pointer;
 }
 :focus-visible {
-  outline: var(--px) solid var(--px-yellow);
+  outline: var(--line-w) solid var(--highlight);
   outline-offset: 3px;
 }
 ::selection {
-  background: var(--px-yellow);
-  color: var(--px-ink);
+  background: var(--highlight);
+  color: var(--on-highlight);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -257,13 +351,13 @@ a {
   content: "";
   position: fixed;
   inset: 0;
-  background: rgba(11, 10, 15, 0.82);
-  animation: page-enter 140ms steps(3) reverse forwards;
+  background: var(--backdrop);
+  animation: var(--anim-backdrop-exit);
 }
 .ghost-dialog > .app-dialog {
   display: flex;
   flex-direction: column;
-  animation: window-open 140ms steps(3) reverse forwards;
+  animation: var(--anim-dialog-exit);
 }
 
 /*
@@ -276,7 +370,7 @@ h1 {
   line-height: 1.5;
   letter-spacing: 0;
   font-weight: 400;
-  text-shadow: 3px 3px 0 var(--px-ink);
+  text-shadow: var(--shadow-title);
 }
 h2,
 h3,
@@ -285,14 +379,14 @@ th,
 .font-medium,
 .font-semibold,
 .font-bold {
-  font-weight: 400;
+  font-weight: var(--weight-strong);
 }
 .rounded-full {
-  border-radius: 0;
+  border-radius: var(--radius-full);
 }
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: var(--px-red);
+  accent-color: var(--accent);
   width: 1.1rem;
   height: 1.1rem;
 }
@@ -309,10 +403,8 @@ input[type="radio"] {
   .surface-card {
     position: relative;
     background: var(--color-slate-900);
-    border: var(--px) solid var(--color-slate-700);
-    box-shadow:
-      inset 0 var(--px) 0 0 rgba(255, 255, 255, 0.05),
-      4px 4px 0 0 var(--px-ink);
+    border: var(--line-w) solid var(--color-slate-700);
+    box-shadow: var(--shadow-card);
     transition:
       border-color 80ms steps(2),
       transform 80ms steps(2);
@@ -321,7 +413,7 @@ input[type="radio"] {
     border-color: var(--color-slate-600);
   }
   .page-content {
-    animation: page-enter 180ms steps(4);
+    animation: var(--anim-page);
   }
   /*
    * The selected tab: a red block that glides along the menu. It moves with top
@@ -332,9 +424,9 @@ input[type="radio"] {
     position: absolute;
     top: 0;
     left: 0;
-    background: var(--px-red);
-    border: var(--px) solid var(--px-ink);
-    box-shadow: 2px 2px 0 var(--px-ink);
+    background: var(--accent);
+    border: var(--line-w) solid var(--outline);
+    box-shadow: 2px 2px 0 var(--outline);
     transition: inset 200ms steps(6);
   }
   .app-sidebar .tab-cursor {
@@ -347,36 +439,46 @@ input[type="radio"] {
     width: calc((100% + var(--tab-gap)) / var(--tabs) - var(--tab-gap));
     height: 100%;
   }
+  /* The links of the two menus; .active on the current one. */
+  .nav-link.active,
+  .tab-link.active {
+    color: var(--on-tab);
+    text-shadow: 2px 2px 0 #5a1000;
+  }
+  .tab-link.active {
+    text-shadow: 1px 1px 0 #5a1000;
+  }
   nav .active svg {
-    animation: hop 320ms steps(3);
+    animation: var(--anim-tab-icon);
   }
   .pop {
-    animation: pop 240ms steps(4);
+    animation: var(--anim-badge);
   }
   .bob {
-    animation: bob 1s steps(1) infinite;
+    animation: var(--anim-idle);
   }
   [role="alert"] {
-    animation: hit 240ms steps(1);
+    animation: var(--anim-error);
   }
   /* A row on its way out blinks like a beaten enemy until it is gone. */
   .defeated {
-    animation: defeated 400ms steps(1) infinite;
+    animation: var(--anim-delete);
   }
   .next-card {
-    animation: next-card 160ms steps(4);
+    animation: var(--anim-next);
   }
-  /* A spinning coin: four 9×9 frames side by side. */
+  /* Loading: a spinning coin, four 9×9 frames side by side. */
+  .loader,
   .coin {
     display: inline-block;
     flex: none;
     width: 18px;
     height: 18px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23f8b800' d='M2 0h5v1h-5zM2 8h5v1h-5zM12 0h3v1h-3zM12 8h3v1h-3zM22 0h1v1h-1zM22 8h1v1h-1zM30 0h3v1h-3zM30 8h3v1h-3zM1 1h7v1h-7zM1 7h7v1h-7zM11 1h5v7h-5zM21 1h3v7h-3zM29 1h5v7h-5zM0 2h9v5h-9z'/%3E%3Cpath fill='%23ffd75e' d='M2 0h5v1h-5zM2 8h5v1h-5zM12 0h3v1h-3zM12 8h3v1h-3zM22 0h1v1h-1zM30 0h3v1h-3zM30 8h3v1h-3zM1 1h1v1h-1zM1 7h1v1h-1zM7 1h1v1h-1zM7 7h1v1h-1zM11 1h1v7h-1zM15 1h1v7h-1zM21 1h1v7h-1zM29 1h1v7h-1zM33 1h1v7h-1zM0 2h1v5h-1zM8 2h1v5h-1z'/%3E%3Cpath fill='%237a5500' d='M23 1h1v7h-1zM3 2h3v1h-3zM3 4h3v1h-3zM3 6h3v1h-3zM13 2h1v5h-1zM31 2h1v5h-1zM3 3h1v1h-1zM5 5h1v1h-1zM22 8h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 400% 100%;
-    animation: coin-spin 480ms steps(4, jump-none) infinite;
+    animation: var(--anim-loader);
   }
-  /* Coins popping out of a button (see lib/coins.ts). */
-  .coins {
+  /* Where success effects are drawn, above any dialog (see lib/stage.ts). */
+  .fx-layer {
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -389,7 +491,7 @@ input[type="radio"] {
     background: none;
     pointer-events: none;
   }
-  .coins .coin {
+  .coin {
     position: absolute;
     width: 27px;
     height: 27px;
@@ -397,66 +499,159 @@ input[type="radio"] {
     opacity: 0; /* Hidden until its turn to fly, and again once it lands. */
     animation-duration: 240ms;
   }
-  .iris {
+  /* Covers the screen while signing in or out or changing style (see lib/stage.ts). */
+  .scene-layer {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     z-index: 100;
-    image-rendering: pixelated;
+    overflow: hidden;
     pointer-events: none;
   }
-  .pixel-card {
+  .iris {
+    display: block;
+    max-width: none;
+    image-rendering: pixelated;
+  }
+  .bank-card {
     transition: translate 160ms steps(4), filter 160ms steps(4);
   }
   .privacy-toggle svg {
-    animation: icon-enter 180ms steps(4);
+    animation: var(--anim-icon);
+  }
+  .chart-area-top,
+  .chart-area-bottom {
+    stop-color: var(--chart-actual);
+    stop-opacity: 0.32;
+  }
+  .chart-area-bottom {
+    stop-opacity: 0;
+  }
+  .chart-grid {
+    stroke: var(--chart-grid);
+  }
+  .chart-axis {
+    stroke: var(--chart-axis);
+  }
+  .chart-ceiling {
+    stroke: var(--chart-ceiling);
+  }
+  .chart-projected {
+    stroke: var(--chart-projected);
+  }
+  .chart-cursor {
+    stroke: var(--chart-cursor);
+  }
+  .bar-income {
+    box-shadow: var(--glow-income);
+  }
+  .bar-expense {
+    box-shadow: var(--glow-expense);
+  }
+  .bar-peak {
+    box-shadow: var(--glow-peak);
+  }
+  /* Colors from the data: --cat on a category, --bank on a bank. */
+  .cat-color {
+    background: var(--cat);
+  }
+  .bank-color {
+    background: var(--bank);
+  }
+  .metric-accent {
+    background: var(--metric-net);
+    box-shadow: 2px 2px 0 var(--outline);
+  }
+  .metric-card[data-metric="expenses"] .metric-accent {
+    background: var(--metric-expenses);
+  }
+  .metric-card[data-metric="income"] .metric-accent {
+    background: var(--metric-income);
+  }
+  .metric-value {
+    text-shadow: var(--shadow-title);
+  }
+  .badge {
+    border: 2px solid var(--outline);
+    background: var(--badge);
+    color: var(--on-badge);
+    text-shadow: none;
+  }
+  .segmented {
+    border: var(--line-w) solid var(--outline);
+  }
+  .segmented [aria-pressed="true"] {
+    background: var(--chosen);
+    color: var(--on-chosen);
+    box-shadow: var(--shadow-chosen);
+  }
+  /* The logo: its mark takes the text color when it is a brush one. */
+  .brush-mark {
+    display: inline-block;
+    aspect-ratio: 1;
+    background: currentColor;
+  }
+  .brand-mark,
+  .brand-word,
+  .sidebar-mark {
+    color: var(--brand-ink);
+  }
+  .brand-mark {
+    filter: var(--shadow-mark);
+  }
+  .brand-word {
+    font-family: var(--font-word);
+    text-shadow: var(--shadow-title);
   }
   .chart-line {
+    stroke: var(--chart-actual);
     stroke-dasharray: 1;
-    animation: chart-draw 720ms steps(18);
+    animation: var(--anim-chart-line);
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .pixel-card:hover {
-      translate: 0 -4px;
-      filter: drop-shadow(4px 8px 0 var(--px-ink));
+    .bank-card:hover {
+      translate: var(--card-hover-shift);
+      filter: var(--card-hover-filter);
     }
     nav a svg {
       transition: translate 120ms steps(3);
     }
     nav a:hover svg {
-      translate: 0 -2px;
+      translate: var(--icon-hover-shift);
     }
   }
   /* Classic RPG dialog box: cream frame on a dark screen. */
   .pixel-window {
     background: var(--color-slate-950);
-    border: var(--px) solid var(--px-cream);
+    border: var(--line-w) solid var(--frame);
     box-shadow:
-      0 0 0 var(--px) var(--px-ink),
-      6px 6px 0 var(--px) var(--px-ink);
+      0 0 0 var(--line-w) var(--outline),
+      6px 6px 0 var(--line-w) var(--outline);
   }
   /* Bars grow in frames and are cut into blocks, like an HP gauge. */
   .animate-bar-y {
     transform-origin: bottom;
-    animation: bar-grow-y 480ms steps(8) both;
-    mask: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 8px);
+    animation: var(--anim-bar-y);
+    mask: var(--bar-mask-y);
   }
   .animate-bar-x {
     transform-origin: left;
-    animation: bar-grow-x 480ms steps(8) both;
-    mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+    animation: var(--anim-bar-x);
+    mask: var(--bar-mask-x);
   }
-  .blink {
-    animation: blink 1s steps(1) infinite;
+  .tab-marker::before {
+    content: "▶";
+  }
+  .tab-marker {
+    animation: var(--anim-tab-marker);
   }
 
   .input {
     @apply min-h-11 min-w-0 w-full bg-slate-950 px-3 py-2 text-base text-slate-100 placeholder:text-slate-600 focus:outline-none;
-    border: var(--px) solid var(--color-slate-600);
-    box-shadow: inset 3px 3px 0 0 #000;
+    border: var(--line-w) solid var(--color-slate-600);
+    box-shadow: var(--shadow-input);
   }
   .input:focus {
-    border-color: var(--px-yellow);
+    border-color: var(--highlight);
   }
   .input:disabled {
     opacity: 0.6;
@@ -465,7 +660,7 @@ input[type="radio"] {
     appearance: none;
     padding-right: 2.25rem;
     /* Pixel down-arrow. */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ebe7dc' d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E");
+    background-image: var(--select-arrow);
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 14px 8px;
@@ -496,20 +691,20 @@ input[type="radio"] {
   .btn-secondary {
     @apply inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm whitespace-nowrap select-none;
     position: relative;
-    border: var(--px) solid var(--px-ink);
+    border: var(--line-w) solid var(--outline);
     transition: transform 40ms steps(1);
   }
   .btn-primary {
-    background: var(--px-red);
-    color: #fff7ee;
+    background: var(--accent);
+    color: var(--on-accent);
     text-shadow: 2px 2px 0 #5a1000;
     box-shadow:
       inset -3px -3px 0 0 #8a1a00,
       inset 3px 3px 0 0 #ff7b5c,
-      3px 3px 0 0 var(--px-ink);
+      3px 3px 0 0 var(--outline);
   }
   .btn-primary:hover:not(:disabled) {
-    background: #ea3a10;
+    background: var(--accent-hover);
   }
   .btn-secondary {
     background: var(--color-slate-200);
@@ -517,7 +712,7 @@ input[type="radio"] {
     box-shadow:
       inset -3px -3px 0 0 var(--color-slate-400),
       inset 3px 3px 0 0 #fffdf6,
-      3px 3px 0 0 var(--px-ink);
+      3px 3px 0 0 var(--outline);
   }
   .btn-secondary:hover:not(:disabled) {
     background: var(--color-slate-100);
@@ -535,7 +730,7 @@ input[type="radio"] {
   }
   .btn-ghost {
     @apply inline-flex min-h-10 items-center justify-center px-3 py-2 text-sm text-slate-300 disabled:opacity-50;
-    border: var(--px) solid transparent;
+    border: var(--line-w) solid transparent;
     transition: background-color 120ms steps(3), border-color 120ms steps(3), translate 80ms steps(2);
   }
   .btn-ghost:active:not(:disabled) {
@@ -548,19 +743,63 @@ input[type="radio"] {
   }
 
   /* A tiny tag, like an item label in an inventory. */
-  .pixel-tag {
+  .tag {
     @apply inline-flex items-center px-1.5 py-0.5 text-[11px] uppercase tracking-wider leading-none;
     border: 2px solid currentColor;
   }
 
 
   /* Pixel bank card: stepped corners, bevel, diagonal shine. The drop shadow
-     sits on the wrapper so it follows the clipped outline. */
-  .pixel-card {
-    filter: drop-shadow(4px 4px 0 var(--px-ink));
+     sits on the wrapper so it follows the clipped outline.
+     --bank, --bank-hi and --bank-lo are the bank's color and its highlight and
+     shade. data-ink says which text reads on it, and data-card is the kind of
+     card, or "total" for the one that sums them up. */
+  .bank-card {
+    --card: var(--bank);
+    --card-hi: var(--bank-hi);
+    --card-lo: var(--bank-lo);
+    --card-ink: #fffaf0;
+    --card-ink-shadow: #0b0a0f;
+    --card-negative: #ffd3cf;
+    color: var(--card-ink);
+    filter: drop-shadow(4px 4px 0 var(--outline));
     container-type: inline-size;
   }
-  .pixel-card-face {
+  .bank-card[data-ink="dark"] {
+    --card-ink: #17161d;
+    --card-ink-shadow: rgba(255, 255, 255, 0.45);
+    --card-negative: var(--card-ink);
+  }
+  .bank-card[data-card="total"] {
+    --card: #f4121e; /* the red of the seal */
+    --card-hi: #ff6b72;
+    --card-lo: #9e0010;
+    --card-ink-shadow: #4a0008;
+  }
+  .card-text {
+    text-shadow: 2px 2px 0 var(--card-ink-shadow);
+  }
+  .card-balance[data-negative="true"] {
+    color: var(--card-negative);
+  }
+  .card-total {
+    text-shadow: 3px 3px 0 var(--card-ink-shadow);
+  }
+  .card-tag {
+    background: color-mix(in srgb, #0b0a0f 25%, transparent);
+    text-shadow: 1px 1px 0 var(--card-ink-shadow);
+  }
+  .card-logo {
+    background: #fff;
+    box-shadow: 2px 2px 0 var(--outline);
+  }
+  .card-mark {
+    filter: drop-shadow(2px 2px 0 var(--card-ink-shadow));
+  }
+  .card-swatch {
+    border: 2px solid var(--outline);
+  }
+  .bank-card-face {
     background:
       linear-gradient(
         118deg,
@@ -572,7 +811,7 @@ input[type="radio"] {
       ),
       var(--card);
     box-shadow:
-      inset 0 0 0 3px var(--px-ink),
+      inset 0 0 0 3px var(--outline),
       inset 6px 6px 0 0 var(--card-hi),
       inset -6px -6px 0 0 var(--card-lo);
     clip-path: polygon(
@@ -583,7 +822,7 @@ input[type="radio"] {
       6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)
     );
   }
-  .pixel-card-face > * {
+  .bank-card-face > * {
     position: relative;
   }
 
@@ -601,13 +840,17 @@ input[type="radio"] {
     min-height: 100dvh;
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
+  .app-sidebar {
+    border-right: var(--line-w) solid var(--outline);
+    box-shadow: var(--line-w) 0 0 var(--color-slate-700);
+  }
   .app-header {
     min-height: calc(64px + env(safe-area-inset-top));
     padding-top: calc(0.5rem + env(safe-area-inset-top));
     padding-bottom: 0.5rem;
     background: var(--color-slate-900);
-    border-bottom: var(--px) solid var(--px-ink);
-    box-shadow: 0 var(--px) 0 0 var(--px-red);
+    border-bottom: var(--line-w) solid var(--outline);
+    box-shadow: 0 var(--line-w) 0 0 var(--accent);
   }
   .header-icon {
     width: 44px;
@@ -617,15 +860,40 @@ input[type="radio"] {
   .header-brand > span {
     gap: 0.5rem;
   }
-  .header-brand > span > svg {
+  .header-brand .brand-mark {
     width: 32px;
     height: 32px;
   }
-  .header-brand > span > span {
+  .header-brand .brand-word {
     font-size: 1.35rem;
   }
   .header-menu {
-    animation: menu-drop 140ms steps(5);
+    box-shadow: var(--shadow-menu);
+    animation: var(--anim-menu);
+  }
+  /* One option of the style picker. Each style paints its own: [data-swatch="<id>"]. */
+  .style-swatch {
+    display: flex;
+    min-height: 60px;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px;
+    border: 2px solid transparent;
+    background: #17161d;
+    color: #ebe7dc;
+    font: 13px/1 "DotGothic16", ui-monospace, monospace;
+    text-align: left;
+  }
+  .style-swatch[aria-pressed="true"] {
+    outline: 3px solid var(--highlight);
+    outline-offset: 1px;
+  }
+  .style-swatch .swatch-mark {
+    width: 22px;
+    height: 22px;
   }
   .app-main {
     padding-bottom: calc(7rem + env(safe-area-inset-bottom));
@@ -633,8 +901,8 @@ input[type="radio"] {
   }
   .mobile-nav {
     background: var(--color-slate-900);
-    border-top: var(--px) solid var(--px-ink);
-    box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--color-slate-700);
+    border-top: var(--line-w) solid var(--outline);
+    box-shadow: 0 calc(-1 * var(--line-w)) 0 0 var(--color-slate-700);
     padding: 0.4rem max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom))
       max(0.5rem, env(safe-area-inset-left));
   }
@@ -660,30 +928,28 @@ input[type="radio"] {
     overflow: hidden;
     color: var(--color-slate-100);
     background: var(--color-slate-900);
-    border: var(--px) solid var(--px-cream);
-    box-shadow:
-      0 0 0 var(--px) var(--px-ink),
-      6px 6px 0 var(--px) var(--px-ink);
+    border: var(--line-w) solid var(--frame);
+    box-shadow: var(--shadow-dialog);
   }
   .app-dialog[open] {
     display: flex;
     flex-direction: column;
-    animation: window-open 220ms steps(4);
+    animation: var(--anim-dialog);
   }
   .app-dialog::backdrop {
-    background: rgba(11, 10, 15, 0.82);
-    animation: page-enter 160ms steps(4);
+    /* Older Safari versions do not pass custom properties on to the backdrop. */
+    background: var(--backdrop, rgba(11, 10, 15, 0.82));
+    animation: var(--anim-backdrop, page-enter 160ms steps(4));
   }
   /* The bars tile into the usual backdrop; the window opens once they meet. */
   .app-dialog.encounter[open] {
-    animation-delay: 280ms;
-    animation-fill-mode: backwards;
+    animation: var(--anim-encounter);
   }
   .app-dialog.encounter::backdrop {
     background:
-      repeating-linear-gradient(rgba(11, 10, 15, 0.82) 0 24px, transparent 24px 48px) no-repeat,
-      repeating-linear-gradient(transparent 0 24px, rgba(11, 10, 15, 0.82) 24px 48px) no-repeat;
-    animation: encounter 280ms steps(7) backwards;
+      repeating-linear-gradient(var(--backdrop, rgba(11, 10, 15, 0.82)) 0 24px, transparent 24px 48px) no-repeat,
+      repeating-linear-gradient(transparent 0 24px, var(--backdrop, rgba(11, 10, 15, 0.82)) 24px 48px) no-repeat;
+    animation: var(--anim-encounter-backdrop, encounter 280ms steps(7) backwards);
   }
   @media (min-width: 1024px) {
     .app-main {
@@ -748,7 +1014,7 @@ input[type="radio"] {
     grid-column: 1 / -1;
   }
   .responsive-table td:last-child {
-    border-top: 2px dashed var(--color-slate-700);
+    border-top: var(--row-rule);
     padding-top: 0.65rem;
   }
   .responsive-table td:last-child::before {

@@ -1,0 +1,266 @@
+/*
+ * Swiss. A first draft: the palette and the plain shapes everything else can
+ * build on. Tokens and class names come from index.css.
+ */
+
+/* Just the letters of the name, for the style picker. */
+@font-face {
+  font-family: "Okane Swiss";
+  src: url("./swatch.woff2") format("woff2");
+  unicode-range: U+20-7e;
+}
+
+[data-swatch="swiss"] {
+  background: #f4f4f2;
+  color: #0d0d0d;
+  border-color: #afafad;
+  border-radius: 0;
+}
+[data-swatch="swiss"] .swatch-name {
+  font: 13px/1 "Okane Swiss", sans-serif;
+}
+
+:root[data-style="swiss"] {
+  --font-sans: "Archivo Variable", "Zen Kaku Gothic New", sans-serif;
+  --font-mono: "Archivo Variable", "Zen Kaku Gothic New", sans-serif;
+  --font-display: "Archivo Variable", "Zen Kaku Gothic New", sans-serif;
+  --font-word: "Zen Kaku Gothic New", sans-serif;
+  --brand-ink: #0d0d0d;
+  --weight-strong: 700;
+  -webkit-font-smoothing: antialiased;
+
+  /* 950 is the paper, 900 a surface on it, 50 the ink. */
+  --color-slate-50: #0d0d0d;
+  --color-slate-100: #191918;
+  --color-slate-200: #292928;
+  --color-slate-300: #3b3b3b;
+  --color-slate-400: #4e4e4d;
+  --color-slate-500: #60605f;
+  --color-slate-600: #939392;
+  --color-slate-700: #c1c1c0;
+  --color-slate-800: #dbdbd9;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #f4f4f2;
+
+  /* Income */
+  --color-emerald-50: #121c48;
+  --color-emerald-100: #15266e;
+  --color-emerald-200: #183096;
+  --color-emerald-300: #1b39b9;
+  --color-emerald-400: #1d3fd0;
+  --color-emerald-500: #3755d4;
+  --color-emerald-600: #687edc;
+  --color-emerald-700: #93a3e3;
+  --color-emerald-800: #b8c1e8;
+  --color-emerald-900: #d2d7ed;
+  --color-emerald-950: #e3e6ef;
+
+  /* Expenses, errors, delete */
+  --color-rose-50: #0d0d0d;
+  --color-rose-100: #0d0d0d;
+  --color-rose-200: #0d0d0d;
+  --color-rose-300: #0d0d0d;
+  --color-rose-400: #0d0d0d;
+  --color-rose-500: #292928;
+  --color-rose-600: #5e5e5d;
+  --color-rose-700: #8c8c8b;
+  --color-rose-800: #b3b3b2;
+  --color-rose-900: #cfcfcd;
+  --color-rose-950: #e2e2e0;
+
+  --color-amber-50: #322909;
+  --color-amber-100: #4c3c06;
+  --color-amber-200: #644e04;
+  --color-amber-300: #7b5f02;
+  --color-amber-400: #8a6a00;
+  --color-amber-500: #977b1d;
+  --color-amber-600: #af9a55;
+  --color-amber-700: #c4b685;
+  --color-amber-800: #d6cdae;
+  --color-amber-900: #e3decb;
+  --color-amber-950: #ece9df;
+
+  --color-sky-50: #121c48;
+  --color-sky-100: #15266e;
+  --color-sky-200: #183096;
+  --color-sky-300: #1b39b9;
+  --color-sky-400: #1d3fd0;
+  --color-sky-500: #3755d4;
+  --color-sky-600: #687edc;
+  --color-sky-700: #93a3e3;
+  --color-sky-800: #b8c1e8;
+  --color-sky-900: #d2d7ed;
+  --color-sky-950: #e3e6ef;
+
+  --color-violet-50: #292929;
+  --color-violet-100: #3c3c3c;
+  --color-violet-200: #4e4e4e;
+  --color-violet-300: #5f5f5f;
+  --color-violet-400: #6a6a6a;
+  --color-violet-500: #7b7b7a;
+  --color-violet-600: #9a9a9a;
+  --color-violet-700: #b6b6b5;
+  --color-violet-800: #cdcdcc;
+  --color-violet-900: #dededc;
+  --color-violet-950: #e9e9e7;
+
+  --radius-full: 0;
+
+  --line-w: 1px;
+  --outline: #c1c1c0;
+  --frame: #0d0d0d;
+  --backdrop: rgb(13 13 13 / 0.4);
+  --row-rule: 1px solid var(--color-slate-800);
+  --status-bar: #0d0d0d;
+
+  --accent: #0d0d0d;
+  --accent-hover: #30302f;
+  --on-accent: #ffffff;
+  --on-tab: #ffffff;
+  --highlight: #8a6a00;
+  --on-highlight: #f4f4f2;
+  --badge: #8a6a00;
+  --on-badge: #f4f4f2;
+  --chosen: var(--accent);
+  --on-chosen: var(--on-accent);
+  --metric-expenses: #0d0d0d;
+  --metric-income: #1d3fd0;
+  --metric-net: #8a6a00;
+
+  --shadow-card: none;
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.15);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 0.25);
+  --shadow-input: none;
+  --shadow-chosen: none;
+  --shadow-title: none;
+  --shadow-mark: none;
+  --glow-income: none;
+  --glow-expense: none;
+  --glow-peak: none;
+
+  --chart-actual: #1d3fd0;
+  --chart-projected: #8a6a00;
+  --chart-ceiling: #1d3fd0;
+  --chart-grid: var(--color-slate-800);
+  --chart-axis: var(--color-slate-700);
+  --chart-cursor: #0d0d0d;
+  --bar-mask-x: none;
+  --bar-mask-y: none;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%230d0d0d' stroke-width='1.5' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
+
+  --default-transition-timing-function: ease;
+  --anim-page: swiss-page 320ms cubic-bezier(0.7, 0, 0.2, 1);
+  --anim-dialog: swiss-dialog 200ms ease-out;
+  --anim-dialog-exit: swiss-fade 160ms ease reverse forwards;
+  --anim-backdrop: swiss-fade 300ms ease;
+  --anim-backdrop-exit: swiss-fade 160ms ease reverse forwards;
+  --anim-encounter: swiss-dialog 200ms ease-out 200ms backwards;
+  --anim-encounter-backdrop: swiss-fade 400ms ease;
+  --anim-menu: swiss-fade 160ms ease;
+  --anim-loader: swiss-spin 900ms linear infinite;
+  --anim-delete: swiss-fade 600ms ease infinite alternate-reverse;
+  --anim-error: swiss-shake 300ms ease;
+  --anim-tab-icon: none;
+  --anim-tab-marker: none;
+  --anim-badge: swiss-fade 300ms ease;
+  --anim-idle: none;
+  --anim-next: swiss-fade 300ms ease;
+  --anim-icon: swiss-fade 200ms ease;
+  --anim-bar-x: bar-grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-bar-y: bar-grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-chart-line: chart-draw 1200ms ease-out;
+  --card-hover-shift: 0 -2px;
+  --card-hover-filter: none;
+  --icon-hover-shift: 0 0;
+}
+
+@keyframes swiss-page {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes swiss-dialog {
+  from { opacity: 0; translate: 0 30px; }
+}
+@keyframes swiss-fade {
+  from { opacity: 0; }
+}
+@keyframes swiss-spin {
+  to { rotate: 1turn; }
+}
+@keyframes swiss-shake {
+  25%, 75% { translate: -3px 0; }
+  50% { translate: 3px 0; }
+}
+
+:root[data-style="swiss"] body {
+  background-image: none;
+}
+:root[data-style="swiss"] .nav-icon {
+  shape-rendering: auto;
+  stroke-width: 1.7;
+}
+:root[data-style="swiss"] .tab-marker {
+  display: none;
+}
+:root[data-style="swiss"] .nav-link {
+  padding-left: 0.75rem;
+}
+:root[data-style="swiss"] :is(.nav-link, .tab-link).active {
+  text-shadow: none;
+}
+:root[data-style="swiss"] .tab-cursor {
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition: inset 300ms ease;
+}
+:root[data-style="swiss"] :is(.app-header, .app-sidebar, .mobile-nav) {
+  box-shadow: none;
+}
+:root[data-style="swiss"] .loader {
+  background: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+:root[data-style="swiss"] .metric-accent {
+  box-shadow: none;
+  border-radius: var(--radius-full);
+}
+
+:root[data-style="swiss"] :is(.btn-primary, .btn-secondary) {
+  border: var(--line-w) solid #0d0d0d;
+  border-radius: var(--radius-sm);
+  text-shadow: none;
+  box-shadow: none;
+}
+:root[data-style="swiss"] .btn-secondary,
+:root[data-style="swiss"] .btn-secondary:hover:not(:disabled) {
+  background: #ffffff;
+  color: #0d0d0d;
+}
+:root[data-style="swiss"] :is(.surface-card, .input, .btn-ghost, .app-dialog, .header-menu, .segmented) {
+  border-radius: var(--radius-lg);
+}
+
+:root[data-style="swiss"] .bank-card {
+  --card-ink-shadow: transparent;
+  filter: none;
+}
+:root[data-style="swiss"] .bank-card-face {
+  clip-path: none;
+  background: var(--card);
+  box-shadow: none;
+  border-radius: 0;
+}
+:root[data-style="swiss"] .bank-card[data-card="total"] {
+  --card: #0d0d0d;
+  --card-ink: #ffffff;
+}
+:root[data-style="swiss"] :is(.card-text, .card-total, .card-tag) {
+  text-shadow: none;
+}
+:root[data-style="swiss"] :is(.card-logo, .card-mark) {
+  box-shadow: none;
+  filter: none;
+}

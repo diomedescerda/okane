@@ -2,7 +2,8 @@ import { usePrivateAmounts } from "../privacy/PrivacyContext";
 import type { Account } from "../api/finance";
 import { useI18n } from "../i18n/I18nContext";
 import type { TranslationKey } from "../lib/i18n";
-import { SEAL_COLORS } from "../lib/seal";
+import { useStyle } from "../styles";
+import type { CardKind } from "../styles/types";
 import { Seal } from "./Seal";
 import { Tally } from "./Tally";
 
@@ -90,8 +91,6 @@ const CHART = [
   "WWWWWWWWW",
 ];
 
-type CardKind = "credit" | "debit" | "wallet" | "loan" | "investment" | "other";
-
 const KIND_LABEL: Record<CardKind, TranslationKey> = {
   credit: "card.credit",
   debit: "card.debit",
@@ -143,70 +142,75 @@ function isLight(hex: string): boolean {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45;
 }
 
+/** The color of an account's card, unless the style has other plans for it. */
+function useCardColor(): (account: Account) => string {
+  const { cardColor } = useStyle();
+  return (account) => {
+    const kind = cardKind(account);
+    const brand = hexToRgb(account.institution_color ?? "") ? account.institution_color! : null;
+    return cardColor?.(brand, kind) ?? brand ?? KIND_COLOR[kind];
+  };
+}
+
+/** Pixel art for the middle of a card; the ink comes from the card's text color. */
+function PixelArt({ kind }: { kind: CardKind }) {
+  if (kind === "wallet") return <Sprite rows={PHONE} palette={PHONE_COLORS} className="h-[15cqw] w-auto" />;
+  if (kind === "loan") return <Sprite rows={COIN} palette={COIN_COLORS} className="h-[12cqw] w-auto" />;
+  if (kind === "investment") {
+    return <Sprite rows={CHART} palette={{ W: "currentColor" }} className="h-[10cqw] w-auto" />;
+  }
+  return (
+    <>
+      <Sprite rows={CHIP} palette={CHIP_COLORS} className="h-[8cqw] w-auto" />
+      <Sprite rows={WAVES} palette={{ W: "currentColor" }} className="h-[6cqw] w-auto opacity-80" />
+    </>
+  );
+}
+
 /**
- * A pixel-art bank card for an account: brand color, stepped corners, chip
- * (or phone / coin / chart), last digits and balance.
+ * A bank card for an account: brand color, a drawing per kind of account, last
+ * digits and balance. Its look is .bank-card in index.css.
  */
-export function PixelCard({ account, className }: { account: Account; className?: string }) {
+export function BankCard({ account, className }: { account: Account; className?: string }) {
   const { formatMoney } = usePrivateAmounts();
   const { t, tAccountType } = useI18n();
+  const { CardArt = PixelArt } = useStyle();
   const kind = cardKind(account);
-  const base = hexToRgb(account.institution_color ?? "") ? account.institution_color! : KIND_COLOR[kind];
-  const light = isLight(base);
-  const ink = light ? "#17161d" : "#fffaf0";
-  const inkShadow = light ? "rgba(255,255,255,0.45)" : "#0b0a0f";
+  const base = useCardColor()(account);
   const balance = Number(account.balance_current);
   const issuer = account.institution_name || t("accounts.manual");
 
   return (
     <div
-      className={`pixel-card relative aspect-[1.586] w-full select-none ${account.is_active ? "" : "opacity-50 grayscale"} ${className ?? ""}`}
+      className={`bank-card relative aspect-[1.586] w-full select-none ${account.is_active ? "" : "opacity-50 grayscale"} ${className ?? ""}`}
+      data-card={kind}
+      data-ink={isLight(base) ? "dark" : "light"}
       style={
         {
-          "--card": base,
-          "--card-hi": shade(base, 0.28),
-          "--card-lo": shade(base, -0.38),
-          color: ink,
+          "--bank": base,
+          "--bank-hi": shade(base, 0.28),
+          "--bank-lo": shade(base, -0.38),
         } as React.CSSProperties
       }
     >
-      <div className="pixel-card-face absolute inset-0 flex flex-col justify-between p-[7%]">
+      <div className="bank-card-face absolute inset-0 flex flex-col justify-between p-[7%]">
         <div className="flex items-start justify-between gap-2">
           <span className="flex min-w-0 items-center gap-2">
             {account.institution_logo_url && (
-              <span className="grid size-7 shrink-0 place-items-center bg-white p-0.5 shadow-[2px_2px_0_#0b0a0f]">
+              <span className="card-logo grid size-7 shrink-0 place-items-center p-0.5">
                 <img src={account.institution_logo_url} alt="" className="size-full object-contain" loading="lazy" />
               </span>
             )}
-            <span className="truncate text-sm leading-tight" style={{ textShadow: `2px 2px 0 ${inkShadow}` }}>
-              {issuer}
-            </span>
+            <span className="card-text card-issuer truncate text-sm leading-tight">{issuer}</span>
           </span>
-          <span
-            className="pixel-tag shrink-0 bg-[#0b0a0f]/25"
-            style={{ textShadow: `1px 1px 0 ${inkShadow}` }}
-          >
-            {t(KIND_LABEL[kind])}
-          </span>
+          <span className="tag card-tag shrink-0">{t(KIND_LABEL[kind])}</span>
         </div>
 
-        <div className="flex items-center gap-3">
-          {kind === "wallet" ? (
-            <Sprite rows={PHONE} palette={PHONE_COLORS} className="h-[15cqw] w-auto" />
-          ) : kind === "loan" ? (
-            <Sprite rows={COIN} palette={COIN_COLORS} className="h-[12cqw] w-auto" />
-          ) : kind === "investment" ? (
-            <Sprite rows={CHART} palette={{ W: ink }} className="h-[10cqw] w-auto" />
-          ) : (
-            <>
-              <Sprite rows={CHIP} palette={CHIP_COLORS} className="h-[8cqw] w-auto" />
-              <Sprite rows={WAVES} palette={{ W: ink }} className="h-[6cqw] w-auto opacity-80" />
-            </>
-          )}
+        <div className="card-art flex items-center gap-3">
+          <CardArt kind={kind} />
           {account.mask && (
             <span
-              className="font-display ml-auto text-[4.2cqw] tracking-widest"
-              style={{ textShadow: `2px 2px 0 ${inkShadow}` }}
+              className="card-text card-number font-display ml-auto text-[4.2cqw] tracking-widest"
               aria-label={t("card.endingIn", { mask: account.mask })}
             >
               •••• {account.mask}
@@ -215,15 +219,15 @@ export function PixelCard({ account, className }: { account: Account; className?
         </div>
 
         <div className="flex items-end justify-between gap-2">
-          <span className="min-w-0 truncate text-sm leading-tight" style={{ textShadow: `2px 2px 0 ${inkShadow}` }}>
+          <span className="card-text card-name min-w-0 truncate text-sm leading-tight">
             {/* Avoid "Bancolombia … Bancolombia": show the type when the name is the bank. */}
             {account.name.trim().toLowerCase() === issuer.trim().toLowerCase()
               ? tAccountType(account.type)
               : account.name}
           </span>
           <span
-            className="font-display shrink-0 text-[5cqw] tabular-nums"
-            style={{ textShadow: `2px 2px 0 ${inkShadow}`, color: balance < 0 && !light ? "#ffd3cf" : undefined }}
+            className="card-text card-balance font-display shrink-0 text-[5cqw] tabular-nums"
+            data-negative={balance < 0}
           >
             {formatMoney(account.balance_current, account.currency)}
           </span>
@@ -235,7 +239,7 @@ export function PixelCard({ account, className }: { account: Account; className?
 
 /**
  * One card that sums up every active account: total balance (net worth), the
- * cash / investment / debt split, and a swatch per bank. Uses the seal red.
+ * cash / investment / debt split, and a swatch per bank. In the color of the logo.
  */
 export function TotalCard({
   accounts,
@@ -258,8 +262,7 @@ export function TotalCard({
   const { formatMoney } = usePrivateAmounts();
   const { t } = useI18n();
   const active = accounts.filter((a) => a.is_active);
-  const base = SEAL_COLORS.red;
-  const inkShadow = "#4a0008";
+  const cardColor = useCardColor();
   const stats: { label: string; value: number; negative?: boolean }[] = [
     { label: t("dashboard.liquidCash"), value: liquidCash },
     ...(investments !== 0 ? [{ label: t("dashboard.investments"), value: investments }] : []),
@@ -268,39 +271,30 @@ export function TotalCard({
 
   return (
     <div
-      className={`pixel-card relative aspect-[1.586] w-full select-none ${className ?? ""}`}
-      style={
-        {
-          "--card": base,
-          "--card-hi": SEAL_COLORS.light,
-          "--card-lo": SEAL_COLORS.shade,
-          color: "#fffaf0",
-        } as React.CSSProperties
-      }
+      className={`bank-card relative aspect-[1.586] w-full select-none ${className ?? ""}`}
+      data-card="total"
+      data-ink="light"
     >
-      <div className="pixel-card-face absolute inset-0 flex flex-col justify-between p-[7%]">
+      <div className="bank-card-face absolute inset-0 flex flex-col justify-between p-[7%]">
         <div className="flex items-center justify-between gap-2">
-          <Seal className="h-[11cqw] w-auto shrink-0 drop-shadow-[2px_2px_0_#4a0008]" />
+          <Seal className="card-mark h-[11cqw] w-auto shrink-0" />
           <span className="flex shrink-0 items-center gap-1" aria-label={t("card.accounts", { count: active.length })}>
             {active.slice(0, 6).map((a) => (
               <span
                 key={a.id}
                 title={a.name}
-                className="size-[3.4cqw] border-2 border-[#0b0a0f]"
-                style={{ background: hexToRgb(a.institution_color ?? "") ? a.institution_color! : KIND_COLOR[cardKind(a)] }}
+                className="card-swatch bank-color size-[3.4cqw]"
+                style={{ "--bank": cardColor(a) } as React.CSSProperties}
               />
             ))}
-            <span className="pixel-tag ml-1 bg-[#0b0a0f]/25" style={{ textShadow: `1px 1px 0 ${inkShadow}` }}>
-              {t("card.accounts", { count: active.length })}
-            </span>
+            <span className="tag card-tag ml-1">{t("card.accounts", { count: active.length })}</span>
           </span>
         </div>
 
         <div>
-          <div className="text-[3.6cqw] uppercase tracking-wider opacity-85">{t("dashboard.netWorth")}</div>
+          <div className="card-label text-[3.6cqw] uppercase tracking-wider opacity-85">{t("dashboard.netWorth")}</div>
           <div
-            className="font-display mt-[1.5cqw] truncate text-[7.2cqw] leading-tight tabular-nums"
-            style={{ textShadow: `3px 3px 0 ${inkShadow}` }}
+            className="card-total font-display mt-[1.5cqw] truncate text-[7.2cqw] leading-tight tabular-nums"
             title={netWorth === undefined ? undefined : formatMoney(netWorth, currency)}
           >
             <Tally
@@ -311,14 +305,11 @@ export function TotalCard({
           </div>
         </div>
 
-        <dl className="grid gap-[3cqw]" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+        <dl className="card-stats grid gap-[3cqw]" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
           {stats.map((s) => (
             <div key={s.label} className="min-w-0">
               <dt className="truncate text-[3.2cqw] leading-tight opacity-85">{s.label}</dt>
-              <dd
-                className="truncate text-[4.2cqw] leading-tight tabular-nums"
-                style={{ textShadow: `2px 2px 0 ${inkShadow}` }}
-              >
+              <dd className="card-text truncate text-[4.2cqw] leading-tight tabular-nums">
                 {s.negative && s.value > 0 ? "-" : ""}
                 {formatMoney(Math.abs(s.value), currency)}
               </dd>

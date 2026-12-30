@@ -1,4 +1,9 @@
+import type { ReactNode } from "react";
+
+import { useStyle } from "../styles";
+
 const paths = {
+  palette: <path d="M12 3a9 9 0 0 0 0 18c2 0 2-1 2-2s-1-1-1-2 1-2 2-2h3a3 3 0 0 0 3-3c0-5-4-9-9-9ZM7.5 11v1m4-5v1m5 1v1" />,
   more: <><rect x="4" y="11" width="2" height="2" /><rect x="11" y="11" width="2" height="2" /><rect x="18" y="11" width="2" height="2" /></>,
   eye: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
   eyeOff: <><path d="m3 3 18 18M10 5h2c6 0 10 7 10 7s-1 2-3 4M6 6c-3 2-4 6-4 6s4 7 10 7c2 0 3 0 4-1M10 10a3 3 0 0 0 4 4" /></>,
@@ -32,11 +37,15 @@ const paths = {
   logout: (
     <path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m5-12 4 4-4 4m-6-4h12" />
   ),
-} as const;
+} as const satisfies Record<string, ReactNode>;
 
-export function NavIcon({ name }: { name: keyof typeof paths }) {
+export type IconName = keyof typeof paths;
+
+export function NavIcon({ name }: { name: IconName }) {
+  const { icons } = useStyle();
   return (
     <svg
+      className="nav-icon"
       aria-hidden="true"
       width="20"
       height="20"
@@ -48,7 +57,7 @@ export function NavIcon({ name }: { name: keyof typeof paths }) {
       strokeLinejoin="miter"
       shapeRendering="crispEdges"
     >
-      {paths[name]}
+      {icons?.[name] ?? paths[name]}
     </svg>
   );
 }

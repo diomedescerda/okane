@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 const SIZES = {
   sm: "h-6 w-6 text-[10px]",
   md: "h-9 w-9 text-xs",
@@ -22,7 +24,7 @@ interface InstitutionIconProps {
 
 /** Bank/wallet avatar: real logo on a light tile, emoji, or colored initials. */
 export function InstitutionIcon({ name, logoUrl, icon, color, size = "md", className }: InstitutionIconProps) {
-  const base = `flex shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-slate-700/60 ${SIZES[size]} ${className ?? ""}`;
+  const base = `avatar flex shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-slate-700/60 ${SIZES[size]} ${className ?? ""}`;
 
   if (logoUrl) {
     return (
@@ -33,13 +35,13 @@ export function InstitutionIcon({ name, logoUrl, icon, color, size = "md", class
   }
   if (icon) {
     return (
-      <span className={base} style={{ backgroundColor: color || "#334155" }}>
+      <span className={`${base} bank-color`} style={{ "--bank": color || "#334155" } as CSSProperties}>
         {icon}
       </span>
     );
   }
   return (
-    <span className={base} style={{ backgroundColor: color || "#334155" }}>
+    <span className={`${base} bank-color`} style={{ "--bank": color || "#334155" } as CSSProperties}>
       <span className="font-semibold text-white">{initials(name)}</span>
     </span>
   );

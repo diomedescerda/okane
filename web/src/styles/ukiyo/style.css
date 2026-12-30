@@ -1,0 +1,278 @@
+/*
+ * Ukiyo-e 浮世絵. A first draft: the palette and the plain shapes everything else can
+ * build on. Tokens and class names come from index.css.
+ */
+
+/* Just the letters of the name, for the style picker. */
+@font-face {
+  font-family: "Okane Ukiyo";
+  src: url("./swatch.woff2") format("woff2");
+  unicode-range: U+20-7e;
+}
+@font-face {
+  font-family: "Okane Ukiyo";
+  src: url("./swatch-ja.woff2") format("woff2");
+  unicode-range: U+6d6e, U+4e16, U+7d75;
+}
+
+[data-swatch="ukiyo"] {
+  background: #f2e8d0;
+  color: #16294a;
+  border-color: #b0afa8;
+  border-radius: 2px;
+}
+[data-swatch="ukiyo"] .swatch-name {
+  font: 16px/1 "Okane Ukiyo", serif;
+}
+
+:root[data-style="ukiyo"] {
+  --font-sans: "Kaisei Decol", serif;
+  --font-mono: "Kaisei Decol", serif;
+  --font-display: "Kaisei Decol", serif;
+  --font-word: "Kaisei Decol", serif;
+  --brand-ink: #16294a;
+  --weight-strong: 700;
+  -webkit-font-smoothing: antialiased;
+
+  /* 950 is the paper, 900 a surface on it, 50 the ink. */
+  --color-slate-50: #16294a;
+  --color-slate-100: #213351;
+  --color-slate-200: #30405a;
+  --color-slate-300: #424f65;
+  --color-slate-400: #545e70;
+  --color-slate-500: #656e7a;
+  --color-slate-600: #969898;
+  --color-slate-700: #c2beb3;
+  --color-slate-800: #dad3c1;
+  --color-slate-900: #f8f1df;
+  --color-slate-950: #f2e8d0;
+
+  /* Income */
+  --color-emerald-50: #1e3d50;
+  --color-emerald-100: #224a54;
+  --color-emerald-200: #285758;
+  --color-emerald-300: #2c635c;
+  --color-emerald-400: #2f6b5e;
+  --color-emerald-500: #467a6c;
+  --color-emerald-600: #739786;
+  --color-emerald-700: #9ab09d;
+  --color-emerald-800: #bbc5b0;
+  --color-emerald-900: #d3d4be;
+  --color-emerald-950: #e2dec7;
+
+  /* Expenses, errors, delete */
+  --color-rose-50: #393839;
+  --color-rose-100: #50422e;
+  --color-rose-200: #674b23;
+  --color-rose-300: #7c5419;
+  --color-rose-400: #8a5a12;
+  --color-rose-500: #966b29;
+  --color-rose-600: #ae8c54;
+  --color-rose-700: #c3a87a;
+  --color-rose-800: #d5c09b;
+  --color-rose-900: #e1d1b2;
+  --color-rose-950: #eaddc1;
+
+  --color-amber-50: #3f413b;
+  --color-amber-100: #5b5031;
+  --color-amber-200: #776027;
+  --color-amber-300: #8f6f1e;
+  --color-amber-400: #a07818;
+  --color-amber-500: #aa852e;
+  --color-amber-600: #bd9f58;
+  --color-amber-700: #cdb67d;
+  --color-amber-800: #dbc99c;
+  --color-amber-900: #e5d6b3;
+  --color-amber-950: #ebdfc1;
+
+  --color-sky-50: #1d3459;
+  --color-sky-100: #223c63;
+  --color-sky-200: #26446d;
+  --color-sky-300: #2a4a76;
+  --color-sky-400: #2d4f7c;
+  --color-sky-500: #456186;
+  --color-sky-600: #728599;
+  --color-sky-700: #99a3aa;
+  --color-sky-800: #bbbdb8;
+  --color-sky-900: #d2d0c3;
+  --color-sky-950: #e2dcc9;
+
+  --color-violet-50: #2f3358;
+  --color-violet-100: #403a61;
+  --color-violet-200: #51406a;
+  --color-violet-300: #604672;
+  --color-violet-400: #6a4a78;
+  --color-violet-500: #7a5d83;
+  --color-violet-600: #9a8197;
+  --color-violet-700: #b5a1a8;
+  --color-violet-800: #ccbcb7;
+  --color-violet-900: #dccfc2;
+  --color-violet-950: #e7dbc9;
+
+  --radius-xs: 1px;
+  --radius-sm: 1px;
+  --radius-md: 1px;
+  --radius-lg: 1px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+  --radius-full: 999px;
+
+  --line-w: 2px;
+  --outline: #16294a;
+  --frame: #16294a;
+  --backdrop: rgb(22 41 74 / 0.4);
+  --row-rule: 1px solid var(--color-slate-800);
+  --status-bar: #16294a;
+
+  --accent: #16294a;
+  --accent-hover: #37465e;
+  --on-accent: #f2e8d0;
+  --on-tab: #f2e8d0;
+  --highlight: #a07818;
+  --on-highlight: #f2e8d0;
+  --badge: #a07818;
+  --on-badge: #f2e8d0;
+  --chosen: var(--accent);
+  --on-chosen: var(--on-accent);
+  --metric-expenses: #8a5a12;
+  --metric-income: #2f6b5e;
+  --metric-net: #a07818;
+
+  --shadow-card: none;
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.15);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 0.25);
+  --shadow-input: none;
+  --shadow-chosen: none;
+  --shadow-title: none;
+  --shadow-mark: none;
+  --glow-income: none;
+  --glow-expense: none;
+  --glow-peak: none;
+
+  --chart-actual: #2f6b5e;
+  --chart-projected: #a07818;
+  --chart-ceiling: #2d4f7c;
+  --chart-grid: var(--color-slate-800);
+  --chart-axis: var(--color-slate-700);
+  --chart-cursor: #16294a;
+  --bar-mask-x: none;
+  --bar-mask-y: none;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%2316294a' stroke-width='1.5' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
+
+  --default-transition-timing-function: ease;
+  --anim-page: ukiyo-page 500ms ease-in-out;
+  --anim-dialog: ukiyo-dialog 600ms ease-out;
+  --anim-dialog-exit: ukiyo-fade 160ms ease reverse forwards;
+  --anim-backdrop: ukiyo-fade 300ms ease;
+  --anim-backdrop-exit: ukiyo-fade 160ms ease reverse forwards;
+  --anim-encounter: ukiyo-dialog 600ms ease-out 200ms backwards;
+  --anim-encounter-backdrop: ukiyo-fade 400ms ease;
+  --anim-menu: ukiyo-fade 160ms ease;
+  --anim-loader: ukiyo-spin 900ms linear infinite;
+  --anim-delete: ukiyo-fade 600ms ease infinite alternate-reverse;
+  --anim-error: ukiyo-shake 300ms ease;
+  --anim-tab-icon: none;
+  --anim-tab-marker: none;
+  --anim-badge: ukiyo-fade 300ms ease;
+  --anim-idle: none;
+  --anim-next: ukiyo-fade 300ms ease;
+  --anim-icon: ukiyo-fade 200ms ease;
+  --anim-bar-x: bar-grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-bar-y: bar-grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-chart-line: chart-draw 1200ms ease-out;
+  --card-hover-shift: 0 -2px;
+  --card-hover-filter: none;
+  --icon-hover-shift: 0 0;
+}
+
+@keyframes ukiyo-page {
+  from { opacity: 0; }
+}
+@keyframes ukiyo-dialog {
+  from { translate: 0 100vh; }
+  75% { translate: 0 -3%; }
+}
+@keyframes ukiyo-fade {
+  from { opacity: 0; }
+}
+@keyframes ukiyo-spin {
+  to { rotate: 1turn; }
+}
+@keyframes ukiyo-shake {
+  25%, 75% { translate: -3px 0; }
+  50% { translate: 3px 0; }
+}
+
+:root[data-style="ukiyo"] body {
+  background-image: none;
+}
+:root[data-style="ukiyo"] .nav-icon {
+  shape-rendering: auto;
+  stroke-width: 1.7;
+}
+:root[data-style="ukiyo"] .tab-marker {
+  display: none;
+}
+:root[data-style="ukiyo"] .nav-link {
+  padding-left: 0.75rem;
+}
+:root[data-style="ukiyo"] :is(.nav-link, .tab-link).active {
+  text-shadow: none;
+}
+:root[data-style="ukiyo"] .tab-cursor {
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition: inset 300ms ease;
+}
+:root[data-style="ukiyo"] :is(.app-header, .app-sidebar, .mobile-nav) {
+  box-shadow: none;
+}
+:root[data-style="ukiyo"] .loader {
+  background: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+:root[data-style="ukiyo"] .metric-accent {
+  box-shadow: none;
+  border-radius: var(--radius-full);
+}
+
+:root[data-style="ukiyo"] :is(.btn-primary, .btn-secondary) {
+  border: var(--line-w) solid #16294a;
+  border-radius: var(--radius-sm);
+  text-shadow: none;
+  box-shadow: none;
+}
+:root[data-style="ukiyo"] .btn-secondary,
+:root[data-style="ukiyo"] .btn-secondary:hover:not(:disabled) {
+  background: #16294a;
+  color: #f2e8d0;
+}
+:root[data-style="ukiyo"] :is(.surface-card, .input, .btn-ghost, .app-dialog, .header-menu, .segmented) {
+  border-radius: var(--radius-lg);
+}
+
+:root[data-style="ukiyo"] .bank-card {
+  --card-ink-shadow: transparent;
+  filter: none;
+}
+:root[data-style="ukiyo"] .bank-card-face {
+  clip-path: none;
+  background: var(--card);
+  box-shadow: none;
+  border-radius: var(--radius-2xl);
+}
+:root[data-style="ukiyo"] .bank-card[data-card="total"] {
+  --card: #16294a;
+  --card-ink: #f2e8d0;
+}
+:root[data-style="ukiyo"] :is(.card-text, .card-total, .card-tag) {
+  text-shadow: none;
+}
+:root[data-style="ukiyo"] :is(.card-logo, .card-mark) {
+  box-shadow: none;
+  filter: none;
+}

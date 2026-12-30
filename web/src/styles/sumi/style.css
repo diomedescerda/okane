@@ -1,0 +1,271 @@
+/*
+ * Sumi 墨. A first draft: the palette and the plain shapes everything else can
+ * build on. Tokens and class names come from index.css.
+ */
+
+/* Just the letters of the name, for the style picker. */
+@font-face {
+  font-family: "Okane Sumi";
+  src: url("./swatch.woff2") format("woff2");
+  unicode-range: U+20-7e;
+}
+@font-face {
+  font-family: "Okane Sumi";
+  src: url("./swatch-ja.woff2") format("woff2");
+  unicode-range: U+58a8;
+}
+
+[data-swatch="sumi"] {
+  background: #f5f0e8;
+  color: #14402a;
+  border-color: #b3b0aa;
+  border-radius: 0;
+}
+[data-swatch="sumi"] .swatch-name {
+  font: 17px/1 "Okane Sumi", serif;
+}
+
+:root[data-style="sumi"] {
+  --font-sans: "Klee One", "Zen Kaku Gothic New", cursive;
+  --font-mono: "Klee One", "Zen Kaku Gothic New", cursive;
+  --font-display: "Yuji Syuku", serif;
+  --font-word: "Yuji Syuku", serif;
+  --brand-ink: #14402a;
+  --weight-strong: 600;
+  -webkit-font-smoothing: antialiased;
+
+  /* 950 is the paper, 900 a surface on it, 50 the ink. */
+  --color-slate-50: #1a1a1a;
+  --color-slate-100: #252524;
+  --color-slate-200: #343433;
+  --color-slate-300: #464543;
+  --color-slate-400: #575654;
+  --color-slate-500: #696764;
+  --color-slate-600: #999691;
+  --color-slate-700: #c5c1bb;
+  --color-slate-800: #ddd8d1;
+  --color-slate-900: #faf7f1;
+  --color-slate-950: #f5f0e8;
+
+  /* Income */
+  --color-emerald-50: #203228;
+  --color-emerald-100: #244230;
+  --color-emerald-200: #29533a;
+  --color-emerald-300: #2c6142;
+  --color-emerald-400: #2f6b47;
+  --color-emerald-500: #477b5a;
+  --color-emerald-600: #749a7f;
+  --color-emerald-700: #9cb4a0;
+  --color-emerald-800: #becbbb;
+  --color-emerald-900: #d5dbce;
+  --color-emerald-950: #e5e5db;
+
+  /* Expenses, errors, delete */
+  --color-rose-50: #37242e;
+  --color-rose-100: #4a2a3c;
+  --color-rose-200: #5d314a;
+  --color-rose-300: #6e3756;
+  --color-rose-400: #7a3b5e;
+  --color-rose-500: #89516f;
+  --color-rose-600: #a57a8e;
+  --color-rose-700: #be9faa;
+  --color-rose-800: #d3bdc1;
+  --color-rose-900: #e1d3d2;
+  --color-rose-950: #ebe2dd;
+
+  --color-amber-50: #3c321f;
+  --color-amber-100: #524222;
+  --color-amber-200: #685225;
+  --color-amber-300: #7d6028;
+  --color-amber-400: #8a6a2a;
+  --color-amber-500: #977a41;
+  --color-amber-600: #af996c;
+  --color-amber-700: #c5b492;
+  --color-amber-800: #d7cab3;
+  --color-amber-900: #e4dbca;
+  --color-amber-950: #ece5d9;
+
+  --color-sky-50: #242f36;
+  --color-sky-100: #2a3c49;
+  --color-sky-200: #314a5c;
+  --color-sky-300: #37576d;
+  --color-sky-400: #3b5f78;
+  --color-sky-500: #517085;
+  --color-sky-600: #7c929f;
+  --color-sky-700: #a1afb6;
+  --color-sky-800: #c1c7c9;
+  --color-sky-900: #d7d9d6;
+  --color-sky-950: #e6e4df;
+
+  --color-violet-50: #2e2836;
+  --color-violet-100: #3b3249;
+  --color-violet-200: #483c5c;
+  --color-violet-300: #54446d;
+  --color-violet-400: #5c4a78;
+  --color-violet-500: #6e5e85;
+  --color-violet-600: #92849f;
+  --color-violet-700: #b0a5b6;
+  --color-violet-800: #cac2c9;
+  --color-violet-900: #ddd5d6;
+  --color-violet-950: #e9e3df;
+
+  --radius-full: 999px;
+
+  --line-w: 1px;
+  --outline: #c5c1bb;
+  --frame: #1a1a1a;
+  --backdrop: rgb(26 26 26 / 0.4);
+  --row-rule: 1px solid var(--color-slate-800);
+  --status-bar: #1a1a1a;
+
+  --accent: #14402a;
+  --accent-hover: #365a46;
+  --on-accent: #f5f0e8;
+  --on-tab: #f5f0e8;
+  --highlight: #8a6a2a;
+  --on-highlight: #f5f0e8;
+  --badge: #8a6a2a;
+  --on-badge: #f5f0e8;
+  --chosen: var(--accent);
+  --on-chosen: var(--on-accent);
+  --metric-expenses: #7a3b5e;
+  --metric-income: #2f6b47;
+  --metric-net: #8a6a2a;
+
+  --shadow-card: none;
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.15);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 0.25);
+  --shadow-input: none;
+  --shadow-chosen: none;
+  --shadow-title: none;
+  --shadow-mark: none;
+  --glow-income: none;
+  --glow-expense: none;
+  --glow-peak: none;
+
+  --chart-actual: #2f6b47;
+  --chart-projected: #8a6a2a;
+  --chart-ceiling: #3b5f78;
+  --chart-grid: var(--color-slate-800);
+  --chart-axis: var(--color-slate-700);
+  --chart-cursor: #1a1a1a;
+  --bar-mask-x: none;
+  --bar-mask-y: none;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath fill='none' stroke='%231a1a1a' stroke-width='1.5' d='m2 1 5 5 5-5'/%3E%3C/svg%3E");
+
+  --default-transition-timing-function: ease;
+  --anim-page: sumi-page 750ms ease-out;
+  --anim-dialog: sumi-dialog 650ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  --anim-dialog-exit: sumi-fade 160ms ease reverse forwards;
+  --anim-backdrop: sumi-fade 300ms ease;
+  --anim-backdrop-exit: sumi-fade 160ms ease reverse forwards;
+  --anim-encounter: sumi-dialog 650ms cubic-bezier(0.3, 0.7, 0.2, 1) 200ms backwards;
+  --anim-encounter-backdrop: sumi-fade 400ms ease;
+  --anim-menu: sumi-fade 160ms ease;
+  --anim-loader: sumi-spin 900ms linear infinite;
+  --anim-delete: sumi-fade 600ms ease infinite alternate-reverse;
+  --anim-error: sumi-shake 300ms ease;
+  --anim-tab-icon: none;
+  --anim-tab-marker: none;
+  --anim-badge: sumi-fade 300ms ease;
+  --anim-idle: none;
+  --anim-next: sumi-fade 300ms ease;
+  --anim-icon: sumi-fade 200ms ease;
+  --anim-bar-x: bar-grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-bar-y: bar-grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --anim-chart-line: chart-draw 1200ms ease-out;
+  --card-hover-shift: 0 -2px;
+  --card-hover-filter: none;
+  --icon-hover-shift: 0 0;
+}
+
+@keyframes sumi-page {
+  from { opacity: 0; filter: blur(10px); }
+}
+@keyframes sumi-dialog {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes sumi-fade {
+  from { opacity: 0; }
+}
+@keyframes sumi-spin {
+  to { rotate: 1turn; }
+}
+@keyframes sumi-shake {
+  25%, 75% { translate: -3px 0; }
+  50% { translate: 3px 0; }
+}
+
+:root[data-style="sumi"] body {
+  background-image: none;
+}
+:root[data-style="sumi"] .nav-icon {
+  shape-rendering: auto;
+  stroke-width: 1.7;
+}
+:root[data-style="sumi"] .tab-marker {
+  display: none;
+}
+:root[data-style="sumi"] .nav-link {
+  padding-left: 0.75rem;
+}
+:root[data-style="sumi"] :is(.nav-link, .tab-link).active {
+  text-shadow: none;
+}
+:root[data-style="sumi"] .tab-cursor {
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition: inset 300ms ease;
+}
+:root[data-style="sumi"] :is(.app-header, .app-sidebar, .mobile-nav) {
+  box-shadow: none;
+}
+:root[data-style="sumi"] .loader {
+  background: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+:root[data-style="sumi"] .metric-accent {
+  box-shadow: none;
+  border-radius: var(--radius-full);
+}
+
+:root[data-style="sumi"] :is(.btn-primary, .btn-secondary) {
+  border: var(--line-w) solid #14402a;
+  border-radius: var(--radius-sm);
+  text-shadow: none;
+  box-shadow: none;
+}
+:root[data-style="sumi"] .btn-secondary,
+:root[data-style="sumi"] .btn-secondary:hover:not(:disabled) {
+  background: transparent;
+  color: #1a1a1a;
+}
+:root[data-style="sumi"] :is(.surface-card, .input, .btn-ghost, .app-dialog, .header-menu, .segmented) {
+  border-radius: var(--radius-lg);
+}
+
+:root[data-style="sumi"] .bank-card {
+  --card-ink-shadow: transparent;
+  filter: none;
+}
+:root[data-style="sumi"] .bank-card-face {
+  clip-path: none;
+  background: var(--card);
+  box-shadow: none;
+  border-radius: 0;
+}
+:root[data-style="sumi"] .bank-card[data-card="total"] {
+  --card: #14402a;
+  --card-ink: #f5f0e8;
+}
+:root[data-style="sumi"] :is(.card-text, .card-total, .card-tag) {
+  text-shadow: none;
+}
+:root[data-style="sumi"] :is(.card-logo, .card-mark) {
+  box-shadow: none;
+  filter: none;
+}

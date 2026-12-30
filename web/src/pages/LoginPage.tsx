@@ -7,7 +7,7 @@ import { Brand } from "../components/Brand";
 import { ConnectionStatus } from "../components/ConnectionStatus";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { useI18n } from "../i18n/I18nContext";
-import { irisOpen } from "../lib/iris";
+import { openScene } from "../lib/stage";
 
 export function LoginPage() {
   const { user, login, register } = useAuth();
@@ -25,7 +25,7 @@ export function LoginPage() {
   }, []);
 
   useLayoutEffect(() => {
-    void irisOpen();
+    void openScene();
   }, []);
 
   if (user) return <Navigate to="/" replace />;
@@ -49,7 +49,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] py-[max(2rem,env(safe-area-inset-top),env(safe-area-inset-bottom))]">
+    <div className="login-page flex min-h-dvh flex-col items-center justify-center px-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] py-[max(2rem,env(safe-area-inset-top),env(safe-area-inset-bottom))]">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex justify-center">
           <LanguageSwitcher />
@@ -66,7 +66,7 @@ export function LoginPage() {
         <ConnectionStatus />
         <form
           onSubmit={onSubmit}
-          className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6"
+          className="login-card space-y-4 rounded-3xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6"
         >
           {mode === "register" && (
             <Field label={t("login.nameLabel")}>
@@ -106,7 +106,7 @@ export function LoginPage() {
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-sm text-rose-300"
+              className="notice rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-sm text-rose-300"
             >
               {error}
             </p>

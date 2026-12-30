@@ -61,6 +61,7 @@ const en = {
   "common.somethingWentWrong": "Something went wrong",
   "common.uncategorized": "Uncategorized",
   "common.language": "Language",
+  "style.title": "Style",
   "connection.unavailable":
     "Connection unavailable. Reconnect to load your accounts or save changes.",
 
@@ -435,6 +436,7 @@ const es: Record<TranslationKey, string> = {
   "common.somethingWentWrong": "Algo salió mal",
   "common.uncategorized": "Sin categoría",
   "common.language": "Idioma",
+  "style.title": "Estilo",
   "connection.unavailable":
     "Conexión no disponible. Reconéctate para cargar tus cuentas o guardar cambios.",
 
@@ -810,6 +812,7 @@ const ja: Record<TranslationKey, string> = {
   "common.somethingWentWrong": "問題が発生しました",
   "common.uncategorized": "未分類",
   "common.language": "言語",
+  "style.title": "スタイル",
   "connection.unavailable":
     "接続できません。口座の読み込みや変更の保存には再接続してください。",
 

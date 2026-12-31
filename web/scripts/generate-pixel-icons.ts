@@ -81,12 +81,12 @@ function icon(size: number, fill: number, transparent = false): Buffer {
 }
 
 const outputs: Record<string, Buffer> = {
-  "favicon-48.png": icon(48, 1, true),
-  "apple-touch-icon.png": icon(180, 0.9),
+  "favicon-66.png": icon(66, 1, true),
+  "apple-touch-icon.png": icon(180, 0.92),
   "icons/seal-192.png": icon(192, 0.9),
   "icons/seal-512.png": icon(512, 0.9),
   // Maskable: keep the seal inside the 80% safe zone.
-  "icons/seal-maskable-512.png": icon(512, 0.68),
+  "icons/seal-maskable-512.png": icon(512, 0.75),
 };
 for (const [file, data] of Object.entries(outputs)) {
   writeFileSync(join(pub, file), data);

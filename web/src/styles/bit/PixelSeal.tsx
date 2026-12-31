@@ -2,7 +2,7 @@ import { SEAL_COLORS, SEAL_SIZE, sealPixels } from "../../lib/seal";
 
 const PIXELS = sealPixels();
 
-/** The pixel 金 seal, drawn with crisp SVG rectangles at any size. */
+/** The pixel crest, drawn with crisp SVG rectangles at any size. */
 export function PixelSeal({ className }: { className?: string }) {
   return (
     <svg

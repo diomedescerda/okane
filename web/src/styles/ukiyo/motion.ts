@@ -1,4 +1,4 @@
-import flow from "../../assets/brush/flow.png";
+import crest from "../../assets/brand/crest.svg";
 import { screenPoint, type Ghost } from "../../lib/motion";
 import { play, stamp } from "../effects";
 import { JACKPOT } from "../jackpot";
@@ -41,7 +41,7 @@ function tide(layer: HTMLElement): HTMLElement {
   sun.className = "ukiyo-sun";
   const mark = document.createElement("span");
   mark.className = "brush-mark";
-  const mask = `url("${flow}") center / contain no-repeat`;
+  const mask = `url("${crest}") center / contain no-repeat`;
   Object.assign(mark.style, { mask, webkitMask: mask });
   sun.append(mark);
   sheet.append(sun);

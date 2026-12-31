@@ -1,6 +1,6 @@
 import { Seal } from "./Seal";
 
-/** Logo: the 金 mark of the active style and the おかね wordmark. */
+/** Logo: the ┐お crest in the active style and the おかね wordmark. */
 export function Brand({ stacked = false }: { stacked?: boolean }) {
   return (
     <span

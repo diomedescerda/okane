@@ -1,5 +1,5 @@
-import shelter from "../../assets/brush/shelter.png";
-import { brushMark } from "../effects";
+import crest from "../../assets/brand/crest.svg";
+import { maskMark } from "../effects";
 import type { StyleDef } from "../types";
 import { SwissArt } from "./art";
 import favicon from "./favicon.png";
@@ -12,7 +12,7 @@ export const swiss: StyleDef = {
   meta,
   favicon,
   loadFonts: () => import("./fonts"),
-  Mark: brushMark(shelter),
+  Mark: maskMark(crest),
   icons,
   CardArt: SwissArt,
   // The bank's color stays; accounts without one take a color of the grid.

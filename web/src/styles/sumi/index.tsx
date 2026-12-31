@@ -1,6 +1,6 @@
-import seal from "../../assets/brush/seal.png";
+import crest from "../../assets/brand/crest-sumi.png";
 import type { IconName } from "../../components/NavIcon";
-import { brushMark, play } from "../effects";
+import { maskMark, play } from "../effects";
 import { JACKPOT } from "../jackpot";
 import type { CardKind, StyleDef } from "../types";
 import favicon from "./favicon.png";
@@ -28,7 +28,7 @@ function add(parent: HTMLElement, style: Partial<CSSStyleDeclaration>, text = ""
 
 /** The logo seal in paper white, in the middle of the flooded screen. */
 function addSeal(layer: HTMLElement): HTMLElement {
-  const mask = `url("${seal}") center / contain no-repeat`;
+  const mask = `url("${crest}") center / contain no-repeat`;
   const el = add(layer, {
     left: "50%",
     top: "50%",
@@ -245,7 +245,7 @@ export const sumi: StyleDef = {
   meta,
   favicon,
   loadFonts: () => import("./fonts"),
-  Mark: brushMark(seal),
+  Mark: maskMark(crest),
   icons,
   CardArt,
   cardColor,

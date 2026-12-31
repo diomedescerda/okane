@@ -1,5 +1,5 @@
-import flow from "../../assets/brush/flow.png";
-import { brushMark } from "../effects";
+import crest from "../../assets/brand/crest.svg";
+import { maskMark } from "../effects";
 import type { StyleDef } from "../types";
 import { CrestArt } from "./CardArt";
 import { cardColor } from "./cardColor";
@@ -13,7 +13,7 @@ export const ukiyo: StyleDef = {
   meta,
   favicon,
   loadFonts: () => import("./fonts"),
-  Mark: brushMark(flow),
+  Mark: maskMark(crest),
   icons,
   CardArt: CrestArt,
   cardColor,

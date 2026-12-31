@@ -164,7 +164,7 @@
   --shadow-input: none;
   --shadow-chosen: inset 0 -2px 0 #c29a45;
   --shadow-title: none;
-  --shadow-mark: none;
+  --shadow-mark: drop-shadow(2px 2px 0 #c8743c);
   --glow-income: none;
   --glow-expense: none;
   --glow-peak: none;

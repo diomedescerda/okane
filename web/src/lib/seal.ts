@@ -1,30 +1,30 @@
 /**
- * The okane seal: the kanji 金 (お金, "money") drawn on a pixel grid inside a
- * red hanko frame. Shared by the <Seal> component and the icon generator
- * (scripts/generate-pixel-icons.ts), so the logo and app icons are the same
- * bitmap.
+ * The okane crest on a pixel grid: the carpenter's square ┐ (kane) with お
+ * ("o-kane") inside a ring, on a red field. Shared by the <Seal> component and
+ * the icon generator (scripts/generate-pixel-icons.ts), so the logo and app
+ * icons are the same bitmap. The other styles use assets/brand/crest.svg.
  */
 
-// 15×15. "#" = ink.
-export const KANJI_KANE = [
-  ".......#.......",
-  "......###......",
-  ".....##.##.....",
-  "....##...##....",
-  "..###.....###..",
-  "##...........##",
-  "...#########...",
-  ".......#.......",
-  ".......#.......",
-  ".#############.",
-  ".......#.......",
-  "..##...#...##..",
-  "...##..#..##...",
-  ".......#.......",
+// ┐ and お, 15×15. "#" = ink.
+export const KANE_O = [
   "###############",
+  "###############",
+  ".............##",
+  "...##........##",
+  "...##...##...##",
+  "#######..##..##",
+  "#######......##",
+  "...##........##",
+  "...#####.....##",
+  ".#########...##",
+  "###.#...##...##",
+  "##..#...##...##",
+  "###.#..###...##",
+  ".###..###....##",
+  ".............##",
 ];
 
-export const SEAL_SIZE = 23;
+export const SEAL_SIZE = 33;
 
 export const SEAL_COLORS = {
   red: "#f4121e",
@@ -36,9 +36,8 @@ export const SEAL_COLORS = {
 export type SealColor = keyof typeof SEAL_COLORS;
 
 /**
- * Seal pixels as [x, y, color] on a 23×23 grid: red field with notched
- * corners and a bevel, a cream frame, the glyph in cream with a dark drop
- * shadow.
+ * Seal pixels as [x, y, color] on a 33×33 grid: red field with notched
+ * corners and a bevel, the crest in cream with a dark drop shadow.
  */
 export function sealPixels(): Array<[number, number, SealColor]> {
   const n = SEAL_SIZE;
@@ -52,29 +51,25 @@ export function sealPixels(): Array<[number, number, SealColor]> {
     grid[n - 1][i] = "shade";
     grid[i][n - 1] = "shade";
   }
-  // Cream frame, 2 pixels in.
-  for (let i = 2; i <= n - 3; i++) {
-    grid[2][i] = "cream";
-    grid[n - 3][i] = "cream";
-    grid[i][2] = "cream";
-    grid[i][n - 3] = "cream";
+  // The ring of the crest.
+  const mid = (n - 1) / 2;
+  const ink: Array<[number, number]> = [];
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const r = Math.hypot(x - mid, y - mid);
+      if (r > 12.4 && r <= 14.5) ink.push([x, y]);
+    }
   }
-  // Glyph at (4, 4) with a 1-pixel drop shadow.
-  const ox = 4;
-  const oy = 4;
-  KANJI_KANE.forEach((row, y) =>
+  // Glyph, centered in the ring.
+  const o = mid - (KANE_O.length - 1) / 2;
+  KANE_O.forEach((row, y) =>
     [...row].forEach((c, x) => {
-      if (c !== "#") return;
-      const sx = ox + x + 1;
-      const sy = oy + y + 1;
-      if (grid[sy]?.[sx] === "red") grid[sy][sx] = "shade";
+      if (c === "#") ink.push([o + x, o + y]);
     }),
   );
-  KANJI_KANE.forEach((row, y) =>
-    [...row].forEach((c, x) => {
-      if (c === "#") grid[oy + y][ox + x] = "cream";
-    }),
-  );
+  // 1-pixel drop shadow, then the cream ink over it.
+  for (const [x, y] of ink) if (grid[y + 1]?.[x + 1] === "red") grid[y + 1][x + 1] = "shade";
+  for (const [x, y] of ink) grid[y][x] = "cream";
   const out: Array<[number, number, SealColor]> = [];
   grid.forEach((row, y) => row.forEach((c, x) => c && out.push([x, y, c])));
   return out;

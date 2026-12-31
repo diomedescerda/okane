@@ -222,7 +222,7 @@
   height: 78vmin;
   background: #14402a;
   opacity: 0.065;
-  mask: url("../../assets/brush/shelter.png") center / contain no-repeat;
+  mask: url("../../assets/brand/crest-sumi.png") center / contain no-repeat;
   pointer-events: none;
 }
 :root[data-style="sumi"] body:has(.login-page)::before {
@@ -538,7 +538,7 @@
   aspect-ratio: 1;
   background: var(--card);
   opacity: 0.11;
-  mask: url("../../assets/brush/flow.png") center / contain no-repeat;
+  mask: url("../../assets/brand/crest-sumi.png") center / contain no-repeat;
   pointer-events: none;
 }
 :root[data-style="sumi"] .sumi-seal {
@@ -593,7 +593,6 @@
   right: 4%;
   width: 70%;
   opacity: 0.09;
-  mask-image: url("../../assets/brush/shelter.png");
 }
 :root[data-style="sumi"] .bank-card[data-card="total"] .bank-card-face::before {
   content: "資産の記録";

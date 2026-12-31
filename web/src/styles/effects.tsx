@@ -125,7 +125,7 @@ export function sheetScene({ background, hidden, covering, duration, easing = "e
 }
 
 /** A logo made from an alpha mask, tinted with the text color. */
-export function brushMark(src: string) {
+export function maskMark(src: string) {
   const mask = `url("${src}") center / contain no-repeat`;
   return function BrushMark({ className = "" }: { className?: string }) {
     return (

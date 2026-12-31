@@ -1,6 +1,6 @@
-import seal from "../../assets/brush/seal.png";
+import crest from "../../assets/brand/crest.svg";
 import { screenPoint, type Ghost, type Step } from "../../lib/motion";
-import { brushMark, particles, play, stamp } from "../effects";
+import { maskMark, particles, play, stamp } from "../effects";
 import { JACKPOT } from "../jackpot";
 import type { StyleDef } from "../types";
 import { cardColor, CardArt } from "./cards";
@@ -41,7 +41,7 @@ function cover(layer: HTMLElement): HTMLElement {
   const label = document.createElement("div");
   label.className = "showa-cover-label";
   const mark = document.createElement("i");
-  mark.style.setProperty("--seal", `url("${seal}")`);
+  mark.style.setProperty("--seal", `url("${crest}")`);
   const title = document.createElement("b");
   title.textContent = "貯金通帳";
   const word = document.createElement("small");
@@ -65,7 +65,7 @@ export const showa: StyleDef = {
   meta,
   favicon,
   loadFonts: () => import("./fonts"),
-  Mark: brushMark(seal),
+  Mark: maskMark(crest),
   CardArt,
   cardColor,
   motion: {

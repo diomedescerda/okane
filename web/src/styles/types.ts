@@ -38,8 +38,6 @@ export interface StyleMotion {
 
 export interface StyleDef {
   meta: StyleMeta;
-  /** An image URL. */
-  favicon: string;
   /** Imports the font CSS. Only called once the style is picked. */
   loadFonts?: () => Promise<unknown>;
   /** The logo mark. It takes its size, and a tinted one its color, from className. */

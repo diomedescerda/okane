@@ -8,6 +8,6 @@ The mark is a crest: ┐ (the carpenter's square, *kane*) with お inside a ring
 | `okane-crest-sumi.png` | Brush rendering, for the Sumi style. |
 | `web/src/lib/seal.ts` | Hand-placed pixel version, for 16-bit and the home-screen icons. |
 
-`npm run brand:export` (in `web/`, needs `rsvg-convert`) rewrites the app icons and style favicons.
+`npm run brand:export` (in `web/`, needs `rsvg-convert`) rewrites the app icons and the favicon (white crest on black, in every style).
 
 Everything else here is earlier exploration.

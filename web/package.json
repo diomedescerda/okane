@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/build-sw.mjs",
-    "brand:export": "node scripts/generate-pixel-icons.ts && node scripts/generate-style-favicons.ts",
+    "brand:export": "node scripts/generate-pixel-icons.ts && node scripts/generate-favicon.ts",
     "test": "node --test tests/*.test.mjs",
     "preview": "vite preview"
   },

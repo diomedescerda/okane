@@ -8,7 +8,7 @@ const dist = join(web, "dist");
 const files = [
   "index.html",
   "manifest.webmanifest",
-  "favicon-66.png",
+  "favicon.png",
   "apple-touch-icon.png",
   ...["assets", "icons"].flatMap((dir) =>
     readdirSync(join(dist, dir))

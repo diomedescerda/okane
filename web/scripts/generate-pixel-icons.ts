@@ -64,9 +64,9 @@ const field = rgb(SEAL_COLORS.red);
 /**
  * Seal scaled by the largest whole factor that fits `fill` of the canvas,
  * centered on a red field (home-screen icons are full-bleed; the OS rounds
- * the corners). Transparent background for the favicon.
+ * the corners).
  */
-function icon(size: number, fill: number, transparent = false): Buffer {
+function icon(size: number, fill: number): Buffer {
   const scale = Math.max(1, Math.floor((size * fill) / SEAL_SIZE));
   const offset = Math.floor((size - SEAL_SIZE * scale) / 2);
   return png(size, (x, y) => {
@@ -75,13 +75,11 @@ function icon(size: number, fill: number, transparent = false): Buffer {
     const inside = x >= offset && y >= offset && gx < SEAL_SIZE && gy < SEAL_SIZE;
     const c = inside ? grid.get(`${gx},${gy}`) : undefined;
     if (c) return [...c, 255];
-    if (transparent) return [0, 0, 0, 0];
     return [...field, 255];
   });
 }
 
 const outputs: Record<string, Buffer> = {
-  "favicon-66.png": icon(66, 1, true),
   "apple-touch-icon.png": icon(180, 0.92),
   "icons/seal-192.png": icon(192, 0.9),
   "icons/seal-512.png": icon(512, 0.9),

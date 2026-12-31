@@ -8,7 +8,6 @@ import { scrollRooms } from "./rooms";
 /** The original look. Its CSS is the default in index.css, and its fonts always load. */
 export const bit: StyleDef = {
   meta,
-  favicon: "/favicon-66.png",
   Mark: PixelSeal,
   motion: {
     changePage: scrollRooms,

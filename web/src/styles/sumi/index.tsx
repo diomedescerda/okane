@@ -3,7 +3,6 @@ import type { IconName } from "../../components/NavIcon";
 import { maskMark, play } from "../effects";
 import { JACKPOT } from "../jackpot";
 import type { CardKind, StyleDef } from "../types";
-import favicon from "./favicon.png";
 import { meta } from "./meta";
 import "./style.css";
 
@@ -243,7 +242,6 @@ function cardColor(brand: string | null, kind: CardKind): string {
 
 export const sumi: StyleDef = {
   meta,
-  favicon,
   loadFonts: () => import("./fonts"),
   Mark: maskMark(crest),
   icons,

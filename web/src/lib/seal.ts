@@ -1,8 +1,7 @@
 /**
  * The okane crest on a pixel grid: the carpenter's square ┐ (kane) with お
- * ("o-kane") inside a ring, on a red field. Shared by the <Seal> component and
- * the icon generator (scripts/generate-pixel-icons.ts), so the logo and app
- * icons are the same bitmap. The other styles use assets/brand/crest.svg.
+ * ("o-kane") inside a ring, on a red field. This is the 16-bit style's mark;
+ * the other styles and the app icons use assets/brand/crest.svg.
  */
 
 // ┐ and お, 15×15. "#" = ink.

@@ -2,14 +2,12 @@ import crest from "../../assets/brand/crest.svg";
 import { maskMark } from "../effects";
 import type { StyleDef } from "../types";
 import { noirCardColor, NoirCardArt } from "./cards";
-import favicon from "./favicon.png";
 import { meta } from "./meta";
 import { crossfade, curtainScenes, gild } from "./motion";
 import "./style.css";
 
 export const noir: StyleDef = {
   meta,
-  favicon,
   loadFonts: () => import("./fonts"),
   Mark: maskMark(crest),
   CardArt: NoirCardArt,

@@ -4,7 +4,6 @@ import { maskMark, particles, play, stamp } from "../effects";
 import { JACKPOT } from "../jackpot";
 import type { StyleDef } from "../types";
 import { cardColor, CardArt } from "./cards";
-import favicon from "./favicon.png";
 import { meta } from "./meta";
 import "./style.css";
 
@@ -63,7 +62,6 @@ function inkStamp(layer: HTMLElement, text: string, color: string, size: number)
 
 export const showa: StyleDef = {
   meta,
-  favicon,
   loadFonts: () => import("./fonts"),
   Mark: maskMark(crest),
   CardArt,

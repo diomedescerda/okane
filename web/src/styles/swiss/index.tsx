@@ -2,7 +2,6 @@ import crest from "../../assets/brand/crest.svg";
 import { maskMark } from "../effects";
 import type { StyleDef } from "../types";
 import { SwissArt } from "./art";
-import favicon from "./favicon.png";
 import { icons } from "./icons";
 import { meta } from "./meta";
 import { closeColumns, openColumns, stampCheck, wipePage } from "./motion";
@@ -10,7 +9,6 @@ import "./style.css";
 
 export const swiss: StyleDef = {
   meta,
-  favicon,
   loadFonts: () => import("./fonts"),
   Mark: maskMark(crest),
   icons,

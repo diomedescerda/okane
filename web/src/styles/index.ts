@@ -56,16 +56,11 @@ export function activateStyle(id: StyleId): void {
 }
 
 function paintStyle(): void {
-  const { meta, favicon } = current;
+  const { meta } = current;
   const root = document.documentElement;
   root.dataset.style = meta.id;
   root.style.colorScheme = meta.scheme;
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = meta.themeColor;
-  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!;
-  if (icon.getAttribute("href") !== favicon) {
-    icon.removeAttribute("type"); // It can be a PNG or an SVG.
-    icon.href = favicon;
-  }
 }
 
 /** Finishes what the inline script in index.html began. Runs once, at startup. */
